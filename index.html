@@ -196,6 +196,15 @@
     font-weight: 900;
     color: #38bdf8;
   }
+ .game-top-bar.super-hard {
+    border: 2px solid #f59e0b;
+    background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+  }
+  .game-top-bar.super-hard .level-info {
+    color: #fbbf24;
+  }
+
   .instructions-box {
     background: #162038;
     border-left: 5px solid #38bdf8;
@@ -402,6 +411,8 @@ const PALETTE = [
   '#f8fafc', // 8. Blanco puro (Crisp White)
   '#854d0e', // 9. Café chocolate (Warm Brown)
   '#38bdf8'  // 10. Celeste cielo (Sky Blue - distinct from Navy)
+  '#d97706', // 11. Oro / Ámbar
+  '#94a3b8'  // 12. Gris plata
 ];
 
 let currentDifficulty = 'Moderada';
@@ -513,6 +524,7 @@ function openWaterSort() {
     return;
   }
 
+
   const extraBtn = document.getElementById('btn-extra-tube');
   extraBtn.disabled = extraTubeUsed;
   extraBtn.style.opacity = extraTubeUsed ? '0.45' : '1';
@@ -529,27 +541,29 @@ function isTubeSolved(tube) {
   return tube.length === 4 && tube.every(c => c === tube[0]);
 }
 
- // Mezcla automática: ~10% Fácil, ~45% Moderada, ~45% Difícil
+ // Mezcla automática: ~10% Fácil, ~35% Moderada, ~35% Difícil, ~20% Súper Difícil
 function generateSolvableModeratePuzzle() {
   const roll = Math.random();
-  let numColors, numEmpty;
+  let numColors, numEmpty, antiClump = false;
 
   if (roll < 0.10) {
-    // Fácil (10%)
     currentDifficulty = 'Fácil';
     numColors = 5;
     numEmpty = 2;
-  } else if (roll < 0.55) {
-    // Moderada (45%)
+  } else if (roll < 0.45) {
     currentDifficulty = 'Moderada';
     const eightMode = Math.random() < 0.5;
     numColors = eightMode ? 8 : 7;
     numEmpty = eightMode ? 2 : 1;
-  } else {
-    // Difícil (45%)
+  } else if (roll < 0.80) {
     currentDifficulty = 'Difícil';
     numColors = Math.random() < 0.5 ? 9 : 10;
     numEmpty = 2;
+  } else {
+    currentDifficulty = '🔥 Súper Difícil';
+    numColors = Math.random() < 0.5 ? 11 : 12;
+    numEmpty = 1;
+    antiClump = true;
   }
 
   let pool = [];
@@ -559,7 +573,10 @@ function generateSolvableModeratePuzzle() {
 
   let state = [];
   let valid = false;
-  while (!valid) {
+  let attempts = 0;
+
+  while (!valid && attempts < 500) {
+    attempts++;
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -571,9 +588,24 @@ function generateSolvableModeratePuzzle() {
     for (let e = 0; e < numEmpty; e++) {
       state.push([]);
     }
-    valid = state.every(t => t.length === 0 || !isTubeSolved(t));
+
+    if (antiClump && attempts < 400) {
+      // Ningún tubo empieza con dos colores iguales juntos
+      valid = state.every(t =>
+        t.length === 0 || (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[3])
+      );
+    } else {
+      valid = state.every(t => t.length === 0 || !isTubeSolved(t));
+    }
   }
   return state;
+}
+
+function applyDifficultyBanner() {
+  const topBar = document.querySelector('.game-top-bar');
+  const isSuper = currentDifficulty.includes('Súper');
+  if (topBar) topBar.classList.toggle('super-hard', isSuper);
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
 }
 
 function startNewRandomPuzzle() {
@@ -584,9 +616,12 @@ function startNewRandomPuzzle() {
   extraTubeUsed = false;
   document.getElementById('btn-extra-tube').disabled = false;
   document.getElementById('btn-extra-tube').style.opacity = '1';
-  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
-  document.getElementById('guide-text').innerHTML =
-    `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
+  applyDifficultyBanner();
+
+  const isSuper = currentDifficulty.includes('Súper');
+  document.getElementById('guide-text').innerHTML = isSuper
+    ? `<strong>¡Reto Súper Difícil! 🔥</strong> Todos los colores empiezan mezclados con un solo tubo vacío. ¡Usa tu estrategia, Tita!`
+    : `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
   renderTubes();
 }
 
