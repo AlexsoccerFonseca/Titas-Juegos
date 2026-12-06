@@ -390,16 +390,19 @@
 
 <script>
 const PALETTE = [
-  '#ff2a55', // Rojo vibrante
-  '#00b4ff', // Azul eléctrico
-  '#ffd600', // Amarillo brillante
-  '#00e676', // Verde esmeralda
-  '#c04dff', // Morado intenso
-  '#ff7b00', // Naranja vivo
-  '#ff66c4', // Rosa brillante
-  '#00f5d4'  // Turquesa neón
+  '#ff1e42', // 1. Rojo intenso (Crimson Red)
+  '#1d4ed8', // 2. Azul marino / Rey (Deep Royal Blue)
+  '#fde047', // 3. Amarillo sol (Bright Sunny Yellow)
+  '#16a34a', // 4. Verde bosque (Rich Forest Green)
+  '#a855f7', // 5. Morado vibrante (Vivid Purple)
+  '#f97316', // 6. Naranja brillante (Bright Orange)
+  '#f472b6', // 7. Rosa pastel (Bubblegum Pink)
+  '#f8fafc', // 8. Blanco puro (Crisp White)
+  '#854d0e', // 9. Café chocolate (Warm Brown)
+  '#38bdf8'  // 10. Celeste cielo (Sky Blue - distinct from Navy)
 ];
 
+let currentDifficulty = 'Moderada';
 let soundEnabled = true;
 let audioCtx = null;
 
@@ -480,10 +483,28 @@ function isTubeSolved(tube) {
   return tube.length === 4 && tube.every(c => c === tube[0]);
 }
 
+ // Mezcla automática: ~10% Fácil, ~45% Moderada, ~45% Difícil
 function generateSolvableModeratePuzzle() {
-  const useEightColors = Math.random() < 0.5;
-  const numColors = useEightColors ? 8 : 7;
-  const numEmpty = useEightColors ? 2 : 1;
+  const roll = Math.random();
+  let numColors, numEmpty;
+
+  if (roll < 0.10) {
+    // Fácil (10%)
+    currentDifficulty = 'Fácil';
+    numColors = 5;
+    numEmpty = 2;
+  } else if (roll < 0.55) {
+    // Moderada (45%)
+    currentDifficulty = 'Moderada';
+    const eightMode = Math.random() < 0.5;
+    numColors = eightMode ? 8 : 7;
+    numEmpty = eightMode ? 2 : 1;
+  } else {
+    // Difícil (45%)
+    currentDifficulty = 'Difícil';
+    numColors = Math.random() < 0.5 ? 9 : 10;
+    numEmpty = 2;
+  }
 
   let pool = [];
   for (let c = 0; c < numColors; c++) {
@@ -509,8 +530,7 @@ function generateSolvableModeratePuzzle() {
   return state;
 }
 
-
- function startNewRandomPuzzle() {
+function startNewRandomPuzzle() {
   initialTubes = generateSolvableModeratePuzzle();
   tubes = cloneTubes(initialTubes);
   historyStack = [];
@@ -518,11 +538,12 @@ function generateSolvableModeratePuzzle() {
   extraTubeUsed = false;
   document.getElementById('btn-extra-tube').disabled = false;
   document.getElementById('btn-extra-tube').style.opacity = '1';
-  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad Moderada`;
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
   document.getElementById('guide-text').innerHTML =
     `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
   renderTubes();
 }
+
 
 function restartLevel() {
   tubes = cloneTubes(initialTubes);
