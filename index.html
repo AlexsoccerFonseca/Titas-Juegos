@@ -386,6 +386,7 @@
 </div>
 
 
+// Part 3
 
     <script>
 // 7 colores vibrantes de alto contraste fáciles de distinguir
@@ -397,6 +398,7 @@ const PALETTE = [
   '#c04dff', // Morado intenso
   '#ff7b00', // Naranja vivo
   '#ff66c4'  // Rosa brillante
+  '#00f5d4'  // Turquesa neón
 ];
 
 let soundEnabled = true;
@@ -480,24 +482,18 @@ function isTubeSolved(tube) {
   return tube.length === 4 && tube.every(c => c === tube[0]);
 }
 
-// Generador aleatorio garantizado 100% resoluble (7 colores + 2 tubos vacíos)
+// Alterna aleatoriamente entre (7 colores + 1 tubo vacío) y (8 colores + 2 tubos vacíos)
 function generateSolvableModeratePuzzle() {
-  const numColors = 7;
-  // Empezamos con 7 tubos resueltos y 2 tubos vacíos
-  let state = [];
-  for (let c = 0; c < numColors; c++) {
-    state.push([c, c, c, c]);
-  }
-  state.push([]);
-  state.push([]);
+  const useEightColors = Math.random() < 0.5;
+  const numColors = useEightColors ? 8 : 7;
+  const numEmpty = useEightColors ? 2 : 1;
 
-  // Mezclamos mediante movimientos inversos válidos para garantizar solución al 100%
-  // Primero repartimos capas de forma mezclada y verificamos que ningún tubo quede resuelto al inicio
   let pool = [];
   for (let c = 0; c < numColors; c++) {
     for (let k = 0; k < 4; k++) pool.push(c);
   }
 
+  let state = [];
   let valid = false;
   while (!valid) {
     for (let i = pool.length - 1; i > 0; i--) {
@@ -508,10 +504,9 @@ function generateSolvableModeratePuzzle() {
     for (let t = 0; t < numColors; t++) {
       state.push(pool.slice(t * 4, t * 4 + 4));
     }
-    state.push([]);
-    state.push([]);
-
-    // Evitar que un tubo empiece ya resuelto o con 3 iguales abajo
+    for (let e = 0; e < numEmpty; e++) {
+      state.push([]);
+    }
     valid = state.every(t => t.length === 0 || !isTubeSolved(t));
   }
   return state;
@@ -527,7 +522,7 @@ function startNewRandomPuzzle() {
   document.getElementById('btn-extra-tube').style.opacity = '1';
   document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad Moderada`;
   document.getElementById('guide-text').innerHTML =
-    `<strong>Cómo jugar:</strong> Toca un tubo para levantarlo y luego toca otro tubo para pasar el color de arriba. Solo puedes juntar colores iguales o usar un tubo vacío.`;
+    `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
   renderTubes();
 }
 
@@ -567,8 +562,8 @@ function canPour(fromIdx, toIdx) {
   const src = tubes[fromIdx];
   const dst = tubes[toIdx];
   if (src.length === 0 || dst.length >= 4) return false;
-  if (dst.length === 0) return true;
-  return src[src.length - 1] === dst[dst.length - 1];
+  if (isTubeSolved(src) || isTubeSolved(dst)) return false;
+  return true;
 }
 
 function handleTubeTap(idx) {
@@ -590,8 +585,32 @@ function handleTubeTap(idx) {
   if (canPour(selectedTubeIdx, idx)) {
     historyStack.push(cloneTubes(tubes));
     const src = tubes[selectedTubeIdx];
-    const dst = tubes[idx];
-    const movingColor = src[src.length - 1];
+    const dst = tubes[idx]; // Mueve exactamente 1 capa superior a la vez hacia cualquier tubo con espacio
+    dst.push(src.pop());
+
+    const justSolved = isTubeSolved(dst);
+    selectedTubeIdx = null;
+
+    if (justSolved) {
+      playTone(523.25, 0.14, 'triangle', 0);
+      playTone(659.25, 0.18, 'triangle', 0.1);
+    } else {
+      playTone(490, 0.12, 'sine', 0);
+    }
+
+    renderTubes();
+    checkVictory();
+  } else {
+    if (tubes[idx].length > 0 && !isTubeSolved(tubes[idx])) {
+      selectedTubeIdx = idx;
+      playTone(440, 0.09);
+    } else {
+      selectedTubeIdx = null;
+      playTone(220, 0.12);
+    }
+    renderTubes();
+  }
+}
 
     // Pasar todas las capas superiores seguidas del mismo color mientras haya espacio
     while (src.length > 0 && src[src.length - 1] === movingColor && dst.length < 4) {
