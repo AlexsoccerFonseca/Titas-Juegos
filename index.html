@@ -337,9 +337,11 @@
         <h3 style="margin-top:14px;">Ordenar Colores</h3>
         <p>Separa los colores vibrantes hasta que cada tubo tenga un solo color. Nivel moderado y siempre diferente.</p>
       </div>
-      <div>
-        <span class="tag-ready">▶ Tocar para Jugar</span>
-      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+  <span class="tag-ready">▶ Tocar para Jugar</span>
+  <span class="tag-soon" id="home-watersort-level">Nivel 1</span>
+</div>
+
     </div>
 
     <div class="game-card locked">
@@ -458,7 +460,44 @@ function toggleSound() {
   if (soundEnabled) playTone(520, 0.12);
 }
 
+function updateHomeBadges() {
+  const badge = document.getElementById('home-watersort-level');
+  if (badge) badge.textContent = `Nivel ${levelNumber}`;
+}
+
+function saveBoardState() {
+  try {
+    const payload = {
+      levelNumber,
+      currentDifficulty,
+      initialTubes,
+      tubes,
+      extraTubeUsed
+    };
+    localStorage.setItem('tita_watersort_saved_board', JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadSavedBoardState() {
+  try {
+    const raw = localStorage.getItem('tita_watersort_saved_board');
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !Array.isArray(data.tubes) || data.tubes.length === 0) return false;
+    levelNumber = data.levelNumber || levelNumber;
+    currentDifficulty = data.currentDifficulty || 'Moderada';
+    initialTubes = data.initialTubes || cloneTubes(data.tubes);
+    tubes = data.tubes;
+    extraTubeUsed = !!data.extraTubeUsed;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function goHome() {
+  saveBoardState();
+  updateHomeBadges();
   document.getElementById('game-screen').style.display = 'none';
   document.getElementById('home-screen').style.display = 'flex';
   document.getElementById('btn-home').style.display = 'none';
@@ -468,12 +507,19 @@ function openWaterSort() {
   document.getElementById('home-screen').style.display = 'none';
   document.getElementById('game-screen').style.display = 'flex';
   document.getElementById('btn-home').style.display = 'inline-block';
-  if (tubes.length === 0) {
+
+  if (tubes.length === 0 && !loadSavedBoardState()) {
     startNewRandomPuzzle();
-  } else {
-    renderTubes();
+    return;
   }
+
+  const extraBtn = document.getElementById('btn-extra-tube');
+  extraBtn.disabled = extraTubeUsed;
+  extraBtn.style.opacity = extraTubeUsed ? '0.45' : '1';
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
+  renderTubes();
 }
+
 
 function cloneTubes(state) {
   return state.map(t => [...t]);
@@ -652,6 +698,7 @@ function nextPuzzle() {
 }
 
 function renderTubes() {
+ saveBoardState();
   const arena = document.getElementById('tubes-arena');
   arena.innerHTML = '';
 
@@ -681,6 +728,7 @@ function renderTubes() {
     arena.appendChild(wrap);
   });
 }
+ updateHomeBadges();
 </script>
 </body>
 </html>
