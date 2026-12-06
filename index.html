@@ -397,29 +397,28 @@
 </div>
 
 
-
-
 <script>
 const PALETTE = [
-  '#ff1e42', // 1. Rojo intenso (Crimson Red)
-  '#1d4ed8', // 2. Azul marino / Rey (Deep Royal Blue)
-  '#fde047', // 3. Amarillo sol (Bright Sunny Yellow)
-  '#16a34a', // 4. Verde bosque (Rich Forest Green)
-  '#a855f7', // 5. Morado vibrante (Vivid Purple)
-  '#f97316', // 6. Naranja brillante (Bright Orange)
-  '#f472b6', // 7. Rosa pastel (Bubblegum Pink)
-  '#f8fafc', // 8. Blanco puro (Crisp White)
-  '#854d0e', // 9. Café chocolate (Warm Brown)
-  '#38bdf8'  // 10. Celeste cielo (Sky Blue - distinct from Navy)
+  '#ff1e42', // 1. Rojo intenso
+  '#1d4ed8', // 2. Azul rey oscuro
+  '#fde047', // 3. Amarillo brillante
+  '#16a34a', // 4. Verde bosque
+  '#a855f7', // 5. Morado vibrante
+  '#f97316', // 6. Naranja vivo
+  '#f472b6', // 7. Rosa pastel
+  '#f8fafc', // 8. Blanco puro
+  '#854d0e', // 9. Café chocolate
+  '#38bdf8', // 10. Celeste cielo
   '#d97706', // 11. Oro / Ámbar
   '#94a3b8'  // 12. Gris plata
 ];
 
-let currentDifficulty = 'Moderada';
 let soundEnabled = true;
 let audioCtx = null;
 
 let levelNumber = parseInt(localStorage.getItem('tita_watersort_level') || '1', 10);
+let currentDifficulty = 'Moderada';
+let newGameCounter = 0;
 let initialTubes = [];
 let tubes = [];
 let historyStack = [];
@@ -435,7 +434,7 @@ let extraTubeUsed = false;
     ctx.fillStyle = '#131a2b';
     ctx.fillRect(0, 0, 180, 180);
 
-    const colors = ['#ff2a55', '#00b4ff', '#ffd600', '#00e676'];
+    const colors = ['#ff1e42', '#1d4ed8', '#fde047', '#16a34a'];
     colors.forEach((c, i) => {
       ctx.fillStyle = c;
       ctx.beginPath();
@@ -506,6 +505,13 @@ function loadSavedBoardState() {
   }
 }
 
+function applyDifficultyBanner() {
+  const topBar = document.querySelector('.game-top-bar');
+  const isSuper = currentDifficulty.includes('Súper');
+  if (topBar) topBar.classList.toggle('super-hard', isSuper);
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
+}
+
 function goHome() {
   saveBoardState();
   updateHomeBadges();
@@ -524,14 +530,12 @@ function openWaterSort() {
     return;
   }
 
-
   const extraBtn = document.getElementById('btn-extra-tube');
   extraBtn.disabled = extraTubeUsed;
   extraBtn.style.opacity = extraTubeUsed ? '0.45' : '1';
-  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
+  applyDifficultyBanner();
   renderTubes();
 }
-
 
 function cloneTubes(state) {
   return state.map(t => [...t]);
@@ -541,29 +545,29 @@ function isTubeSolved(tube) {
   return tube.length === 4 && tube.every(c => c === tube[0]);
 }
 
- // Mezcla automática: ~10% Fácil, ~35% Moderada, ~35% Difícil, ~20% Súper Difícil
-function generateSolvableModeratePuzzle() {
+ function generateSolvableModeratePuzzle() {
+  newGameCounter++;
   const roll = Math.random();
   let numColors, numEmpty, antiClump = false;
 
-  if (roll < 0.10) {
-    currentDifficulty = 'Fácil';
-    numColors = 5;
-    numEmpty = 2;
-  } else if (roll < 0.45) {
-    currentDifficulty = 'Moderada';
-    const eightMode = Math.random() < 0.5;
-    numColors = eightMode ? 8 : 7;
-    numEmpty = eightMode ? 2 : 1;
-  } else if (roll < 0.80) {
-    currentDifficulty = 'Difícil';
-    numColors = Math.random() < 0.5 ? 9 : 10;
-    numEmpty = 2;
-  } else {
+  if (newGameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
     numColors = Math.random() < 0.5 ? 11 : 12;
     numEmpty = 1;
     antiClump = true;
+  } else if (roll < 0.12) {
+    currentDifficulty = 'Fácil';
+    numColors = 5;
+    numEmpty = 2;
+  } else if (roll < 0.56) {
+    currentDifficulty = 'Moderada';
+    const eightMode = Math.random() < 0.5;
+    numColors = eightMode ? 8 : 7;
+    numEmpty = eightMode ? 2 : 1;
+  } else {
+    currentDifficulty = 'Difícil';
+    numColors = Math.random() < 0.5 ? 9 : 10;
+    numEmpty = 2;
   }
 
   let pool = [];
@@ -590,7 +594,6 @@ function generateSolvableModeratePuzzle() {
     }
 
     if (antiClump && attempts < 400) {
-      // Ningún tubo empieza con dos colores iguales juntos
       valid = state.every(t =>
         t.length === 0 || (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[3])
       );
@@ -599,13 +602,6 @@ function generateSolvableModeratePuzzle() {
     }
   }
   return state;
-}
-
-function applyDifficultyBanner() {
-  const topBar = document.querySelector('.game-top-bar');
-  const isSuper = currentDifficulty.includes('Súper');
-  if (topBar) topBar.classList.toggle('super-hard', isSuper);
-  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
 }
 
 function startNewRandomPuzzle() {
@@ -624,7 +620,6 @@ function startNewRandomPuzzle() {
     : `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
   renderTubes();
 }
-
 
 function restartLevel() {
   tubes = cloneTubes(initialTubes);
@@ -729,11 +724,12 @@ function nextPuzzle() {
   document.getElementById('win-overlay').style.display = 'none';
   levelNumber++;
   localStorage.setItem('tita_watersort_level', String(levelNumber));
+  updateHomeBadges();
   startNewRandomPuzzle();
 }
 
 function renderTubes() {
- saveBoardState();
+  saveBoardState();
   const arena = document.getElementById('tubes-arena');
   arena.innerHTML = '';
 
@@ -763,9 +759,8 @@ function renderTubes() {
     arena.appendChild(wrap);
   });
 }
- updateHomeBadges();
+
+updateHomeBadges();
 </script>
 </body>
 </html>
-
-
