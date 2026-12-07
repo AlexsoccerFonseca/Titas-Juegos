@@ -139,16 +139,17 @@
     width: 100%;
   }
   /* Ocupa gran parte de la pantalla del iPad Pro para que nunca necesite hacer zoom */
-  canvas {
+    canvas {
     background: radial-gradient(circle at top, #17233c 0%, #0d1322 100%);
     border: 3px solid #3b4c6b;
     border-radius: 24px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    touch-action: pan-y pinch-zoom;
+    touch-action: none;
     width: 96%;
     max-width: 820px;
     height: auto;
   }
+
   .shooter-controls {
     display: flex;
     align-items: center;
@@ -541,7 +542,7 @@ function newRandomGame() {
   totalPandas = pandaCount;
   projectile = null;
   fallingBubbles = [];
-  powerups = [];
+  powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
   nextColor = pickAvailableColor(currentColor);
@@ -556,6 +557,7 @@ function newRandomGame() {
   shotsLeft = initialShots;
   projectile = null;
   fallingBubbles = [];
+   powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
   nextColor = pickAvailableColor(currentColor);
@@ -588,7 +590,7 @@ function continueWithExtraShots() {
 
 function closeOutModalAndRestart() {
   document.getElementById('out-overlay').style.display = 'none';
-  restartBoard();
+  restartBoard('fire', 'bomb', 'rainbow');
 }
 
 function nextLevel() {
@@ -840,7 +842,8 @@ function fireBubble() {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'touch' && !e.isPrimary) return; // Permite pellizcar con 2 dedos para zoom
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
   const pt = getCanvasCoords(e);
   const nextX = SHOOTER_X - 105;
   const nextY = SHOOTER_Y + 6;
@@ -853,17 +856,20 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (!isAiming || (e.pointerType === 'touch' && !e.isPrimary)) return;
+  if (!isAiming) return;
   e.preventDefault();
   updateAimFromEvent(e);
 });
 
 canvas.addEventListener('pointerup', (e) => {
-  if (!isAiming || (e.pointerType === 'touch' && !e.isPrimary)) return;
+  if (!isAiming) return;
+  e.preventDefault();
   updateAimFromEvent(e);
   isAiming = false;
   fireBubble();
 });
+
+
 
 function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = null) {
   ctx.save();
