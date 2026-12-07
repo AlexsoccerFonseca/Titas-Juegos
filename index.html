@@ -365,6 +365,20 @@
       </div>
     </div>
 
+   
+       <div class="game-card playable" onclick="window.location.href='flechas.html'">
+      <div>
+        <div class="card-icon">🏹</div>
+        <h3 style="margin-top:14px;">Flechas Escapan</h3>
+        <p>Toca las flechas que tengan el camino libre para despejar todo el tablero. Sin límite de tiempo.</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="tag-ready">▶ Tocar para Jugar</span>
+        <span class="tag-soon" id="home-flechas-level">Nivel 1</span>
+      </div>
+    </div>
+
+
   </div>
 </div>
 
@@ -478,7 +492,11 @@ function updateHomeBadges() {
   const pandaLevel = localStorage.getItem('tita_panda_level') || '1';
   const pandaBadge = document.getElementById('home-panda-level');
   if (pandaBadge) pandaBadge.textContent = `Nivel ${pandaLevel}`;
+  const flechasLevel = localStorage.getItem('tita_flechas_level') || '1';
+  const flechasBadge = document.getElementById('home-flechas-level');
+  if (flechasBadge) flechasBadge.textContent = `Nivel ${flechasLevel}`;
 }
+
 
 function saveBoardState() {
   try {
