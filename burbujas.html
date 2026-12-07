@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tita's Juegos">
+<title>Burbujas Panda • Tita's Juegos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0b0f19;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  header {
+    background: #131a2b;
+    padding: 14px 22px;
+    border-bottom: 1px solid #26324d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 2px solid #3b4c6b;
+    padding: 11px 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  button.success { background: #059669; border-color: #34d399; color: #fff; }
+  button.accent { background: #7c3aed; border-color: #c084fc; color: #fff; }
+
+  .container {
+    flex: 1;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .game-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #131a2b;
+    padding: 12px 16px;
+    border-radius: 18px;
+    border: 1px solid #26324d;
+  }
+  .game-top-bar.super-hard {
+    border: 2px solid #f59e0b;
+    background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+  }
+  .level-info {
+    font-size: 19px;
+    font-weight: 900;
+    color: #38bdf8;
+  }
+  .game-top-bar.super-hard .level-info {
+    color: #fbbf24;
+  }
+  .status-pills {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .instructions-box {
+    background: #162038;
+    border-left: 5px solid #38bdf8;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  canvas {
+    background: radial-gradient(circle at top, #17233c 0%, #0d1322 100%);
+    border: 3px solid #334155;
+    border-radius: 22px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    touch-action: none;
+    max-width: 100%;
+    height: auto;
+  }
+  .shooter-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* MODALS */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 19, 0.86);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-card {
+    background: #151e33;
+    border: 3px solid #34d399;
+    border-radius: 26px;
+    padding: 30px 26px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-card.out-bubbles { border-color: #f59e0b; }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 28px; color: #34d399; }
+  .modal-card.out-bubbles h2 { color: #fbbf24; }
+  .modal-card p { margin: 0 0 22px 0; font-size: 17px; color: #e2e8f0; line-height: 1.45; }
+  .modal-btns { display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🐼 Burbujas Panda</h1>
+  </div>
+  <div class="header-btns">
+    <button type="button" onclick="window.location.href='index.html'">🏠 Inicio</button>
+    <button type="button" id="btn-sound" onclick="toggleSound()">🔊 Sonido: Sí</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="game-top-bar" id="top-bar">
+    <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
+    <div class="status-pills">
+      <div class="pill" id="pandas-pill">🐼 Pandas: 0 / 0</div>
+      <div class="pill" id="shots-pill">🫧 Burbujas: 35</div>
+    </div>
+    <div class="action-bar">
+      <button type="button" onclick="restartBoard()">🔄 Reiniciar</button>
+      <button type="button" class="primary" onclick="newRandomGame()">🎲 Nuevo Juego</button>
+    </div>
+  </div>
+
+  <div class="instructions-box" id="guide-text">
+    <strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar con la línea punteada y suelta para disparar. Junta <strong>3 o más burbujas</strong> del mismo color para liberar a todos los pandas 🐼.
+  </div>
+
+  <div class="board-wrap">
+    <canvas id="game-canvas" width="520" height="640"></canvas>
+    <div class="shooter-controls">
+      <button type="button" class="accent" onclick="swapBubbles()">🔄 Cambiar Color de Burbuja</button>
+      <button type="button" onclick="addBonusShots()">➕ +8 Burbujas Extra</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE VICTORIA -->
+<div class="overlay" id="win-overlay">
+  <div class="modal-card">
+    <h2>¡Pandas Rescatados! 🐼🎉</h2>
+    <p id="win-msg">¡Excelente puntería, Tita! Liberaste a todos los pandas.</p>
+    <div class="modal-btns">
+      <button type="button" class="success" style="font-size:19px; padding:15px;" onclick="nextLevel()">
+        Siguiente Nivel ▶
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SIN BURBUJAS (SIN ESTRÉS, SIEMPRE PUEDE SEGUIR) -->
+<div class="overlay" id="out-overlay">
+  <div class="modal-card out-bubbles">
+    <h2>¡Se acabaron las burbujas! 🫧</h2>
+    <p>No te preocupes, Tita. Puedes pedir <strong>+10 burbujas extra</strong> para terminar de rescatar a los pandas o reiniciar el nivel.</p>
+    <div class="modal-btns">
+      <button type="button" class="success" style="font-size:18px; padding:14px;" onclick="continueWithExtraShots()">
+        ➕ Pedir +10 Burbujas y Seguir
+      </button>
+      <button type="button" onclick="closeOutModalAndRestart()">
+        🔄 Reiniciar este Nivel
+      </button>
+    </div>
+  </div>
+</div>
+
+
+  <script>
+const BUBBLE_COLORS = [
+  '#ff1e42', // 0. Rojo intenso
+  '#1d4ed8', // 1. Azul rey
+  '#fde047', // 2. Amarillo sol
+  '#16a34a', // 3. Verde bosque
+  '#a855f7', // 4. Morado vibrante
+  '#f97316', // 5. Naranja vivo
+  '#f8fafc'  // 6. Blanco puro
+];
+
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+const COLS = 11;
+const MAX_ROWS = 13;
+const R = 22;
+const ROW_H = R * Math.sqrt(3);
+const BOARD_LEFT = (canvas.width - (COLS * R * 2)) / 2;
+const BOARD_TOP = 30;
+const SHOOTER_X = canvas.width / 2;
+const SHOOTER_Y = canvas.height - 46;
+
+let soundEnabled = true;
+let audioCtx = null;
+
+let levelNumber = parseInt(localStorage.getItem('tita_panda_level') || '1', 10);
+let currentDifficulty = 'Moderada';
+let gameCounter = 0;
+
+let grid = [];
+let initialGrid = [];
+let initialShots = 36;
+let shotsLeft = 36;
+let totalPandas = 0;
+
+let currentColor = 0;
+let nextColor = 1;
+let aimAngle = -Math.PI / 2;
+let isAiming = false;
+let projectile = null;
+let fallingBubbles = [];
+
+function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  if (soundEnabled) playTone(520, 0.12);
+}
+
+function getColsForRow(r) {
+  return r % 2 === 1 ? COLS - 1 : COLS;
+}
+
+function getCellCenter(r, c) {
+  const offset = (r % 2 === 1) ? R : 0;
+  const x = BOARD_LEFT + R + offset + c * (R * 2);
+  const y = BOARD_TOP + R + r * ROW_H;
+  return { x, y };
+}
+
+function cloneGrid(g) {
+  return g.map(row => row.map(cell => cell ? { ...cell } : null));
+}
+
+function countRemainingPandas() {
+  let count = 0;
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      if (grid[r][c] && grid[r][c].panda) count++;
+    }
+  }
+  return count;
+}
+
+function getActiveColorsOnBoard() {
+  const set = new Set();
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      if (grid[r][c]) set.add(grid[r][c].color);
+    }
+  }
+  return set.size > 0 ? Array.from(set) :;
+}
+
+function pickAvailableColor() {
+  const avail = getActiveColorsOnBoard();
+  return avail[Math.floor(Math.random() * avail.length)];
+}
+
+function savePandaState() {
+  try {
+    localStorage.setItem('tita_panda_saved_board', JSON.stringify({
+      levelNumber,
+      currentDifficulty,
+      grid,
+      initialGrid,
+      initialShots,
+      shotsLeft,
+      totalPandas,
+      currentColor,
+      nextColor
+    }));
+  } catch (e) {}
+}
+
+function loadPandaState() {
+  try {
+    const raw = localStorage.getItem('tita_panda_saved_board');
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.grid) || d.grid.length === 0) return false;
+    levelNumber = d.levelNumber || levelNumber;
+    currentDifficulty = d.currentDifficulty || 'Moderada';
+    grid = d.grid;
+    initialGrid = d.initialGrid || cloneGrid(d.grid);
+    initialShots = d.initialShots || 36;
+    shotsLeft = typeof d.shotsLeft === 'number' ? d.shotsLeft : 36;
+    totalPandas = d.totalPandas || countRemainingPandas();
+    currentColor = typeof d.currentColor === 'number' ? d.currentColor : pickAvailableColor();
+    nextColor = typeof d.nextColor === 'number' ? d.nextColor : pickAvailableColor();
+    return countRemainingPandas() > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+function updateTopUI() {
+  const topBar = document.getElementById('top-bar');
+  const isSuper = currentDifficulty.includes('Súper');
+  topBar.classList.toggle('super-hard', isSuper);
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
+
+  const rem = countRemainingPandas();
+  const rescued = Math.max(0, totalPandas - rem);
+  document.getElementById('pandas-pill').textContent = `🐼 Rescatados: ${rescued} / ${totalPandas}`;
+  document.getElementById('shots-pill').textContent = `🫧 Burbujas: ${shotsLeft}`;
+}
+
+function newRandomGame() {
+  gameCounter++;
+  const roll = Math.random();
+  let numColors, startRows, pandaCount, shots;
+
+  if (gameCounter % 3 === 0 || roll >= 0.80) {
+    currentDifficulty = '🔥 Súper Difícil';
+    numColors = 7;
+    startRows = 7;
+    pandaCount = 7;
+    shots = 38;
+  } else if (roll < 0.12) {
+    currentDifficulty = 'Fácil';
+    numColors = 4;
+    startRows = 5;
+    pandaCount = 4;
+    shots = 36;
+  } else if (roll < 0.56) {
+    currentDifficulty = 'Moderada';
+    numColors = 5;
+    startRows = 6;
+    pandaCount = 5;
+    shots = 36;
+  } else {
+    currentDifficulty = 'Difícil';
+    numColors = 6;
+    startRows = 7;
+    pandaCount = 6;
+    shots = 38;
+  }
+
+  grid = Array.from({ length: MAX_ROWS }, (_, r) =>
+    Array.from({ length: getColsForRow(r) }, () => null)
+  );
+
+  let candidates = [];
+  for (let r = 0; r < startRows; r++) {
+    const cols = getColsForRow(r);
+    for (let c = 0; c < cols; c++) {
+      grid[r][c] = {
+        color: Math.floor(Math.random() * numColors),
+        panda: false
+      };
+      if (r >= 1) candidates.push({ r, c });
+    }
+  }
+
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  for (let p = 0; p < Math.min(pandaCount, candidates.length); p++) {
+    const { r, c } = candidates[p];
+    grid[r][c].panda = true;
+  }
+
+  initialGrid = cloneGrid(grid);
+  initialShots = shots;
+  shotsLeft = shots;
+  totalPandas = pandaCount;
+  projectile = null;
+  fallingBubbles = [];
+  currentColor = pickAvailableColor();
+  nextColor = pickAvailableColor();
+
+  updateTopUI();
+  savePandaState();
+}
+
+    //Part 3B
+
+    function restartBoard() {
+  grid = cloneGrid(initialGrid);
+  shotsLeft = initialShots;
+  projectile = null;
+  fallingBubbles = [];
+  currentColor = pickAvailableColor();
+  nextColor = pickAvailableColor();
+  playTone(360, 0.12);
+  updateTopUI();
+  savePandaState();
+}
+
+function swapBubbles() {
+  if (projectile) return;
+  [currentColor, nextColor] = [nextColor, currentColor];
+  playTone(460, 0.1);
+  savePandaState();
+}
+
+function addBonusShots() {
+  shotsLeft += 8;
+  playTone(580, 0.14);
+  updateTopUI();
+  savePandaState();
+}
+
+function continueWithExtraShots() {
+  document.getElementById('out-overlay').style.display = 'none';
+  shotsLeft += 10;
+  playTone(580, 0.15);
+  updateTopUI();
+  savePandaState();
+}
+
+function closeOutModalAndRestart() {
+  document.getElementById('out-overlay').style.display = 'none';
+  restartBoard();
+}
+
+function nextLevel() {
+  document.getElementById('win-overlay').style.display = 'none';
+  levelNumber++;
+  localStorage.setItem('tita_panda_level', String(levelNumber));
+  newRandomGame();
+}
+
+function getNeighbors(r, c) {
+  const odd = r % 2 === 1;
+  const offsets = odd
+    ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
+    : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
+  const list = [];
+  for (const [dr, dc] of offsets) {
+    const nr = r + dr;
+    const nc = c + dc;
+    if (nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < getColsForRow(nr)) {
+      list.push({ r: nr, c: nc });
+    }
+  }
+  return list;
+}
+
+function snapBubbleToGrid(px, py, color) {
+  let best = null;
+  let bestDist = Infinity;
+
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      if (grid[r][c] !== null) continue;
+      const hasNeighbor = r === 0 || getNeighbors(r, c).some(n => grid[n.r][n.c] !== null);
+      if (!hasNeighbor) continue;
+
+      const center = getCellCenter(r, c);
+      const d = Math.hypot(center.x - px, center.y - py);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { r, c };
+      }
+    }
+  }
+
+  if (!best) return;
+  grid[best.r][best.c] = { color, panda: false };
+
+  const visited = new Set([`${best.r},${best.c}`]);
+  const cluster = [{ r: best.r, c: best.c }];
+  let idx = 0;
+  while (idx < cluster.length) {
+    const cur = cluster[idx++];
+    for (const n of getNeighbors(cur.r, cur.c)) {
+      const key = `${n.r},${n.c}`;
+      if (!visited.has(key) && grid[n.r][n.c] && grid[n.r][n.c].color === color) {
+        visited.add(key);
+        cluster.push(n);
+      }
+    }
+  }
+
+  if (cluster.length >= 3) {
+    for (const cell of cluster) {
+      const pos = getCellCenter(cell.r, cell.c);
+      fallingBubbles.push({
+        x: pos.x,
+        y: pos.y,
+        vy: -1.5,
+        color: grid[cell.r][cell.c].color,
+        panda: grid[cell.r][cell.c].panda,
+        alpha: 1
+      });
+      grid[cell.r][cell.c] = null;
+    }
+    playTone(540, 0.12, 'triangle', 0);
+    playTone(680, 0.14, 'triangle', 0.07);
+  } else {
+    playTone(320, 0.08);
+  }
+
+  // Eliminar burbujas desconectadas que quedaron colgando en el aire
+  const anchored = new Set();
+  const queue = [];
+  for (let c = 0; c < getColsForRow(0); c++) {
+    if (grid[0][c]) {
+      anchored.add(`0,${c}`);
+      queue.push({ r: 0, c });
+    }
+  }
+  let qIdx = 0;
+  while (qIdx < queue.length) {
+    const cur = queue[qIdx++];
+    for (const n of getNeighbors(cur.r, cur.c)) {
+      const key = `${n.r},${n.c}`;
+      if (!anchored.has(key) && grid[n.r][n.c]) {
+        anchored.add(key);
+        queue.push(n);
+      }
+    }
+  }
+
+  let droppedAny = false;
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      if (grid[r][c] && !anchored.has(`${r},${c}`)) {
+        droppedAny = true;
+        const pos = getCellCenter(r, c);
+        fallingBubbles.push({
+          x: pos.x,
+          y: pos.y,
+          vy: 2.5,
+          color: grid[r][c].color,
+          panda: grid[r][c].panda,
+          alpha: 1
+        });
+        grid[r][c] = null;
+      }
+    }
+  }
+  if (droppedAny) {
+    playTone(760, 0.18, 'sine', 0.1);
+  }
+
+  const active = getActiveColorsOnBoard();
+  if (!active.includes(currentColor)) currentColor = pickAvailableColor();
+  if (!active.includes(nextColor)) nextColor = pickAvailableColor();
+
+  updateTopUI();
+  savePandaState();
+
+  if (countRemainingPandas() === 0) {
+    playTone(523.25, 0.15, 'triangle', 0.05);
+    playTone(659.25, 0.15, 'triangle', 0.18);
+    playTone(783.99, 0.25, 'triangle', 0.32);
+    document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber} y rescataste a todos los pandas!`;
+    document.getElementById('win-overlay').style.display = 'flex';
+  } else if (shotsLeft <= 0) {
+    document.getElementById('out-overlay').style.display = 'flex';
+  }
+}
+
+function updateAimFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const x = (clientX - rect.left) * scaleX;
+  const y = (clientY - rect.top) * scaleY;
+
+  let angle = Math.atan2(y - SHOOTER_Y, x - SHOOTER_X);
+  if (angle > -0.22) angle = -0.22;
+  if (angle < -Math.PI + 0.22) angle = -Math.PI + 0.22;
+  aimAngle = angle;
+}
+
+function fireBubble() {
+  if (projectile || shotsLeft <= 0 || countRemainingPandas() === 0) return;
+  const speed = 15;
+  projectile = {
+    x: SHOOTER_X,
+    y: SHOOTER_Y,
+    vx: Math.cos(aimAngle) * speed,
+    vy: Math.sin(aimAngle) * speed,
+    color: currentColor
+  };
+  shotsLeft--;
+  currentColor = nextColor;
+  nextColor = pickAvailableColor();
+  playTone(420, 0.09);
+  updateTopUI();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  isAiming = true;
+  updateAimFromEvent(e);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!isAiming) return;
+  e.preventDefault();
+  updateAimFromEvent(e);
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!isAiming) return;
+  e.preventDefault();
+  updateAimFromEvent(e);
+  isAiming = false;
+  fireBubble();
+});
+
+function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const baseColor = BUBBLE_COLORS[colorIdx] || '#38bdf8';
+
+  ctx.beginPath();
+  ctx.arc(x, y, R - 1.5, 0, Math.PI * 2);
+  ctx.fillStyle = baseColor;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.25, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.48)';
+  ctx.fill();
+
+  if (hasPanda) {
+    ctx.font = '24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🐼', x, y + 2);
+  }
+  ctx.restore();
+}
+
+function drawAimGuide() {
+  if (projectile) return;
+  let x = SHOOTER_X;
+  let y = SHOOTER_Y;
+  let vx = Math.cos(aimAngle) * 14;
+  let vy = Math.sin(aimAngle) * 14;
+  const minX = BOARD_LEFT + R;
+  const maxX = canvas.width - BOARD_LEFT - R;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  for (let step = 0; step < 34; step++) {
+    x += vx;
+    y += vy;
+    if (x <= minX) { x = minX; vx = -vx; }
+    if (x >= maxX) { x = maxX; vx = -vx; }
+    if (y <= BOARD_TOP + R) break;
+
+    let hit = false;
+    for (let r = 0; r < MAX_ROWS; r++) {
+      for (let c = 0; c < getColsForRow(r); c++) {
+        if (!grid[r][c]) continue;
+        const pos = getCellCenter(r, c);
+        if (Math.hypot(pos.x - x, pos.y - y) < R * 1.75) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) break;
+    }
+    if (hit) break;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 8, COLS * R * 2, canvas.height - BOARD_TOP);
+
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      const cell = grid[r][c];
+      if (!cell) continue;
+      const pos = getCellCenter(r, c);
+      drawBubble(pos.x, pos.y, cell.color, cell.panda);
+    }
+  }
+
+  for (let i = fallingBubbles.length - 1; i >= 0; i--) {
+    const fb = fallingBubbles[i];
+    fb.y += fb.vy;
+    fb.vy += 0.35;
+    fb.alpha -= 0.025;
+    if (fb.alpha <= 0) {
+      fallingBubbles.splice(i, 1);
+    } else {
+      drawBubble(fb.x, fb.y, fb.color, fb.panda, fb.alpha);
+    }
+  }
+
+  if (projectile) {
+    const minX = BOARD_LEFT + R;
+    const maxX = canvas.width - BOARD_LEFT - R;
+    projectile.x += projectile.vx;
+    projectile.y += projectile.vy;
+
+    if (projectile.x <= minX) { projectile.x = minX; projectile.vx = -projectile.vx; }
+    if (projectile.x >= maxX) { projectile.x = maxX; projectile.vx = -projectile.vx; }
+
+    let collided = projectile.y <= BOARD_TOP + R;
+    if (!collided) {
+      for (let r = 0; r < MAX_ROWS; r++) {
+        for (let c = 0; c < getColsForRow(r); c++) {
+          if (!grid[r][c]) continue;
+          const pos = getCellCenter(r, c);
+          if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.78) {
+            collided = true;
+            break;
+          }
+        }
+        if (collided) break;
+      }
+    }
+
+    if (collided) {
+      const landed = projectile;
+      projectile = null;
+      snapBubbleToGrid(landed.x, landed.y, landed.color);
+    } else {
+      drawBubble(projectile.x, projectile.y, projectile.color, false);
+    }
+  }
+
+  drawAimGuide();
+
+  drawBubble(SHOOTER_X - 68, SHOOTER_Y + 6, nextColor, false, 0.9);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SIGUIENTE', SHOOTER_X - 68, SHOOTER_Y + 38);
+
+  if (!projectile) {
+    drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+if (!loadPandaState()) {
+newRandomGame();
+} else {
+updateTopUI();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
