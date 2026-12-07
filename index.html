@@ -6,324 +6,218 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tita's Juegos">
-<link id="app-icon" rel="apple-touch-icon" href="">
+<link id="app-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Crect x='26' y='42' width='26' height='96' rx='13' fill='%23ff1e42'/%3E%3Crect x='60' y='42' width='26' height='96' rx='13' fill='%2338bdf8'/%3E%3Crect x='94' y='42' width='26' height='96' rx='13' fill='%23fde047'/%3E%3Crect x='128' y='42' width='26' height='96' rx='13' fill='%2334d399'/%3E%3C/svg%3E">
 <title>Tita's Juegos</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { overscroll-behavior: none; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #0b0f19;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 15% 10%, #1e1b4b 0%, #0f172a 48%, #090d16 100%);
     color: #f8fafc;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
   }
   header {
-    background: #131a2b;
+    background: rgba(19, 26, 43, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     padding: 16px 24px;
-    border-bottom: 1px solid #26324d;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #f43f5e, #a855f7, #38bdf8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 6px 18px rgba(168, 85, 247, 0.4);
   }
   .brand h1 {
-    margin: 0;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 0.4px;
-    background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .header-btns {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  button {
-    background: #1e293b;
-    color: #f8fafc;
-    border: 2px solid #3b4c6b;
-    padding: 12px 18px;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
-  }
-  button:active { transform: scale(0.96); }
-  button.primary {
-    background: #2563eb;
-    border-color: #60a5fa;
-    color: #ffffff;
-  }
-  button.success {
-    background: #059669;
-    border-color: #34d399;
-    color: #ffffff;
-  }
-  button.accent {
-    background: #7c3aed;
-    border-color: #c084fc;
-    color: #ffffff;
+    margin: 0; font-size: 27px; font-weight: 900; letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #7dd3fc, #e879f9, #fda4af);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
-  /* HOME SCREEN */
+
+
+   .header-btns { display: flex; gap: 10px; align-items: center; }
+  button {
+    background: #1e293b; color: #f8fafc; border: 2px solid #3b4c6b;
+    padding: 12px 18px; border-radius: 16px; font-size: 16px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s;
+  }
+  button:active { transform: scale(0.94); }
+  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; }
+  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; }
+  button.accent { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: #d8b4fe; color: #fff; }
+
   #home-screen {
-    flex: 1;
-    max-width: 960px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 32px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    flex: 1; max-width: 1040px; width: 100%; margin: 0 auto;
+    padding: 28px 24px 42px; display: flex; flex-direction: column; gap: 26px;
   }
   .welcome-banner {
-    background: linear-gradient(135deg, #172036 0%, #1e1b4b 100%);
-    border: 1px solid #334155;
-    border-radius: 22px;
-    padding: 26px 28px;
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #311042 0%, #1e1b4b 48%, #0f294a 100%);
+    border: 2px solid rgba(232, 121, 249, 0.45); border-radius: 28px; padding: 28px 32px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
   }
-  .welcome-banner h2 {
-    margin: 0 0 8px 0;
-    font-size: 26px;
-    color: #f8fafc;
+  .welcome-banner::before {
+    content: "✨"; position: absolute; top: 14px; right: 26px; font-size: 32px;
+    opacity: 0.75; animation: floatSlow 3.4s ease-in-out infinite;
   }
-  .welcome-banner p {
-    margin: 0;
-    font-size: 17px;
-    color: #cbd5e1;
-    line-height: 1.5;
+  .welcome-banner::after {
+    content: "🌸"; position: absolute; bottom: 12px; right: 84px; font-size: 26px;
+    opacity: 0.65; animation: floatSlow 4.2s ease-in-out infinite reverse;
   }
-  .games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
+  .welcome-text { max-width: 640px; position: relative; z-index: 2; }
+  .welcome-banner h2 { margin: 0 0 8px 0; font-size: 30px; font-weight: 900; color: #fff; }
+  .welcome-banner p { margin: 0; font-size: 18px; color: #e2e8f0; line-height: 1.5; }
+  .total-stars-pill {
+    position: relative; z-index: 2; background: rgba(15, 23, 42, 0.65);
+    border: 2px solid #fbbf24; border-radius: 20px; padding: 14px 20px; text-align: center;
   }
-  .game-card {
-    background: #141c2f;
-    border: 2px solid #334155;
-    border-radius: 22px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-    cursor: pointer;
-    transition: border-color 0.2s, transform 0.15s;
-  }
-  .game-card:active { transform: scale(0.98); }
-  .game-card.playable {
-    border-color: #38bdf8;
-    box-shadow: 0 10px 30px rgba(14, 165, 233, 0.15);
-  }
-  .game-card.locked {
-    opacity: 0.55;
-    cursor: default;
-  }
-  .card-icon {
-    width: 68px;
-    height: 68px;
-    border-radius: 18px;
-    background: #1e293b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36px;
-  }
-  .game-card h3 {
-    margin: 0 0 6px 0;
-    font-size: 22px;
-    color: #f8fafc;
-  }
-  .game-card p {
-    margin: 0;
-    font-size: 15px;
-    color: #94a3b8;
-    line-height: 1.45;
-  }
-  .tag-ready {
-    display: inline-block;
-    background: #065f46;
-    color: #6ee7b7;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 800;
-  }
-  .tag-soon {
-    display: inline-block;
-    background: #1e293b;
-    color: #94a3b8;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 700;
-  }
+  .total-stars-pill .num { display: block; font-size: 28px; font-weight: 900; color: #fde047; line-height: 1.1; }
+  .total-stars-pill .lbl { font-size: 13px; font-weight: 800; color: #fef08a; text-transform: uppercase; letter-spacing: 0.6px; }
 
-  /* GAME SCREEN */
-  #game-screen {
-    display: none;
-    flex: 1;
-    flex-direction: column;
-    max-width: 1020px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 18px 20px 28px;
-    gap: 16px;
+
+
+
+
+   .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; }
+  .game-card {
+    position: relative; overflow: hidden; border-radius: 28px; padding: 26px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    cursor: pointer; transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .game-card:active { transform: scale(0.97); }
+  .card-watermark {
+    position: absolute; right: -10px; top: -10px; font-size: 108px;
+    opacity: 0.13; transform: rotate(12deg); pointer-events: none;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; z-index: 2; }
+  .card-icon {
+    width: 78px; height: 78px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 44px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    animation: floatSlow 3.6s ease-in-out infinite;
+  }
+  .level-pill {
+    padding: 7px 14px; border-radius: 999px; font-size: 15px; font-weight: 900;
+    background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.22); color: #fff;
+  }
+  .card-body { position: relative; z-index: 2; }
+  .game-card h3 { margin: 0 0 8px 0; font-size: 25px; font-weight: 900; color: #fff; }
+  .game-card p { margin: 0; font-size: 16px; color: rgba(248, 250, 252, 0.88); line-height: 1.48; }
+  .play-cta {
+    position: relative; z-index: 2; width: 100%; padding: 14px 18px; border-radius: 18px;
+    font-size: 18px; font-weight: 900; text-align: center; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .card-colors { background: linear-gradient(145deg, #0c4a6e 0%, #172554 60%, #1e1b4b 100%); border: 3px solid #38bdf8; box-shadow: 0 14px 34px rgba(56, 189, 248, 0.24); }
+  .card-colors .card-icon { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+  .card-colors .play-cta { background: linear-gradient(90deg, #0284c7, #2563eb); border: 1.5px solid #7dd3fc; }
+  .card-panda { background: linear-gradient(145deg, #064e3b 0%, #065f46 52%, #0f292e 100%); border: 3px solid #34d399; box-shadow: 0 14px 34px rgba(52, 211, 153, 0.24); }
+  .card-panda .card-icon { background: linear-gradient(135deg, #34d399, #059669); animation-delay: 0.4s; }
+  .card-panda .play-cta { background: linear-gradient(90deg, #059669, #10b981); border: 1.5px solid #a7f3d0; }
+  .card-arrows { background: linear-gradient(145deg, #7c2d12 0%, #701a3c 55%, #27152c 100%); border: 3px solid #fb923c; box-shadow: 0 14px 34px rgba(251, 146, 60, 0.24); }
+  .card-arrows .card-icon { background: linear-gradient(135deg, #fb923c, #f43f5e); animation-delay: 0.8s; }
+  .card-arrows .play-cta { background: linear-gradient(90deg, #ea580c, #e11d48); border: 1.5px solid #fdba74; }
+  .card-market { background: linear-gradient(145deg, #581c87 0%, #701a75 55%, #2e1065 100%); border: 3px solid #e879f9; box-shadow: 0 14px 34px rgba(232, 121, 249, 0.24); }
+  .card-market .card-icon { background: linear-gradient(135deg, #e879f9, #9333ea); animation-delay: 1.2s; }
+  .card-market .play-cta { background: linear-gradient(90deg, #a21caf, #7e22ce); border: 1.5px solid #f5d0fe; }
+  @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+
+
+
+
+   #game-screen {
+    display: none; flex: 1; flex-direction: column; max-width: 1040px; width: 100%;
+    margin: 0 auto; padding: 18px 20px 32px; gap: 16px;
   }
   .game-top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: #131a2b;
-    padding: 14px 18px;
-    border-radius: 18px;
-    border: 1px solid #26324d;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; background: #131a2b; padding: 14px 18px; border-radius: 20px; border: 1px solid #26324d;
   }
-  .level-info {
-    font-size: 20px;
-    font-weight: 900;
-    color: #38bdf8;
-  }
- .game-top-bar.super-hard {
-    border: 2px solid #f59e0b;
-    background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
-  }
-  .game-top-bar.super-hard .level-info {
-    color: #fbbf24;
-  }
-
+  .level-info { font-size: 20px; font-weight: 900; color: #38bdf8; }
+  .game-top-bar.super-hard { border: 2px solid #f59e0b; background: linear-gradient(135deg, #271710 0%, #1c1917 100%); }
+  .game-top-bar.super-hard .level-info { color: #fbbf24; }
   .instructions-box {
-    background: #162038;
-    border-left: 5px solid #38bdf8;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 16px;
-    color: #e2e8f0;
-    line-height: 1.4;
+    background: rgba(22, 32, 56, 0.9); border-left: 5px solid #38bdf8;
+    padding: 12px 16px; border-radius: 14px; font-size: 16px; color: #e2e8f0; line-height: 1.4;
   }
-  .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-  }
+  .action-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .tubes-arena {
-    flex: 1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 26px 22px;
-    padding: 28px 12px;
-    min-height: 360px;
+    flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 28px 22px; padding: 28px 12px; min-height: 360px;
   }
   .tube-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer;
+    position: relative; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .tube-wrap.selected {
-    transform: translateY(-24px);
-  }
+  .tube-wrap.selected { transform: translateY(-26px) scale(1.04); }
+  .tube-wrap.hint-pulse { animation: hintBounce 0.85s ease-in-out infinite; }
+  @keyframes hintBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
   .tube {
-    width: 68px;
-    height: 224px;
-    border: 4px solid #64748b;
-    border-top: 4px solid #94a3b8;
-    border-radius: 10px 10px 34px 34px;
-    background: rgba(30, 41, 59, 0.45);
-    padding: 6px;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 4px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: inset 0 0 14px rgba(0,0,0,0.5);
+    width: 72px; height: 230px; border: 4px solid #64748b; border-top: 5px solid #cbd5e1;
+    border-radius: 12px 12px 36px 36px; background: rgba(30, 41, 59, 0.5); padding: 6px;
+    display: flex; flex-direction: column-reverse; gap: 4px; position: relative; overflow: hidden;
+    box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.55);
   }
-  .tube-wrap.selected .tube {
-    border-color: #fbbf24;
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.55);
+  .tube-wrap.selected .tube { border-color: #fbbf24; box-shadow: 0 0 26px rgba(251, 191, 36, 0.65); }
+  .tube-wrap.hint-pulse .tube { border-color: #38bdf8; box-shadow: 0 0 26px rgba(56, 189, 248, 0.75); }
+  .tube-wrap.solved .tube { border-color: #34d399; box-shadow: 0 0 26px rgba(52, 211, 153, 0.55); animation: tubeCelebrate 0.55s ease; }
+  @keyframes tubeCelebrate { 0% { transform: scale(1); } 45% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  .liquid-layer { width: 100%; height: 25%; border-radius: 7px; box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.32); }
+  .liquid-layer:first-child { border-radius: 7px 7px 28px 28px; }
+  .liquid-layer.just-poured { animation: liquidSplash 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes liquidSplash { 0% { transform: scaleY(0.45); opacity: 0.7; } 65% { transform: scaleY(1.14); } 100% { transform: scaleY(1); opacity: 1; } }
+  .solved-badge { height: 28px; font-size: 22px; font-weight: 900; color: #fde047; visibility: hidden; }
+  .tube-wrap.solved .solved-badge { visibility: visible; animation: starPop 0.5s ease; }
+  @keyframes starPop { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+  .sparkle-burst {
+    position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 28px; pointer-events: none; animation: sparkleUp 0.9s ease-out forwards; z-index: 10;
   }
-  .tube-wrap.solved .tube {
-    border-color: #34d399;
-    box-shadow: 0 0 20px rgba(52, 211, 153, 0.35);
-  }
-  .liquid-layer {
-    width: 100%;
-    height: 25%;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-    box-shadow: inset 0 3px 6px rgba(255,255,255,0.28);
-  }
-  .liquid-layer:first-child {
-    border-radius: 6px 6px 26px 26px;
-  }
-  .solved-badge {
-    height: 26px;
-    font-size: 20px;
-    font-weight: 900;
-    color: #34d399;
-    visibility: hidden;
-  }
-  .tube-wrap.solved .solved-badge {
-    visibility: visible;
-  }
+  @keyframes sparkleUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.6); } 100% { opacity: 0; transform: translate(-50%, -65px) scale(1.4); } }
 
-  /* VICTORY MODAL */
+
+
+
+   #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
   #win-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(6, 10, 19, 0.85);
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 50;
+    display: none; position: fixed; inset: 0; background: rgba(6, 10, 19, 0.84);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
   .win-card {
-    background: #151e33;
-    border: 3px solid #34d399;
-    border-radius: 26px;
-    padding: 34px 30px;
-    max-width: 440px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    background: linear-gradient(160deg, #1e1b4b 0%, #151e33 100%);
+    border: 3px solid #34d399; border-radius: 30px; padding: 36px 30px;
+    max-width: 450px; width: 100%; text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   }
-  .win-card h2 {
-    margin: 0 0 10px 0;
-    font-size: 30px;
-    color: #34d399;
-  }
-  .win-card p {
-    margin: 0 0 24px 0;
-    font-size: 18px;
-    color: #e2e8f0;
-  }
+  .win-trophy { font-size: 62px; margin-bottom: 8px; display: inline-block; animation: floatSlow 2.2s ease-in-out infinite; }
+  .win-card h2 { margin: 0 0 10px 0; font-size: 32px; font-weight: 900; color: #34d399; }
+  .win-card p { margin: 0 0 26px 0; font-size: 19px; color: #e2e8f0; line-height: 1.45; }
 </style>
 </head>
-
-
-  <body>
+<body>
+<canvas id="confetti-canvas"></canvas>
 
 <header>
   <div class="brand">
+    <div class="brand-logo">🌸</div>
     <h1>Tita's Juegos</h1>
   </div>
   <div class="header-btns">
@@ -332,117 +226,113 @@
   </div>
 </header>
 
-<!-- PANTALLA DE INICIO -->
 <div id="home-screen">
   <div class="welcome-banner">
-    <h2>¡Bienvenida, Tita! 🌟</h2>
-    <p>Elige un juego para empezar. Sin anuncios, sin límite de tiempo y con intentos ilimitados para jugar tranquila a tu ritmo.</p>
+    <div class="welcome-text">
+      <h2>¡Hola, Tita! 🌟 ¿Qué jugamos hoy?</h2>
+      <p>Tu colección especial sin anuncios, sin relojes y con intentos ilimitados para disfrutar tranquila a tu propio ritmo.</p>
+    </div>
+    <div class="total-stars-pill">
+      <span class="num" id="total-levels-count">🏆 0</span>
+      <span class="lbl">Niveles Ganados</span>
+    </div>
   </div>
-
   <div class="games-grid">
-    <div class="game-card playable" onclick="openWaterSort()">
-      <div>
+
+
+
+       <div class="game-card card-colors" onclick="openWaterSort()">
+      <div class="card-watermark">🧪</div>
+      <div class="card-top">
         <div class="card-icon">🧪</div>
-        <h3 style="margin-top:14px;">Ordenar Colores</h3>
-        <p>Separa los colores vibrantes hasta que cada tubo tenga un solo color. Nivel moderado y siempre diferente.</p>
+        <span class="level-pill" id="home-watersort-level">⭐ Nivel 1</span>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-  <span class="tag-ready">▶ Tocar para Jugar</span>
-  <span class="tag-soon" id="home-watersort-level">Nivel 1</span>
-</div>
-
+      <div class="card-body">
+        <h3>Ordenar Colores</h3>
+        <p>Acomoda los líquidos brillantes hasta que cada tubo tenga un solo color y llénalos de estrellas.</p>
+      </div>
+      <div class="play-cta">▶ Jugar Ordenar Colores</div>
     </div>
 
-        <div class="game-card playable" onclick="window.location.href='burbujas.html'">
-      <div>
+    <div class="game-card card-panda" onclick="window.location.href='burbujas.html'">
+      <div class="card-watermark">🐼</div>
+      <div class="card-top">
         <div class="card-icon">🐼</div>
-        <h3 style="margin-top:14px;">Burbujas Panda</h3>
-        <p>Apunta y dispara burbujas de colores para rescatar a todos los pandas atrapados. Sin límite de tiempo.</p>
+        <span class="level-pill" id="home-panda-level">⭐ Nivel 1</span>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="tag-ready">▶ Tocar para Jugar</span>
-        <span class="tag-soon" id="home-panda-level">Nivel 1</span>
+      <div class="card-body">
+        <h3>Burbujas Panda</h3>
+        <p>Apunta y dispara burbujas de colores con poderes especiales para rescatar a todos los ositos panda.</p>
       </div>
+      <div class="play-cta">▶ Jugar Burbujas Panda</div>
     </div>
 
-   
-       <div class="game-card playable" onclick="window.location.href='flechas.html'">
-      <div>
+    <div class="game-card card-arrows" onclick="window.location.href='flechas.html'">
+      <div class="card-watermark">🏹</div>
+      <div class="card-top">
         <div class="card-icon">🏹</div>
-        <h3 style="margin-top:14px;">Flechas Escapan</h3>
-        <p>Toca las flechas que tengan el camino libre para despejar todo el tablero. Sin límite de tiempo.</p>
+        <span class="level-pill" id="home-flechas-level">⭐ Nivel 1</span>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="tag-ready">▶ Tocar para Jugar</span>
-        <span class="tag-soon" id="home-flechas-level">Nivel 1</span>
+      <div class="card-body">
+        <h3>Flechas Escapan</h3>
+        <p>Toca las flechas que tengan el camino libre para desenredar el tablero paso a paso sin prisas.</p>
       </div>
+      <div class="play-cta">▶ Jugar Flechas Escapan</div>
     </div>
 
-       <div class="game-card playable" onclick="window.location.href='mercado.html'">
-      <div>
+    <div class="game-card card-market" onclick="window.location.href='mercado.html'">
+      <div class="card-watermark">🛒</div>
+      <div class="card-top">
         <div class="card-icon">🛒</div>
-        <h3 style="margin-top:14px;">Ordenar Mercado</h3>
-        <p>Acomoda los productos en los estantes para juntar 3 iguales y descubrir las sombras ocultas atrás.</p>
+        <span class="level-pill" id="home-mercado-level">⭐ Nivel 1</span>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="tag-ready">▶ Tocar para Jugar</span>
-        <span class="tag-soon" id="home-mercado-level">Nivel 1</span>
+      <div class="card-body">
+        <h3>Ordenar Mercado</h3>
+        <p>Junta 3 productos iguales en cada estante para despejarlos y descubrir las sorpresas ocultas atrás.</p>
       </div>
+      <div class="play-cta">▶ Jugar Ordenar Mercado</div>
     </div>
-
-
-
   </div>
 </div>
 
-<!-- PANTALLA DEL JUEGO: ORDENAR COLORES -->
 <div id="game-screen">
   <div class="game-top-bar">
-    <div class="level-info" id="level-label">Nivel 1 • Dificultad Moderada</div>
+    <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
     <div class="action-bar">
       <button type="button" onclick="undoMove()">↩️ Deshacer</button>
+      <button type="button" class="accent" onclick="showColorHint()">💡 Pista</button>
       <button type="button" onclick="restartLevel()">🔄 Reiniciar</button>
       <button type="button" class="accent" id="btn-extra-tube" onclick="addExtraTube()">➕ Tubo Extra</button>
       <button type="button" class="primary" onclick="startNewRandomPuzzle()">🎲 Nuevo Juego</button>
     </div>
   </div>
-
   <div class="instructions-box" id="guide-text">
-    <strong>Cómo jugar:</strong> Toca un tubo para levantarlo y luego toca otro tubo para pasar el color de arriba. Solo puedes poner colores iguales juntos o usar un tubo vacío.
+    <strong>Cómo jugar:</strong> Toca un tubo para levantarlo y luego toca cualquier tubo con espacio libre para mover el color de arriba hasta ordenar cada color.
   </div>
-
   <div class="tubes-arena" id="tubes-arena"></div>
 </div>
 
-<!-- PANTALLA DE VICTORIA -->
 <div id="win-overlay">
   <div class="win-card">
-    <h2>¡Muy Bien, Tita! 🎉</h2>
-    <p id="win-msg">¡Completaste el nivel! ¿Lista para un nuevo reto?</p>
-    <button type="button" class="success" style="font-size:20px; padding:16px 28px; width:100%;" onclick="nextPuzzle()">
+    <div class="win-trophy">🏆</div>
+    <h2>¡Eres Increíble, Tita! 🎉</h2>
+    <p id="win-msg">¡Completaste el nivel! ¿Lista para el siguiente reto?</p>
+    <button type="button" class="success" style="font-size:21px; padding:16px 28px; width:100%;" onclick="nextPuzzle()">
       Siguiente Nivel ▶
     </button>
   </div>
 </div>
 
 
-<script>
+
+
+ <script>
 const PALETTE = [
-  '#ff1e42', // 1. Rojo intenso
-  '#1d4ed8', // 2. Azul rey oscuro
-  '#fde047', // 3. Amarillo brillante
-  '#16a34a', // 4. Verde bosque
-  '#a855f7', // 5. Morado vibrante
-  '#f97316', // 6. Naranja vivo
-  '#f472b6', // 7. Rosa pastel
-  '#f8fafc', // 8. Blanco puro
-  '#854d0e', // 9. Café chocolate
-  '#38bdf8', // 10. Celeste cielo
-  '#00f5d4', // 11. Menta brillante (replaces Gold)
-  '#94a3b8'  // 12. Gris plata
+  '#ff1e42', '#1d4ed8', '#fde047', '#16a34a', '#a855f7', '#f97316',
+  '#f472b6', '#f8fafc', '#854d0e', '#38bdf8', '#00f5d4', '#94a3b8'
 ];
 
-let soundEnabled = true;
+let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
 
 let levelNumber = parseInt(localStorage.getItem('tita_watersort_level') || '1', 10);
@@ -453,26 +343,14 @@ let tubes = [];
 let historyStack = [];
 let selectedTubeIdx = null;
 let extraTubeUsed = false;
+let hintPair = [];
+let lastPouredTubeIdx = null;
+let celebrateTubeIdx = null;
 
-(function generateAppIcon() {
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 180;
-    canvas.height = 180;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#131a2b';
-    ctx.fillRect(0, 0, 180, 180);
-
-    const colors = ['#ff1e42', '#1d4ed8', '#fde047', '#16a34a'];
-    colors.forEach((c, i) => {
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.roundRect(26 + i * 34, 42, 26, 96, 12);
-      ctx.fill();
-    });
-    document.getElementById('app-icon').href = canvas.toDataURL('image/png');
-  } catch (e) {}
-})();
+function syncSoundButton() {
+  const btn = document.getElementById('btn-sound');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+}
 
 function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
   if (!soundEnabled) return;
@@ -494,37 +372,88 @@ function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
 
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  const btn = document.getElementById('btn-sound');
-  btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  localStorage.setItem('tita_sound', String(soundEnabled));
+  syncSoundButton();
   if (soundEnabled) playTone(520, 0.12);
 }
 
-function updateHomeBadges() {
-  const badge = document.getElementById('home-watersort-level');
-  if (badge) badge.textContent = `Nivel ${levelNumber}`;
-  const pandaLevel = localStorage.getItem('tita_panda_level') || '1';
-  const pandaBadge = document.getElementById('home-panda-level');
-  if (pandaBadge) pandaBadge.textContent = `Nivel ${pandaLevel}`;
-  const flechasLevel = localStorage.getItem('tita_flechas_level') || '1';
-  const flechasBadge = document.getElementById('home-flechas-level');
-  if (flechasBadge) flechasBadge.textContent = `Nivel ${flechasLevel}`;
-  const mercadoLevel = localStorage.getItem('tita_mercado_level') || '1';
-  const mercadoBadge = document.getElementById('home-mercado-level');
-  if (mercadoBadge) mercadoBadge.textContent = `Nivel ${mercadoLevel}`;
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+let confettiAnimId = null;
+
+function launchConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiPieces = [];
+  const colors = ['#ff1e42', '#38bdf8', '#fde047', '#34d399', '#e879f9', '#fb923c'];
+  for (let i = 0; i < 110; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 260,
+      w: 8 + Math.random() * 8,
+      h: 12 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16
+    });
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = confettiPieces.length - 1; i >= 0; i--) {
+    const p = confettiPieces[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vRot;
+    if (p.y > confettiCanvas.height + 30) {
+      confettiPieces.splice(i, 1);
+      continue;
+    }
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confettiCtx.restore();
+  }
+  if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
 }
 
 
 
+
+
+  function updateHomeBadges() {
+  const wLvl = parseInt(localStorage.getItem('tita_watersort_level') || '1', 10);
+  const pLvl = parseInt(localStorage.getItem('tita_panda_level') || '1', 10);
+  const fLvl = parseInt(localStorage.getItem('tita_flechas_level') || '1', 10);
+  const mLvl = parseInt(localStorage.getItem('tita_mercado_level') || '1', 10);
+
+  const badge = document.getElementById('home-watersort-level');
+  if (badge) badge.textContent = `⭐ Nivel ${wLvl}`;
+  const pandaBadge = document.getElementById('home-panda-level');
+  if (pandaBadge) pandaBadge.textContent = `⭐ Nivel ${pLvl}`;
+  const flechasBadge = document.getElementById('home-flechas-level');
+  if (flechasBadge) flechasBadge.textContent = `⭐ Nivel ${fLvl}`;
+  const mercadoBadge = document.getElementById('home-mercado-level');
+  if (mercadoBadge) mercadoBadge.textContent = `⭐ Nivel ${mLvl}`;
+
+  const totalCompleted = Math.max(0, (wLvl - 1) + (pLvl - 1) + (fLvl - 1) + (mLvl - 1));
+  const totalEl = document.getElementById('total-levels-count');
+  if (totalEl) totalEl.textContent = `🏆 ${totalCompleted}`;
+}
+
 function saveBoardState() {
   try {
-    const payload = {
-      levelNumber,
-      currentDifficulty,
-      initialTubes,
-      tubes,
-      extraTubeUsed
-    };
-    localStorage.setItem('tita_watersort_saved_board', JSON.stringify(payload));
+    localStorage.setItem('tita_watersort_saved_board', JSON.stringify({
+      levelNumber, currentDifficulty, initialTubes, tubes, extraTubeUsed
+    }));
   } catch (e) {}
 }
 
@@ -540,9 +469,7 @@ function loadSavedBoardState() {
     tubes = data.tubes;
     extraTubeUsed = !!data.extraTubeUsed;
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 function applyDifficultyBanner() {
@@ -564,12 +491,10 @@ function openWaterSort() {
   document.getElementById('home-screen').style.display = 'none';
   document.getElementById('game-screen').style.display = 'flex';
   document.getElementById('btn-home').style.display = 'inline-block';
-
   if (tubes.length === 0 && !loadSavedBoardState()) {
     startNewRandomPuzzle();
     return;
   }
-
   const extraBtn = document.getElementById('btn-extra-tube');
   extraBtn.disabled = extraTubeUsed;
   extraBtn.style.opacity = extraTubeUsed ? '0.45' : '1';
@@ -577,19 +502,13 @@ function openWaterSort() {
   renderTubes();
 }
 
-function cloneTubes(state) {
-  return state.map(t => [...t]);
-}
+function cloneTubes(state) { return state.map(t => [...t]); }
+function isTubeSolved(tube) { return tube.length === 4 && tube.every(c => c === tube[0]); }
 
-function isTubeSolved(tube) {
-  return tube.length === 4 && tube.every(c => c === tube[0]);
-}
-
- function generateSolvableModeratePuzzle() {
+function generateSolvableModeratePuzzle() {
   newGameCounter++;
   const roll = Math.random();
   let numColors, numEmpty, antiClump = false;
-
   if (newGameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
     numColors = Math.random() < 0.5 ? 11 : 12;
@@ -618,7 +537,6 @@ function isTubeSolved(tube) {
   let state = [];
   let valid = false;
   let attempts = 0;
-
   while (!valid && attempts < 500) {
     attempts++;
     for (let i = pool.length - 1; i > 0; i--) {
@@ -626,17 +544,10 @@ function isTubeSolved(tube) {
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     state = [];
-    for (let t = 0; t < numColors; t++) {
-      state.push(pool.slice(t * 4, t * 4 + 4));
-    }
-    for (let e = 0; e < numEmpty; e++) {
-      state.push([]);
-    }
-
+    for (let t = 0; t < numColors; t++) state.push(pool.slice(t * 4, t * 4 + 4));
+    for (let e = 0; e < numEmpty; e++) state.push([]);
     if (antiClump && attempts < 400) {
-      valid = state.every(t =>
-        t.length === 0 || (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[3])
-      );
+      valid = state.every(t => t.length === 0 || (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[3]));
     } else {
       valid = state.every(t => t.length === 0 || !isTubeSolved(t));
     }
@@ -649,15 +560,17 @@ function startNewRandomPuzzle() {
   tubes = cloneTubes(initialTubes);
   historyStack = [];
   selectedTubeIdx = null;
+  hintPair = [];
+  lastPouredTubeIdx = null;
+  celebrateTubeIdx = null;
   extraTubeUsed = false;
   document.getElementById('btn-extra-tube').disabled = false;
   document.getElementById('btn-extra-tube').style.opacity = '1';
   applyDifficultyBanner();
-
   const isSuper = currentDifficulty.includes('Súper');
   document.getElementById('guide-text').innerHTML = isSuper
     ? `<strong>¡Reto Súper Difícil! 🔥</strong> Todos los colores empiezan mezclados con un solo tubo vacío. ¡Usa tu estrategia, Tita!`
-    : `<strong>Cómo jugar:</strong> Toca un tubo para levantar el color de arriba y luego toca cualquier tubo con espacio libre para moverlo (de uno en uno) hasta ordenar cada color.`;
+    : `<strong>Cómo jugar:</strong> Toca un tubo para levantarlo y luego toca cualquier tubo con espacio libre para mover el color de arriba hasta ordenar cada color.`;
   renderTubes();
 }
 
@@ -665,6 +578,9 @@ function restartLevel() {
   tubes = cloneTubes(initialTubes);
   historyStack = [];
   selectedTubeIdx = null;
+  hintPair = [];
+  lastPouredTubeIdx = null;
+  celebrateTubeIdx = null;
   extraTubeUsed = false;
   document.getElementById('btn-extra-tube').disabled = false;
   document.getElementById('btn-extra-tube').style.opacity = '1';
@@ -676,6 +592,9 @@ function undoMove() {
   if (historyStack.length === 0) return;
   tubes = historyStack.pop();
   selectedTubeIdx = null;
+  hintPair = [];
+  lastPouredTubeIdx = null;
+  celebrateTubeIdx = null;
   playTone(320, 0.1);
   renderTubes();
 }
@@ -685,11 +604,39 @@ function addExtraTube() {
   historyStack.push(cloneTubes(tubes));
   tubes.push([]);
   extraTubeUsed = true;
+  hintPair = [];
   const btn = document.getElementById('btn-extra-tube');
   btn.disabled = true;
   btn.style.opacity = '0.45';
   playTone(580, 0.15);
   renderTubes();
+}
+
+function showColorHint() {
+  hintPair = [];
+  for (let i = 0; i < tubes.length; i++) {
+    if (tubes[i].length === 0 || isTubeSolved(tubes[i])) continue;
+    const topColor = tubes[i][tubes[i].length - 1];
+    for (let j = 0; j < tubes.length; j++) {
+      if (i === j || tubes[j].length === 0 || tubes[j].length >= 4 || isTubeSolved(tubes[j])) continue;
+      if (tubes[j][tubes[j].length - 1] === topColor) {
+        hintPair = [i, j];
+        playTone(580, 0.15, 'triangle');
+        renderTubes();
+        return;
+      }
+    }
+  }
+  for (let i = 0; i < tubes.length; i++) {
+    if (tubes[i].length <= 1 || isTubeSolved(tubes[i])) continue;
+    const emptyIdx = tubes.findIndex(t => t.length === 0);
+    if (emptyIdx !== -1) {
+      hintPair = [i, emptyIdx];
+      playTone(520, 0.14, 'triangle');
+      renderTubes();
+      return;
+    }
+  }
 }
 
 function canPour(fromIdx, toIdx) {
@@ -702,6 +649,10 @@ function canPour(fromIdx, toIdx) {
 }
 
 function handleTubeTap(idx) {
+  hintPair = [];
+  lastPouredTubeIdx = null;
+  celebrateTubeIdx = null;
+
   if (selectedTubeIdx === null) {
     if (tubes[idx].length === 0 || isTubeSolved(tubes[idx])) return;
     selectedTubeIdx = idx;
@@ -709,31 +660,29 @@ function handleTubeTap(idx) {
     renderTubes();
     return;
   }
-
   if (selectedTubeIdx === idx) {
     selectedTubeIdx = null;
     playTone(340, 0.08);
     renderTubes();
     return;
   }
-
   if (canPour(selectedTubeIdx, idx)) {
     historyStack.push(cloneTubes(tubes));
     const src = tubes[selectedTubeIdx];
     const dst = tubes[idx];
-
     dst.push(src.pop());
-
+    lastPouredTubeIdx = idx;
     const justSolved = isTubeSolved(dst);
+    if (justSolved) celebrateTubeIdx = idx;
     selectedTubeIdx = null;
 
     if (justSolved) {
       playTone(523.25, 0.14, 'triangle', 0);
-      playTone(659.25, 0.18, 'triangle', 0.1);
+      playTone(659.25, 0.16, 'triangle', 0.1);
+      playTone(783.99, 0.2, 'triangle', 0.2);
     } else {
       playTone(490, 0.12, 'sine', 0);
     }
-
     renderTubes();
     checkVictory();
   } else {
@@ -749,15 +698,13 @@ function handleTubeTap(idx) {
 }
 
 function checkVictory() {
-  const allDone = tubes.every(t => t.length === 0 || isTubeSolved(t));
-  if (!allDone) return;
-
+  if (!tubes.every(t => t.length === 0 || isTubeSolved(t))) return;
   playTone(523.25, 0.15, 'triangle', 0.05);
   playTone(659.25, 0.15, 'triangle', 0.18);
   playTone(783.99, 0.25, 'triangle', 0.32);
-
-  document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber}! ¿Lista para un nuevo juego aleatorio?`;
-  document.getElementById('win-overlay').style.display = 'flex';
+  launchConfetti();
+  document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber}! ¿Lista para el siguiente reto?`;
+  setTimeout(() => { document.getElementById('win-overlay').style.display = 'flex'; }, 380);
 }
 
 function nextPuzzle() {
@@ -772,12 +719,12 @@ function renderTubes() {
   saveBoardState();
   const arena = document.getElementById('tubes-arena');
   arena.innerHTML = '';
-
   tubes.forEach((tube, idx) => {
     const wrap = document.createElement('div');
     wrap.className = 'tube-wrap';
     if (selectedTubeIdx === idx) wrap.classList.add('selected');
     if (isTubeSolved(tube)) wrap.classList.add('solved');
+    if (hintPair.includes(idx)) wrap.classList.add('hint-pulse');
 
     const badge = document.createElement('div');
     badge.className = 'solved-badge';
@@ -786,10 +733,10 @@ function renderTubes() {
 
     const tubeEl = document.createElement('div');
     tubeEl.className = 'tube';
-
-    tube.forEach(colorIdx => {
+    tube.forEach((colorIdx, layerPos) => {
       const layer = document.createElement('div');
       layer.className = 'liquid-layer';
+      if (lastPouredTubeIdx === idx && layerPos === tube.length - 1) layer.classList.add('just-poured');
       layer.style.backgroundColor = PALETTE[colorIdx];
       tubeEl.appendChild(layer);
     });
@@ -800,6 +747,7 @@ function renderTubes() {
   });
 }
 
+syncSoundButton();
 updateHomeBadges();
 </script>
 </body>
