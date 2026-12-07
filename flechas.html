@@ -326,27 +326,24 @@ function buildOccupancy(arrowList, ignoreId = -1) {
 }
 
 // Comprueba si toda la flecha (cabeza y cola) puede avanzar en línea recta hacia 'dir' sin chocar con otra flecha
+// Solo importa que el camino recto frente a la PUNTA (cells[0]) esté libre:
+// toda la cola seguirá exactamente el recorrido de la cabeza como una serpiente
 function canArrowEscape(arrow, arrowList) {
   const occ = buildOccupancy(arrowList, arrow.id);
   const { dr, dc } = DIRS[arrow.dir];
+  const head = arrow.cells[0];
 
-  for (let step = 1; step <= gridSize + 2; step++) {
-    let allOutside = true;
-    for (const pt of arrow.cells) {
-      const nr = pt.r + dr * step;
-      const nc = pt.c + dc * step;
-      if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
-        allOutside = false;
-        if (occ[nr][nc] !== 0) {
-          return false;
-        }
-      }
-    }
-    if (allOutside) return true;
+  let r = head.r + dr;
+  let c = head.c + dc;
+  while (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+    if (occ[r][c] !== 0) return false;
+    r += dr;
+    c += dc;
   }
   return true;
 }
 
+  
 // Construye una cola larga o doblada en L/U detrás de la cabeza (cells[0])
 function buildWindingTail(headR, headC, dir, desiredLen, occ) {
   const cells = [{ r: headR, c: headC }];
@@ -549,17 +546,29 @@ function handleBoardTap(px, py) {
     historyStack.push(cloneArrows(arrows));
     arrows = arrows.filter(a => a.id !== tapped.id);
 
-    const { dr, dc } = DIRS[tapped.dir];
-    const speed = 34;
-    flyingAnimations.push({
-      arrow: tapped,
-      ox: 0,
-      oy: 0,
-      vx: dc * speed,
-      vy: dr * speed
-    });
+    // Construir la ruta completa de casillas: primero la cola (de atrás hacia adelante),
+    // luego la cabeza, y después los pasos rectos fuera del tablero
+   const { dr, dc } = DIRS[tapped.dir];
+    const head = tapped.cells[0];
+    const trail = [...tapped.cells].reverse(); // trail[last] es la cabeza
+    let stepR = head.r;
+    let stepC = head.c;
+    const totalExitSteps = gridSize + tapped.cells.length + 2;
+    for (let s = 1; s <= totalExitSteps; s++) {
+      stepR += dr;
+      stepC += dc;
+      trail.push({ r: stepR, c: stepC });
+    }
 
-    playTone(520, 0.11, 'triangle', 0);
+    flyingAnimations.push({
+      id: tapped.id,
+      dir: tapped.dir,
+      color: tapped.color,
+      len: tapped.cells.length,
+      trail,
+      progress: 0 // avanza paso a paso para que la cola siga exactamente la ruta de la punta
+    });
+   playTone(520, 0.11, 'triangle', 0);
     playTone(680, 0.13, 'triangle', 0.06);
     updateTopUI();
     saveArrowState();
@@ -571,7 +580,7 @@ function handleBoardTap(px, py) {
         playTone(783.99, 0.25, 'triangle', 0.32);
         document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber} y desenredaste todas las flechas!`;
         document.getElementById('win-overlay').style.display = 'flex';
-      }, 260);
+      }, 320);
     }
   } else {
     const { dr, dc } = DIRS[tapped.dir];
@@ -689,9 +698,7 @@ function loop() {
   for (let i = bumpAnimations.length - 1; i >= 0; i--) {
     bumpAnimations[i].t += 0.16;
     if (bumpAnimations[i].t >= Math.PI) bumpAnimations.splice(i, 1);
-  }
-
-  for (const a of arrows) {
+  }for (const a of arrows) {
     let ox = 0, oy = 0;
     const bump = bumpAnimations.find(b => b.id === a.id);
     if (bump) {
@@ -702,14 +709,29 @@ function loop() {
     drawLongArrow(a, ox, oy, pad, cellPx);
   }
 
+  // Animar flechas slithering: cada segmento de la cola sigue exactamente el camino de la punta
   for (let i = flyingAnimations.length - 1; i >= 0; i--) {
     const fa = flyingAnimations[i];
-    fa.ox += fa.vx;
-    fa.oy += fa.vy;
-    drawLongArrow(fa.arrow, fa.ox, fa.oy, pad, cellPx);
-    if (Math.abs(fa.ox) > canvas.width + 200 || Math.abs(fa.oy) > canvas.height + 200) {
+    fa.progress += 0.55;
+    const baseIdx = Math.floor(fa.progress);
+    const frac = fa.progress - baseIdx;
+
+    if (baseIdx >= fa.trail.length - fa.len) {
       flyingAnimations.splice(i, 1);
+      continue;
+    }const currentCells = [];
+    for (let k = 0; k < fa.len; k++) {
+      const idxA = baseIdx + (fa.len - 1 - k);
+      const idxB = Math.min(fa.trail.length - 1, idxA + 1);
+      const ptA = fa.trail[idxA];
+      const ptB = fa.trail[idxB];
+      currentCells.push({
+        r: ptA.r + (ptB.r - ptA.r) * frac,
+        c: ptA.c + (ptB.c - ptA.c) * frac
+      });
     }
+
+    drawLongArrow({ id: fa.id, dir: fa.dir, color: fa.color, cells: currentCells }, 0, 0, pad, cellPx);
   }
 
   requestAnimationFrame(loop);
@@ -719,8 +741,7 @@ if (!loadArrowState()) {
   newArrowGame();
 } else {
   updateTopUI();
-}
-requestAnimationFrame(loop);
+}requestAnimationFrame(loop);
 </script>
 </body>
 </html>
