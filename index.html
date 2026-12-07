@@ -378,6 +378,19 @@
       </div>
     </div>
 
+       <div class="game-card playable" onclick="window.location.href='mercado.html'">
+      <div>
+        <div class="card-icon">🛒</div>
+        <h3 style="margin-top:14px;">Ordenar Mercado</h3>
+        <p>Acomoda los productos en los estantes para juntar 3 iguales y descubrir las sombras ocultas atrás.</p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="tag-ready">▶ Tocar para Jugar</span>
+        <span class="tag-soon" id="home-mercado-level">Nivel 1</span>
+      </div>
+    </div>
+
+
 
   </div>
 </div>
@@ -495,7 +508,11 @@ function updateHomeBadges() {
   const flechasLevel = localStorage.getItem('tita_flechas_level') || '1';
   const flechasBadge = document.getElementById('home-flechas-level');
   if (flechasBadge) flechasBadge.textContent = `Nivel ${flechasLevel}`;
+  const mercadoLevel = localStorage.getItem('tita_mercado_level') || '1';
+  const mercadoBadge = document.getElementById('home-mercado-level');
+  if (mercadoBadge) mercadoBadge.textContent = `Nivel ${mercadoLevel}`;
 }
+
 
 
 function saveBoardState() {
