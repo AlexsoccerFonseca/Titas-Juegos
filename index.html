@@ -353,16 +353,18 @@
 
     </div>
 
-    <div class="game-card locked">
+        <div class="game-card playable" onclick="window.location.href='burbujas.html'">
       <div>
-        <div class="card-icon">🧩</div>
-        <h3 style="margin-top:14px;">Próximo Juego</h3>
-        <p>Espacio listo para agregar tu siguiente juego favorito sin anuncios.</p>
+        <div class="card-icon">🐼</div>
+        <h3 style="margin-top:14px;">Burbujas Panda</h3>
+        <p>Apunta y dispara burbujas de colores para rescatar a todos los pandas atrapados. Sin límite de tiempo.</p>
       </div>
-      <div>
-        <span class="tag-soon">Próximamente</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="tag-ready">▶ Tocar para Jugar</span>
+        <span class="tag-soon" id="home-panda-level">Nivel 1</span>
       </div>
     </div>
+
   </div>
 </div>
 
@@ -473,6 +475,9 @@ function toggleSound() {
 function updateHomeBadges() {
   const badge = document.getElementById('home-watersort-level');
   if (badge) badge.textContent = `Nivel ${levelNumber}`;
+  const pandaLevel = localStorage.getItem('tita_panda_level') || '1';
+  const pandaBadge = document.getElementById('home-panda-level');
+  if (pandaBadge) pandaBadge.textContent = `Nivel ${pandaLevel}`;
 }
 
 function saveBoardState() {
