@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tita's Juegos">
+<title>Flechas Escapan • Tita's Juegos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0b0f19;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #131a2b;
+    padding: 12px 22px;
+    border-bottom: 1px solid #26324d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 2px solid #3b4c6b;
+    padding: 11px 17px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  button:active { transform: scale(0.96); }
+  button.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  button.success { background: #059669; border-color: #34d399; color: #fff; }
+  button.accent { background: #7c3aed; border-color: #c084fc; color: #fff; }
+
+  .container {
+    flex: 1;
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .game-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #131a2b;
+    padding: 12px 18px;
+    border-radius: 18px;
+    border: 1px solid #26324d;
+  }
+  .game-top-bar.super-hard {
+    border: 2px solid #f59e0b;
+    background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+  }
+  .level-info {
+    font-size: 20px;
+    font-weight: 900;
+    color: #38bdf8;
+  }
+  .game-top-bar.super-hard .level-info {
+    color: #fbbf24;
+  }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .instructions-box {
+    background: #162038;
+    border-left: 5px solid #38bdf8;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+  .board-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  canvas {
+    background: radial-gradient(circle at center, #16223b 0%, #0d1322 100%);
+    border: 3px solid #3b4c6b;
+    border-radius: 24px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    touch-action: none;
+    width: 94%;
+    max-width: 740px;
+    height: auto;
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 10, 19, 0.86);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-card {
+    background: #151e33;
+    border: 3px solid #34d399;
+    border-radius: 26px;
+    padding: 32px 28px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
+  .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🏹 Flechas Escapan</h1>
+  </div>
+  <div class="header-btns">
+    <button type="button" onclick="window.location.href='index.html'">🏠 Inicio</button>
+    <button type="button" id="btn-sound" onclick="toggleSound()">🔊 Sonido: Sí</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="game-top-bar" id="top-bar">
+    <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
+    <div class="pill" id="arrows-pill">➡️ Flechas restantes: 0</div>
+    <div class="action-bar">
+      <button type="button" onclick="undoArrow()">↩️ Deshacer</button>
+      <button type="button" class="accent" onclick="showHint()">💡 Pista</button>
+      <button type="button" onclick="restartArrowBoard()">🔄 Reiniciar</button>
+      <button type="button" class="primary" onclick="newArrowGame()">🎲 Nuevo Juego</button>
+    </div>
+  </div>
+
+  <div class="instructions-box" id="guide-text">
+    <strong>Cómo jugar:</strong> Toca una flecha que tenga el camino libre hacia el borde para que escape del tablero. ¡Despeja todas las flechas a tu ritmo!
+  </div>
+
+  <div class="board-wrap">
+    <canvas id="arrow-canvas" width="760" height="760"></canvas>
+  </div>
+</div>
+
+<div class="overlay" id="win-overlay">
+  <div class="modal-card">
+    <h2>¡Tablero Despejado! 🎉</h2>
+    <p id="win-msg">¡Excelente lógica, Tita! Todas las flechas escaparon.</p>
+    <button type="button" class="success" style="font-size:20px; padding:16px; width:100%;" onclick="nextArrowLevel()">
+      Siguiente Nivel ▶
+    </button>
+  </div>
+</div>
+
+
+  <script>
+const BLOCK_COLORS = [
+  '#ff1e42', // Rojo intenso
+  '#1d4ed8', // Azul rey
+  '#fde047', // Amarillo brillante
+  '#16a34a', // Verde bosque
+  '#a855f7', // Morado vibrante
+  '#f97316', // Naranja vivo
+  '#38bdf8', // Celeste cielo
+  '#f472b6'  // Rosa pastel
+];
+
+// Direcciones: U=Arriba, D=Abajo, L=Izquierda, R=Derecha
+const DIRS = {
+  U: { dr: -1, dc: 0 },
+  D: { dr: 1, dc: 0 },
+  L: { dr: 0, dc: -1 },
+  R: { dr: 0, dc: 1 }
+};
+
+const canvas = document.getElementById('arrow-canvas');
+const ctx = canvas.getContext('2d');
+
+let soundEnabled = true;
+let audioCtx = null;
+
+let levelNumber = parseInt(localStorage.getItem('tita_flechas_level') || '1', 10);
+let currentDifficulty = 'Moderada';
+let gameCounter = 0;
+
+let gridSize = 7;
+// Cada bloque: { id, r, c, w, h, dir, color }
+let blocks = [];
+let initialBlocks = [];
+let historyStack = [];
+let hintBlockId = null;
+
+// Animaciones activas: salir volando o rebotar si está bloqueado
+let flyingAnimations = []; // { block, x, y, vx, vy }
+let bumpAnimations = [];   // { id, offsetX, offsetY, progress }
+
+function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  if (soundEnabled) playTone(520, 0.12);
+}
+
+function cloneBlocks(list) {
+  return list.map(b => ({ ...b }));
+}
+
+function saveArrowState() {
+  try {
+    localStorage.setItem('tita_flechas_saved_board', JSON.stringify({
+      levelNumber,
+      currentDifficulty,
+      gridSize,
+      blocks,
+      initialBlocks
+    }));
+  } catch (e) {}
+}
+
+function loadArrowState() {
+  try {
+    const raw = localStorage.getItem('tita_flechas_saved_board');
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.blocks) || d.blocks.length === 0) return false;
+    levelNumber = d.levelNumber || levelNumber;
+    currentDifficulty = d.currentDifficulty || 'Moderada';
+    gridSize = d.gridSize || 7;
+    blocks = d.blocks;
+    initialBlocks = d.initialBlocks || cloneBlocks(d.blocks);
+    return blocks.length > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+function updateTopUI() {
+  const topBar = document.getElementById('top-bar');
+  const isSuper = currentDifficulty.includes('Súper');
+  topBar.classList.toggle('super-hard', isSuper);
+  document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
+  document.getElementById('arrows-pill').textContent = `➡️ Flechas restantes: ${blocks.length}`;
+}
+
+function buildOccupancy(blockList, ignoreId = -1) {
+  const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(-1));
+  for (const b of blockList) {
+    if (b.id === ignoreId) continue;
+    for (let rr = b.r; rr < b.r + hOf(b); rr++) {
+      for (let cc = b.c; cc < b.c + wOf(b); cc++) {
+        if (rr >= 0 && rr < gridSize && cc >= 0 && cc < gridSize) {
+          occ[rr][cc] = b.id;
+        }
+      }
+    }
+  }
+  return occ;
+}
+
+function wOf(b) { return b.w; }
+function hOf(b) { return b.h; }
+
+// Verifica cuántas casillas puede avanzar un bloque en su dirección antes de chocar o salir
+function getClearanceSteps(block, blockList) {
+  const occ = buildOccupancy(blockList, block.id);
+  const { dr, dc } = DIRS[block.dir];
+  let steps = 0;
+
+  while (true) {
+    const nextStep = steps + 1;
+    let blocked = false;
+    let exited = true;
+
+    for (let rr = block.r; rr < block.r + block.h; rr++) {
+      for (let cc = block.c; cc < block.c + block.w; cc++) {
+        const nr = rr + dr * nextStep;
+        const nc = cc + dc * nextStep;
+        if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
+          exited = false;
+          if (occ[nr][nc] !== -1) {
+            blocked = true;
+            break;
+          }
+        }
+      }
+      if (blocked) break;
+    }
+
+    if (blocked) return { free: false, maxSteps: steps };
+    if (exited) return { free: true, maxSteps: nextStep };
+    steps = nextStep;
+  }
+}
+
+// Generador 100% resoluble: construye el tablero en orden inverso
+// (cada nuevo bloque colocado tiene garantizada una ruta libre si se retira en orden inverso)
+function generateSolvableArrowPuzzle(size, targetCount) {
+  const placed = [];
+  const dirKeys = ['U', 'D', 'L', 'R'];
+  let nextId = 1;
+
+  for (let attempt = 0; attempt < 600 && placed.length < targetCount; attempt++) {
+    const dir = dirKeys[Math.floor(Math.random() * 4)];
+    const lenRoll = Math.random();
+    const len = lenRoll < 0.42 ? 1 : (lenRoll < 0.78 ? 2 : 3);
+
+    // Orientación: bloques de largo 2 o 3 se alinean a lo largo de su flecha o perpendicular
+    let w = 1, h = 1;
+    if (len > 1) {
+      const alongDir = Math.random() < 0.72;
+      if ((dir === 'L' || dir === 'R') === alongDir) {
+        w = len;
+        h = 1;
+      } else {
+        w = 1;
+        h = len;
+      }
+    }
+
+    if (w > size || h > size) continue;
+    const r = Math.floor(Math.random() * (size - h + 1));
+    const c = Math.floor(Math.random() * (size - w + 1));
+
+    const candidate = {
+      id: nextId,
+      r,
+      c,
+      w,
+      h,
+      dir,
+      color: BLOCK_COLORS[nextId % BLOCK_COLORS.length]
+    };
+
+    // 1. Verificar que no se encime con bloques ya colocados
+    const occ = buildOccupancy(placed);
+    let overlaps = false;
+    for (let rr = r; rr < r + h; rr++) {
+      for (let cc = c; cc < c + w; cc++) {
+        if (occ[rr][cc] !== -1) overlaps = true;
+      }
+    }
+    if (overlaps) continue;
+
+    // 2. Verificar que el nuevo bloque tenga salida libre respecto a los ya colocados
+    // Así, al jugar en orden inverso al de creación, siempre habrá al menos un bloque libre!
+    const check = getClearanceSteps(candidate, placed);
+    if (!check.free) continue;
+
+    placed.push(candidate);
+    nextId++;
+  }
+
+  return placed;
+}
+
+function newArrowGame() {
+  gameCounter++;
+  const roll = Math.random();
+  let size, targetCount;
+
+  if (gameCounter % 3 === 0 || roll >= 0.80) {
+    currentDifficulty = '🔥 Súper Difícil';
+    size = 9;
+    targetCount = 34;
+  } else if (roll < 0.12) {
+    currentDifficulty = 'Fácil';
+    size = 5;
+    targetCount = 11;
+  } else if (roll < 0.56) {
+    currentDifficulty = 'Moderada';
+    size = 7;
+    targetCount = 20;
+  } else {
+    currentDifficulty = 'Difícil';
+    size = 8;
+    targetCount = 27;
+  }
+
+  gridSize = size;
+  blocks = generateSolvableArrowPuzzle(size, targetCount);
+  initialBlocks = cloneBlocks(blocks);
+  historyStack = [];
+  hintBlockId = null;
+  flyingAnimations = [];
+  bumpAnimations = [];
+
+  updateTopUI();
+  saveArrowState();
+}
+
+
+    function restartArrowBoard() {
+  blocks = cloneBlocks(initialBlocks);
+  historyStack = [];
+  hintBlockId = null;
+  flyingAnimations = [];
+  bumpAnimations = [];
+  playTone(360, 0.12);
+  updateTopUI();
+  saveArrowState();
+}
+
+function undoArrow() {
+  if (historyStack.length === 0) return;
+  blocks = historyStack.pop();
+  hintBlockId = null;
+  playTone(320, 0.1);
+  updateTopUI();
+  saveArrowState();
+}
+
+function showHint() {
+  const movable = blocks.find(b => getClearanceSteps(b, blocks).free);
+  if (!movable) return;
+  hintBlockId = movable.id;
+  playTone(580, 0.15, 'triangle');
+}
+
+function nextArrowLevel() {
+  document.getElementById('win-overlay').style.display = 'none';
+  levelNumber++;
+  localStorage.setItem('tita_flechas_level', String(levelNumber));
+  newArrowGame();
+}
+
+function getMetrics() {
+  const pad = 42;
+  const boardPx = canvas.width - pad * 2;
+  const cellPx = boardPx / gridSize;
+  return { pad, boardPx, cellPx };
+}
+
+function handleBoardTap(px, py) {
+  const { pad, cellPx } = getMetrics();
+  const c = Math.floor((px - pad) / cellPx);
+  const r = Math.floor((py - pad) / cellPx);
+  if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return;
+
+  const tapped = blocks.find(b =>
+    r >= b.r && r < b.r + b.h && c >= b.c && c < b.c + b.w
+  );
+  if (!tapped) return;
+
+  hintBlockId = null;
+  const status = getClearanceSteps(tapped, blocks);
+
+  if (status.free) {
+    historyStack.push(cloneBlocks(blocks));
+    blocks = blocks.filter(b => b.id !== tapped.id);
+
+    const { dr, dc } = DIRS[tapped.dir];
+    const speed = 26;
+    flyingAnimations.push({
+      block: tapped,
+      x: pad + tapped.c * cellPx,
+      y: pad + tapped.r * cellPx,
+      vx: dc * speed,
+      vy: dr * speed
+    });
+
+    playTone(520, 0.11, 'triangle', 0);
+    playTone(680, 0.13, 'triangle', 0.06);
+    updateTopUI();
+    saveArrowState();
+
+    if (blocks.length === 0) {
+      setTimeout(() => {
+        playTone(523.25, 0.15, 'triangle', 0.05);
+        playTone(659.25, 0.15, 'triangle', 0.18);
+        playTone(783.99, 0.25, 'triangle', 0.32);
+        document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber} y liberaste todas las flechas!`;
+        document.getElementById('win-overlay').style.display = 'flex';
+      }, 260);
+    }
+  } else {
+    // Rebote suave indicando que está bloqueada
+    const { dr, dc } = DIRS[tapped.dir];
+    bumpAnimations = bumpAnimations.filter(a => a.id !== tapped.id);
+    bumpAnimations.push({
+      id: tapped.id,
+      dx: dc * Math.min(18, cellPx * 0.28),
+      dy: dr * Math.min(18, cellPx * 0.28),
+      t: 0
+    });
+    playTone(210, 0.11, 'sine');
+  }
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  handleBoardTap((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
+});
+
+function drawRoundedRect(x, y, w, h, radius) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+}
+
+function drawArrowGlyph(cx, cy, dir, size) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const angles = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
+  ctx.rotate(angles[dir] || 0);
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.fillStyle = '#0f172a';
+  ctx.lineWidth = Math.max(4, size * 0.16);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const half = size * 0.34;
+  ctx.beginPath();
+  ctx.moveTo(-half, 0);
+  ctx.lineTo(half * 0.75, 0);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(half, 0);
+  ctx.lineTo(half * 0.15, -half * 0.65);
+  ctx.lineTo(half * 0.15, half * 0.65);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBlock(b, px, py, cellPx) {
+  const gap = 4;
+  const x = px + gap;
+  const y = py + gap;
+  const w = b.w * cellPx - gap * 2;
+  const h = b.h * cellPx - gap * 2;
+  const rad = Math.min(16, cellPx * 0.24);
+
+  ctx.save();
+  drawRoundedRect(x, y, w, h, rad);
+  ctx.fillStyle = b.color;
+  ctx.fill();
+
+  ctx.lineWidth = (b.id === hintBlockId) ? 5 : 2.5;
+  ctx.strokeStyle = (b.id === hintBlockId) ? '#ffffff' : 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+
+  if (b.id === hintBlockId) {
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+  }
+
+  // Brillo superior sutil
+  drawRoundedRect(x + 3, y + 3, w - 6, Math.max(6, h * 0.24), rad * 0.7);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fill();
+
+  // Dibujar flecha(s) en el centro del bloque
+  const arrowSize = Math.min(cellPx * 0.72, 46);
+  drawArrowGlyph(x + w / 2, y + h / 2, b.dir, arrowSize);
+  ctx.restore();
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const { pad, boardPx, cellPx } = getMetrics();
+
+  // Fondo de cuadrícula
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= gridSize; i++) {
+    const pos = pad + i * cellPx;
+    ctx.beginPath();
+    ctx.moveTo(pos, pad);
+    ctx.lineTo(pos, pad + boardPx);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(pad, pos);
+    ctx.lineTo(pad + boardPx, pos);
+    ctx.stroke();
+  }
+
+  // Actualizar animaciones de rebote
+  for (let i = bumpAnimations.length - 1; i >= 0; i--) {
+    bumpAnimations[i].t += 0.16;
+    if (bumpAnimations[i].t >= Math.PI) bumpAnimations.splice(i, 1);
+  }
+
+  // Dibujar bloques activos en el tablero
+  for (const b of blocks) {
+    let ox = 0, oy = 0;
+    const bump = bumpAnimations.find(a => a.id === b.id);
+    if (bump) {
+      const s = Math.sin(bump.t);
+      ox = bump.dx * s;
+      oy = bump.dy * s;
+    }
+    drawBlock(b, pad + b.c * cellPx + ox, pad + b.r * cellPx + oy, cellPx);
+  }
+
+  // Animar flechas escapando fuera del tablero
+  for (let i = flyingAnimations.length - 1; i >= 0; i--) {
+    const fa = flyingAnimations[i];
+    fa.x += fa.vx;
+    fa.y += fa.vy;
+    drawBlock(fa.block, fa.x, fa.y, cellPx);
+    if (fa.x < -300 || fa.x > canvas.width + 300 || fa.y < -300 || fa.y > canvas.height + 300) {
+      flyingAnimations.splice(i, 1);
+    }
+  }
+
+  requestAnimationFrame(loop);
+}
+
+if (!loadArrowState()) {
+  newArrowGame();
+} else {
+  updateTopUI();
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
