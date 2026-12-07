@@ -30,7 +30,7 @@
   }
   .brand h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 900;
     background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
     -webkit-background-clip: text;
@@ -45,7 +45,7 @@
     background: #1e293b;
     color: #f8fafc;
     border: 2px solid #3b4c6b;
-    padding: 11px 16px;
+    padding: 12px 18px;
     border-radius: 14px;
     font-size: 16px;
     font-weight: 800;
@@ -59,22 +59,22 @@
 
   .container {
     flex: 1;
-    max-width: 960px;
+    max-width: 1020px;
     width: 100%;
     margin: 0 auto;
-    padding: 14px 18px 24px;
+    padding: 14px 18px 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
   .game-top-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     background: #131a2b;
-    padding: 12px 16px;
+    padding: 14px 18px;
     border-radius: 18px;
     border: 1px solid #26324d;
   }
@@ -84,7 +84,7 @@
     box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
   }
   .level-info {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 900;
     color: #38bdf8;
   }
@@ -100,9 +100,9 @@
   .pill {
     background: #1e293b;
     border: 1px solid #334155;
-    padding: 7px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     color: #f8fafc;
   }
@@ -114,9 +114,9 @@
   .instructions-box {
     background: #162038;
     border-left: 5px solid #38bdf8;
-    padding: 10px 14px;
+    padding: 11px 16px;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 16px;
     color: #e2e8f0;
     line-height: 1.4;
   }
@@ -125,15 +125,17 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 14px;
+    width: 100%;
   }
   canvas {
     background: radial-gradient(circle at top, #17233c 0%, #0d1322 100%);
-    border: 3px solid #334155;
-    border-radius: 22px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    border: 3px solid #3b4c6b;
+    border-radius: 24px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     touch-action: none;
-    max-width: 100%;
+    width: 100%;
+    max-width: 680px;
     height: auto;
   }
   .shooter-controls {
@@ -144,7 +146,6 @@
     flex-wrap: wrap;
   }
 
-  /* MODALS */
   .overlay {
     display: none;
     position: fixed;
@@ -159,20 +160,19 @@
     background: #151e33;
     border: 3px solid #34d399;
     border-radius: 26px;
-    padding: 30px 26px;
-    max-width: 440px;
+    padding: 32px 28px;
+    max-width: 460px;
     width: 100%;
     text-align: center;
     box-shadow: 0 20px 50px rgba(0,0,0,0.7);
   }
   .modal-card.out-bubbles { border-color: #f59e0b; }
-  .modal-card h2 { margin: 0 0 10px 0; font-size: 28px; color: #34d399; }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
   .modal-card.out-bubbles h2 { color: #fbbf24; }
-  .modal-card p { margin: 0 0 22px 0; font-size: 17px; color: #e2e8f0; line-height: 1.45; }
+  .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
   .modal-btns { display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -189,8 +189,8 @@
   <div class="game-top-bar" id="top-bar">
     <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
     <div class="status-pills">
-      <div class="pill" id="pandas-pill">🐼 Pandas: 0 / 0</div>
-      <div class="pill" id="shots-pill">🫧 Burbujas: 35</div>
+      <div class="pill" id="pandas-pill">🐼 Rescatados: 0 / 0</div>
+      <div class="pill" id="shots-pill">🫧 Burbujas: 36</div>
     </div>
     <div class="action-bar">
       <button type="button" onclick="restartBoard()">🔄 Reiniciar</button>
@@ -199,11 +199,11 @@
   </div>
 
   <div class="instructions-box" id="guide-text">
-    <strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar con la línea punteada y suelta para disparar. Junta <strong>3 o más burbujas</strong> del mismo color para liberar a todos los pandas 🐼.
+    <strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar con la línea punteada y suelta para disparar. Junta <strong>3 o más burbujas</strong> del mismo color para rescatar a todos los pandas 🐼.
   </div>
 
   <div class="board-wrap">
-    <canvas id="game-canvas" width="520" height="640"></canvas>
+    <canvas id="game-canvas" width="680" height="820"></canvas>
     <div class="shooter-controls">
       <button type="button" class="accent" onclick="swapBubbles()">🔄 Cambiar Color de Burbuja</button>
       <button type="button" onclick="addBonusShots()">➕ +8 Burbujas Extra</button>
@@ -211,26 +211,24 @@
   </div>
 </div>
 
-<!-- MODAL DE VICTORIA -->
 <div class="overlay" id="win-overlay">
   <div class="modal-card">
     <h2>¡Pandas Rescatados! 🐼🎉</h2>
     <p id="win-msg">¡Excelente puntería, Tita! Liberaste a todos los pandas.</p>
     <div class="modal-btns">
-      <button type="button" class="success" style="font-size:19px; padding:15px;" onclick="nextLevel()">
+      <button type="button" class="success" style="font-size:20px; padding:16px;" onclick="nextLevel()">
         Siguiente Nivel ▶
       </button>
     </div>
   </div>
 </div>
 
-<!-- MODAL SIN BURBUJAS (SIN ESTRÉS, SIEMPRE PUEDE SEGUIR) -->
 <div class="overlay" id="out-overlay">
   <div class="modal-card out-bubbles">
     <h2>¡Se acabaron las burbujas! 🫧</h2>
     <p>No te preocupes, Tita. Puedes pedir <strong>+10 burbujas extra</strong> para terminar de rescatar a los pandas o reiniciar el nivel.</p>
     <div class="modal-btns">
-      <button type="button" class="success" style="font-size:18px; padding:14px;" onclick="continueWithExtraShots()">
+      <button type="button" class="success" style="font-size:19px; padding:15px;" onclick="continueWithExtraShots()">
         ➕ Pedir +10 Burbujas y Seguir
       </button>
       <button type="button" onclick="closeOutModalAndRestart()">
@@ -241,7 +239,7 @@
 </div>
 
 
-  <script>
+ <script>
 const BUBBLE_COLORS = [
   '#ff1e42', // 0. Rojo intenso
   '#1d4ed8', // 1. Azul rey
@@ -257,12 +255,12 @@ const ctx = canvas.getContext('2d');
 
 const COLS = 11;
 const MAX_ROWS = 13;
-const R = 22;
+const R = 28; // Burbujas grandes de 56px ideales para iPad Pro
 const ROW_H = R * Math.sqrt(3);
 const BOARD_LEFT = (canvas.width - (COLS * R * 2)) / 2;
-const BOARD_TOP = 30;
+const BOARD_TOP = 36;
 const SHOOTER_X = canvas.width / 2;
-const SHOOTER_Y = canvas.height - 46;
+const SHOOTER_Y = canvas.height - 56;
 
 let soundEnabled = true;
 let audioCtx = null;
@@ -466,9 +464,8 @@ function newRandomGame() {
   savePandaState();
 }
 
-    //Part 3B
 
-    function restartBoard() {
+  function restartBoard() {
   grid = cloneGrid(initialGrid);
   shotsLeft = initialShots;
   projectile = null;
@@ -585,7 +582,6 @@ function snapBubbleToGrid(px, py, color) {
     playTone(320, 0.08);
   }
 
-  // Eliminar burbujas desconectadas que quedaron colgando en el aire
   const anchored = new Set();
   const queue = [];
   for (let c = 0; c < getColsForRow(0); c++) {
@@ -663,7 +659,7 @@ function updateAimFromEvent(e) {
 
 function fireBubble() {
   if (projectile || shotsLeft <= 0 || countRemainingPandas() === 0) return;
-  const speed = 15;
+  const speed = 18;
   projectile = {
     x: SHOOTER_X,
     y: SHOOTER_Y,
@@ -705,17 +701,17 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1) {
   ctx.arc(x, y, R - 1.5, 0, Math.PI * 2);
   ctx.fillStyle = baseColor;
   ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.25, 0, Math.PI * 2);
+  ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.24, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255,255,255,0.48)';
   ctx.fill();
 
   if (hasPanda) {
-    ctx.font = '24px sans-serif';
+    ctx.font = '32px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('🐼', x, y + 2);
@@ -727,14 +723,14 @@ function drawAimGuide() {
   if (projectile) return;
   let x = SHOOTER_X;
   let y = SHOOTER_Y;
-  let vx = Math.cos(aimAngle) * 14;
-  let vy = Math.sin(aimAngle) * 14;
+  let vx = Math.cos(aimAngle) * 16;
+  let vy = Math.sin(aimAngle) * 16;
   const minX = BOARD_LEFT + R;
   const maxX = canvas.width - BOARD_LEFT - R;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-  for (let step = 0; step < 34; step++) {
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  for (let step = 0; step < 36; step++) {
     x += vx;
     y += vy;
     if (x <= minX) { x = minX; vx = -vx; }
@@ -756,7 +752,7 @@ function drawAimGuide() {
     if (hit) break;
 
     ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -765,9 +761,9 @@ function drawAimGuide() {
 function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 8, COLS * R * 2, canvas.height - BOARD_TOP);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 10, COLS * R * 2, canvas.height - BOARD_TOP);
 
   for (let r = 0; r < MAX_ROWS; r++) {
     for (let c = 0; c < getColsForRow(r); c++) {
@@ -781,7 +777,7 @@ function loop() {
   for (let i = fallingBubbles.length - 1; i >= 0; i--) {
     const fb = fallingBubbles[i];
     fb.y += fb.vy;
-    fb.vy += 0.35;
+    fb.vy += 0.38;
     fb.alpha -= 0.025;
     if (fb.alpha <= 0) {
       fallingBubbles.splice(i, 1);
@@ -825,11 +821,11 @@ function loop() {
 
   drawAimGuide();
 
-  drawBubble(SHOOTER_X - 68, SHOOTER_Y + 6, nextColor, false, 0.9);
+  drawBubble(SHOOTER_X - 88, SHOOTER_Y + 6, nextColor, false, 0.9);
   ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SIGUIENTE', SHOOTER_X - 68, SHOOTER_Y + 38);
+  ctx.fillText('SIGUIENTE', SHOOTER_X - 88, SHOOTER_Y + 46);
 
   if (!projectile) {
     drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false);
@@ -839,9 +835,9 @@ function loop() {
 }
 
 if (!loadPandaState()) {
-newRandomGame();
+  newRandomGame();
 } else {
-updateTopUI();
+  updateTopUI();
 }
 requestAnimationFrame(loop);
 </script>
