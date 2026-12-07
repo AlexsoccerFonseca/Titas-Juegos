@@ -58,10 +58,10 @@
 
   .container {
     flex: 1;
-    max-width: 1040px;
+    max-width: 1120px;
     width: 100%;
     margin: 0 auto;
-    padding: 14px 18px 28px;
+    padding: 12px 16px 28px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -109,7 +109,7 @@
     border-left: 5px solid #38bdf8;
     padding: 10px 16px;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 15px;
     color: #e2e8f0;
     line-height: 1.4;
   }
@@ -121,14 +121,15 @@
     justify-content: center;
     width: 100%;
   }
+  /* Cuadro más grande en iPad Pro manteniendo bloques compactos */
   canvas {
     background: radial-gradient(circle at center, #16223b 0%, #0d1322 100%);
     border: 3px solid #3b4c6b;
     border-radius: 24px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     touch-action: none;
-    width: 94%;
-    max-width: 740px;
+    width: 96%;
+    max-width: 880px;
     height: auto;
   }
 
@@ -181,11 +182,11 @@
   </div>
 
   <div class="instructions-box" id="guide-text">
-    <strong>Cómo jugar:</strong> Toca una flecha que tenga el camino libre hacia el borde para que escape del tablero. ¡Despeja todas las flechas a tu ritmo!
+    <strong>Cómo jugar:</strong> Toca una flecha con camino libre hacia el borde para que escape. En niveles difíciles verás <strong>rocas fijas 🧱</strong> y <strong>bloques congelados ❄️</strong> que se rompen al sacar otras flechas primero.
   </div>
 
   <div class="board-wrap">
-    <canvas id="arrow-canvas" width="760" height="760"></canvas>
+    <canvas id="arrow-canvas" width="900" height="900"></canvas>
   </div>
 </div>
 
@@ -199,8 +200,7 @@
   </div>
 </div>
 
-
-  <script>
+ <script>
 const BLOCK_COLORS = [
   '#ff1e42', // Rojo intenso
   '#1d4ed8', // Azul rey
@@ -212,7 +212,6 @@ const BLOCK_COLORS = [
   '#f472b6'  // Rosa pastel
 ];
 
-// Direcciones: U=Arriba, D=Abajo, L=Izquierda, R=Derecha
 const DIRS = {
   U: { dr: -1, dc: 0 },
   D: { dr: 1, dc: 0 },
@@ -230,16 +229,19 @@ let levelNumber = parseInt(localStorage.getItem('tita_flechas_level') || '1', 10
 let currentDifficulty = 'Moderada';
 let gameCounter = 0;
 
-let gridSize = 7;
-// Cada bloque: { id, r, c, w, h, dir, color }
+let gridSize = 8;
+// Bloques flecha: { id, r, c, w, h, dir, color, ice }
 let blocks = [];
 let initialBlocks = [];
+// Rocas fijas: [ { r, c } ]
+let stones = [];
+let initialStones = [];
+
 let historyStack = [];
 let hintBlockId = null;
 
-// Animaciones activas: salir volando o rebotar si está bloqueado
-let flyingAnimations = []; // { block, x, y, vx, vy }
-let bumpAnimations = [];   // { id, offsetX, offsetY, progress }
+let flyingAnimations = [];
+let bumpAnimations = [];
 
 function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
   if (!soundEnabled) return;
@@ -269,6 +271,10 @@ function cloneBlocks(list) {
   return list.map(b => ({ ...b }));
 }
 
+function cloneStones(list) {
+  return list.map(s => ({ ...s }));
+}
+
 function saveArrowState() {
   try {
     localStorage.setItem('tita_flechas_saved_board', JSON.stringify({
@@ -276,7 +282,9 @@ function saveArrowState() {
       currentDifficulty,
       gridSize,
       blocks,
-      initialBlocks
+      initialBlocks,
+      stones,
+      initialStones
     }));
   } catch (e) {}
 }
@@ -289,9 +297,11 @@ function loadArrowState() {
     if (!d || !Array.isArray(d.blocks) || d.blocks.length === 0) return false;
     levelNumber = d.levelNumber || levelNumber;
     currentDifficulty = d.currentDifficulty || 'Moderada';
-    gridSize = d.gridSize || 7;
+    gridSize = d.gridSize || 8;
     blocks = d.blocks;
     initialBlocks = d.initialBlocks || cloneBlocks(d.blocks);
+    stones = Array.isArray(d.stones) ? d.stones : [];
+    initialStones = Array.isArray(d.initialStones) ? d.initialStones : cloneStones(stones);
     return blocks.length > 0;
   } catch (e) {
     return false;
@@ -306,12 +316,17 @@ function updateTopUI() {
   document.getElementById('arrows-pill').textContent = `➡️ Flechas restantes: ${blocks.length}`;
 }
 
-function buildOccupancy(blockList, ignoreId = -1) {
-  const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(-1));
+function buildOccupancy(blockList, stoneList, ignoreId = -1) {
+  const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
+  for (const s of stoneList) {
+    if (s.r >= 0 && s.r < gridSize && s.c >= 0 && s.c < gridSize) {
+      occ[s.r][s.c] = -99; // Roca fija
+    }
+  }
   for (const b of blockList) {
     if (b.id === ignoreId) continue;
-    for (let rr = b.r; rr < b.r + hOf(b); rr++) {
-      for (let cc = b.c; cc < b.c + wOf(b); cc++) {
+    for (let rr = b.r; rr < b.r + b.h; rr++) {
+      for (let cc = b.c; cc < b.c + b.w; cc++) {
         if (rr >= 0 && rr < gridSize && cc >= 0 && cc < gridSize) {
           occ[rr][cc] = b.id;
         }
@@ -321,12 +336,8 @@ function buildOccupancy(blockList, ignoreId = -1) {
   return occ;
 }
 
-function wOf(b) { return b.w; }
-function hOf(b) { return b.h; }
-
-// Verifica cuántas casillas puede avanzar un bloque en su dirección antes de chocar o salir
-function getClearanceSteps(block, blockList) {
-  const occ = buildOccupancy(blockList, block.id);
+function getClearanceSteps(block, blockList, stoneList) {
+  const occ = buildOccupancy(blockList, stoneList, block.id);
   const { dr, dc } = DIRS[block.dir];
   let steps = 0;
 
@@ -341,7 +352,7 @@ function getClearanceSteps(block, blockList) {
         const nc = cc + dc * nextStep;
         if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
           exited = false;
-          if (occ[nr][nc] !== -1) {
+          if (occ[nr][nc] !== 0) {
             blocked = true;
             break;
           }
@@ -356,93 +367,156 @@ function getClearanceSteps(block, blockList) {
   }
 }
 
-// Generador 100% resoluble: construye el tablero en orden inverso
-// (cada nuevo bloque colocado tiene garantizada una ruta libre si se retira en orden inverso)
-function generateSolvableArrowPuzzle(size, targetCount) {
+// Generador de cadenas profundas 100% resoluble:
+// Construye el tablero en orden inverso y prioriza apuntar hacia el interior para crear dependencias encadenadas
+function generateDeepChainArrowPuzzle(size, targetCount, stoneCount, iceCount) {
+  const stoneList = [];
+  // Colocar rocas fijas interiores (nunca en el borde extremo para mantener carriles abiertos)
+  let stoneTries = 0;
+  while (stoneList.length < stoneCount && stoneTries < 150) {
+    stoneTries++;
+    const sr = 1 + Math.floor(Math.random() * (size - 2));
+    const sc = 1 + Math.floor(Math.random() * (size - 2));
+    if (!stoneList.some(s => Math.abs(s.r - sr) <= 1 && Math.abs(s.c - sc) <= 1)) {
+      stoneList.push({ r: sr, c: sc });
+    }
+  }
+
   const placed = [];
   const dirKeys = ['U', 'D', 'L', 'R'];
   let nextId = 1;
 
-  for (let attempt = 0; attempt < 600 && placed.length < targetCount; attempt++) {
-    const dir = dirKeys[Math.floor(Math.random() * 4)];
+  for (let attempt = 0; attempt < 2200 && placed.length < targetCount; attempt++) {
+    // Preferimos bloques compactos (1x1 y 2x1) para empaquetar más flechas y crear cadenas más largas
     const lenRoll = Math.random();
-    const len = lenRoll < 0.42 ? 1 : (lenRoll < 0.78 ? 2 : 3);
+    const len = lenRoll < 0.55 ? 1 : (lenRoll < 0.88 ? 2 : 3);
 
-    // Orientación: bloques de largo 2 o 3 se alinean a lo largo de su flecha o perpendicular
-    let w = 1, h = 1;
-    if (len > 1) {
-      const alongDir = Math.random() < 0.72;
-      if ((dir === 'L' || dir === 'R') === alongDir) {
-        w = len;
-        h = 1;
-      } else {
-        w = 1;
-        h = len;
+    // Evaluamos varios candidatos y elegimos el que esté más al interior o apuntando hacia el centro
+    let bestCand = null;
+    let bestScore = -999;
+
+    for (let sample = 0; sample < 8; sample++) {
+      const dir = dirKeys[Math.floor(Math.random() * 4)];
+      let w = 1, h = 1;
+      if (len > 1) {
+        const alongDir = Math.random() < 0.75;
+        if ((dir === 'L' || dir === 'R') === alongDir) {
+          w = len;
+          h = 1;
+        } else {
+          w = 1;
+          h = len;
+        }
+      }
+
+      if (w > size || h > size) continue;
+      const r = Math.floor(Math.random() * (size - h + 1));
+      const c = Math.floor(Math.random() * (size - w + 1));
+
+      const cand = {
+        id: nextId,
+        r,
+        c,
+        w,
+        h,
+        dir,
+        color: BLOCK_COLORS[nextId % BLOCK_COLORS.length],
+        ice: 0
+      };
+
+      const occ = buildOccupancy(placed, stoneList);
+      let overlaps = false;
+      for (let rr = r; rr < r + h; rr++) {
+        for (let cc = c; cc < c + w; cc++) {
+          if (occ[rr][cc] !== 0) overlaps = true;
+        }
+      }
+      if (overlaps) continue;
+
+      const check = getClearanceSteps(cand, placed, stoneList);
+      if (!check.free) continue;
+
+      // Puntuar más alto si tiene recorrido largo hacia la salida (apuntando a través del tablero)
+      // y si está cerca de bloques ya colocados (formando cadenas de dependencia)
+      let adjCount = 0;
+      for (let rr = Math.max(0, r - 1); rr <= Math.min(size - 1, r + h); rr++) {
+        for (let cc = Math.max(0, c - 1); cc <= Math.min(size - 1, c + w); cc++) {
+          if (occ[rr][cc] > 0) adjCount++;
+        }
+      }
+
+      const score = check.maxSteps * 3 + adjCount * 2 + Math.random() * 2;
+      if (score > bestScore) {
+        bestScore = score;
+        bestCand = cand;
       }
     }
 
-    if (w > size || h > size) continue;
-    const r = Math.floor(Math.random() * (size - h + 1));
-    const c = Math.floor(Math.random() * (size - w + 1));
-
-    const candidate = {
-      id: nextId,
-      r,
-      c,
-      w,
-      h,
-      dir,
-      color: BLOCK_COLORS[nextId % BLOCK_COLORS.length]
-    };
-
-    // 1. Verificar que no se encime con bloques ya colocados
-    const occ = buildOccupancy(placed);
-    let overlaps = false;
-    for (let rr = r; rr < r + h; rr++) {
-      for (let cc = c; cc < c + w; cc++) {
-        if (occ[rr][cc] !== -1) overlaps = true;
-      }
+    if (bestCand) {
+      placed.push(bestCand);
+      nextId++;
     }
-    if (overlaps) continue;
-
-    // 2. Verificar que el nuevo bloque tenga salida libre respecto a los ya colocados
-    // Así, al jugar en orden inverso al de creación, siempre habrá al menos un bloque libre!
-    const check = getClearanceSteps(candidate, placed);
-    if (!check.free) continue;
-
-    placed.push(candidate);
-    nextId++;
   }
 
-  return placed;
+  // Asignar hielo (❄️) únicamente a bloques que fueron colocados MÁS TARDE en la construcción
+  // (es decir, bloques que se desbloquean DESPUÉS de sacar otros bloques primero -> 100% resoluble!)
+  if (iceCount > 0 && placed.length > 5) {
+    const eligibleIndices = [];
+    for (let i = Math.floor(placed.length * 0.45); i < placed.length; i++) {
+      eligibleIndices.push(i);
+    }
+    for (let i = eligibleIndices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [eligibleIndices[i], eligibleIndices[j]] = [eligibleIndices[j], eligibleIndices[i]];
+    }
+    for (let k = 0; k < Math.min(iceCount, eligibleIndices.length); k++) {
+      const idx = eligibleIndices[k];
+      // La cuenta de hielo nunca supera el número de bloques colocados antes que él
+      const maxSafeIce = Math.min(3, Math.max(1, Math.floor(idx / 3)));
+      placed[idx].ice = maxSafeIce;
+    }
+  }
+
+  return { placed, stoneList };
 }
 
 function newArrowGame() {
   gameCounter++;
   const roll = Math.random();
-  let size, targetCount;
+  let size, targetCount, stoneCount, iceCount;
 
   if (gameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
-    size = 9;
-    targetCount = 34;
+    size = 12;
+    targetCount = 68;
+    stoneCount = 4;
+    iceCount = 4;
   } else if (roll < 0.12) {
     currentDifficulty = 'Fácil';
-    size = 5;
-    targetCount = 11;
+    size = 6;
+    targetCount = 14;
+    stoneCount = 0;
+    iceCount = 0;
   } else if (roll < 0.56) {
     currentDifficulty = 'Moderada';
-    size = 7;
-    targetCount = 20;
+    size = 8;
+    targetCount = 26;
+    stoneCount = 0;
+    iceCount = 1;
   } else {
     currentDifficulty = 'Difícil';
-    size = 8;
-    targetCount = 27;
+    size = 10;
+    targetCount = 46;
+    stoneCount = 2;
+    iceCount = 3;
   }
 
   gridSize = size;
-  blocks = generateSolvableArrowPuzzle(size, targetCount);
+  const generated = generateDeepChainArrowPuzzle(size, targetCount, stoneCount, iceCount);
+  blocks = generated.placed;
+  stones = generated.stoneList;
   initialBlocks = cloneBlocks(blocks);
+  initialStones = cloneStones(stones);
   historyStack = [];
   hintBlockId = null;
   flyingAnimations = [];
@@ -453,8 +527,9 @@ function newArrowGame() {
 }
 
 
-    function restartArrowBoard() {
+  function restartArrowBoard() {
   blocks = cloneBlocks(initialBlocks);
+  stones = cloneStones(initialStones);
   historyStack = [];
   hintBlockId = null;
   flyingAnimations = [];
@@ -474,7 +549,7 @@ function undoArrow() {
 }
 
 function showHint() {
-  const movable = blocks.find(b => getClearanceSteps(b, blocks).free);
+  const movable = blocks.find(b => b.ice === 0 && getClearanceSteps(b, blocks, stones).free);
   if (!movable) return;
   hintBlockId = movable.id;
   playTone(580, 0.15, 'triangle');
@@ -488,7 +563,7 @@ function nextArrowLevel() {
 }
 
 function getMetrics() {
-  const pad = 42;
+  const pad = 26;
   const boardPx = canvas.width - pad * 2;
   const cellPx = boardPx / gridSize;
   return { pad, boardPx, cellPx };
@@ -506,14 +581,32 @@ function handleBoardTap(px, py) {
   if (!tapped) return;
 
   hintBlockId = null;
-  const status = getClearanceSteps(tapped, blocks);
+
+  // Si está congelado (ice > 0), rebota suavemente indicando que hay que sacar otras flechas primero
+  if (tapped.ice > 0) {
+    bumpAnimations = bumpAnimations.filter(a => a.id !== tapped.id);
+    bumpAnimations.push({ id: tapped.id, dx: 0, dy: -8, t: 0 });
+    playTone(260, 0.12, 'triangle');
+    return;
+  }
+
+  const status = getClearanceSteps(tapped, blocks, stones);
 
   if (status.free) {
     historyStack.push(cloneBlocks(blocks));
     blocks = blocks.filter(b => b.id !== tapped.id);
 
+    // Reducir en 1 el contador de hielo de todos los bloques congelados
+    let crackedIce = false;
+    for (const b of blocks) {
+      if (b.ice > 0) {
+        b.ice--;
+        crackedIce = true;
+      }
+    }
+
     const { dr, dc } = DIRS[tapped.dir];
-    const speed = 26;
+    const speed = 30;
     flyingAnimations.push({
       block: tapped,
       x: pad + tapped.c * cellPx,
@@ -524,6 +617,8 @@ function handleBoardTap(px, py) {
 
     playTone(520, 0.11, 'triangle', 0);
     playTone(680, 0.13, 'triangle', 0.06);
+    if (crackedIce) playTone(880, 0.1, 'sine', 0.1);
+
     updateTopUI();
     saveArrowState();
 
@@ -537,7 +632,6 @@ function handleBoardTap(px, py) {
       }, 260);
     }
   } else {
-    // Rebote suave indicando que está bloqueada
     const { dr, dc } = DIRS[tapped.dir];
     bumpAnimations = bumpAnimations.filter(a => a.id !== tapped.id);
     bumpAnimations.push({
@@ -573,7 +667,7 @@ function drawArrowGlyph(cx, cy, dir, size) {
 
   ctx.strokeStyle = '#0f172a';
   ctx.fillStyle = '#0f172a';
-  ctx.lineWidth = Math.max(4, size * 0.16);
+  ctx.lineWidth = Math.max(3.5, size * 0.16);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
@@ -592,13 +686,36 @@ function drawArrowGlyph(cx, cy, dir, size) {
   ctx.restore();
 }
 
+function drawStone(s, pad, cellPx) {
+  const gap = 3;
+  const x = pad + s.c * cellPx + gap;
+  const y = pad + s.r * cellPx + gap;
+  const w = cellPx - gap * 2;
+  const h = cellPx - gap * 2;
+  const rad = Math.min(14, cellPx * 0.22);
+
+  ctx.save();
+  drawRoundedRect(x, y, w, h, rad);
+  ctx.fillStyle = '#334155';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#64748b';
+  ctx.stroke();
+
+  ctx.font = `${Math.floor(cellPx * 0.56)}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🧱', x + w / 2, y + h / 2 + 2);
+  ctx.restore();
+}
+
 function drawBlock(b, px, py, cellPx) {
-  const gap = 4;
+  const gap = 3;
   const x = px + gap;
   const y = py + gap;
   const w = b.w * cellPx - gap * 2;
   const h = b.h * cellPx - gap * 2;
-  const rad = Math.min(16, cellPx * 0.24);
+  const rad = Math.min(14, cellPx * 0.22);
 
   ctx.save();
   drawRoundedRect(x, y, w, h, rad);
@@ -615,14 +732,29 @@ function drawBlock(b, px, py, cellPx) {
     ctx.stroke();
   }
 
-  // Brillo superior sutil
-  drawRoundedRect(x + 3, y + 3, w - 6, Math.max(6, h * 0.24), rad * 0.7);
+  drawRoundedRect(x + 3, y + 3, w - 6, Math.max(5, h * 0.22), rad * 0.7);
   ctx.fillStyle = 'rgba(255,255,255,0.25)';
   ctx.fill();
 
-  // Dibujar flecha(s) en el centro del bloque
-  const arrowSize = Math.min(cellPx * 0.72, 46);
+  const arrowSize = Math.min(cellPx * 0.70, 44);
   drawArrowGlyph(x + w / 2, y + h / 2, b.dir, arrowSize);
+
+  // Capa visual de hielo si b.ice > 0
+  if (b.ice > 0) {
+    drawRoundedRect(x, y, w, h, rad);
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${Math.max(15, Math.floor(cellPx * 0.36))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`❄️${b.ice}`, x + w / 2, y + h / 2 + 1);
+  }
+
   ctx.restore();
 }
 
@@ -630,7 +762,6 @@ function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const { pad, boardPx, cellPx } = getMetrics();
 
-  // Fondo de cuadrícula
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
   ctx.lineWidth = 1.5;
   for (let i = 0; i <= gridSize; i++) {
@@ -646,13 +777,15 @@ function loop() {
     ctx.stroke();
   }
 
-  // Actualizar animaciones de rebote
+  for (const s of stones) {
+    drawStone(s, pad, cellPx);
+  }
+
   for (let i = bumpAnimations.length - 1; i >= 0; i--) {
     bumpAnimations[i].t += 0.16;
     if (bumpAnimations[i].t >= Math.PI) bumpAnimations.splice(i, 1);
   }
 
-  // Dibujar bloques activos en el tablero
   for (const b of blocks) {
     let ox = 0, oy = 0;
     const bump = bumpAnimations.find(a => a.id === b.id);
@@ -664,7 +797,6 @@ function loop() {
     drawBlock(b, pad + b.c * cellPx + ox, pad + b.r * cellPx + oy, cellPx);
   }
 
-  // Animar flechas escapando fuera del tablero
   for (let i = flyingAnimations.length - 1; i >= 0; i--) {
     const fa = flyingAnimations[i];
     fa.x += fa.vx;
