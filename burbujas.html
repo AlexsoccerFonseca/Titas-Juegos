@@ -342,10 +342,17 @@ function getActiveColorsOnBoard() {
 }
 
 
-function pickAvailableColor() {
+function pickAvailableColor(excludeColor = -1) {
   const avail = getActiveColorsOnBoard();
+  if (avail.length > 1 && excludeColor !== -1) {
+    const filtered = avail.filter(c => c !== excludeColor);
+    if (filtered.length > 0) {
+      return filtered[Math.floor(Math.random() * filtered.length)];
+    }
+  }
   return avail[Math.floor(Math.random() * avail.length)];
 }
+
 
 function savePandaState() {
   try {
@@ -459,7 +466,7 @@ function newRandomGame() {
   projectile = null;
   fallingBubbles = [];
   currentColor = pickAvailableColor();
-  nextColor = pickAvailableColor();
+  nextColor = pickAvailableColor(currentColor);
 
   updateTopUI();
   savePandaState();
@@ -472,7 +479,7 @@ function newRandomGame() {
   projectile = null;
   fallingBubbles = [];
   currentColor = pickAvailableColor();
-  nextColor = pickAvailableColor();
+  nextColor = pickAvailableColor(currentColor);
   playTone(360, 0.12);
   updateTopUI();
   savePandaState();
@@ -625,9 +632,10 @@ function snapBubbleToGrid(px, py, color) {
     playTone(760, 0.18, 'sine', 0.1);
   }
 
-  const active = getActiveColorsOnBoard();
+    const active = getActiveColorsOnBoard();
   if (!active.includes(currentColor)) currentColor = pickAvailableColor();
-  if (!active.includes(nextColor)) nextColor = pickAvailableColor();
+  if (!active.includes(nextColor) || nextColor === currentColor) nextColor = pickAvailableColor(currentColor);
+
 
   updateTopUI();
   savePandaState();
@@ -670,21 +678,43 @@ function fireBubble() {
   };
   shotsLeft--;
   currentColor = nextColor;
-  nextColor = pickAvailableColor();
+  nextColor = pickAvailableColor(currentColor);
   playTone(420, 0.09);
   updateTopUI();
 }
 
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top) * scaleY
+  };
+}
+
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
+  const pt = getCanvasCoords(e);
+  // Si toca directamente la burbuja "SIGUIENTE" (izquierda del lanzador), cambia el color sin disparar
+  const nextX = SHOOTER_X - 88;
+  const nextY = SHOOTER_Y + 6;
+  if (Math.hypot(pt.x - nextX, pt.y - nextY) <= R * 1.45) {
+    swapBubbles();
+    return;
+  }
   isAiming = true;
   updateAimFromEvent(e);
 });
+
 canvas.addEventListener('pointermove', (e) => {
   if (!isAiming) return;
   e.preventDefault();
   updateAimFromEvent(e);
 });
+
 canvas.addEventListener('pointerup', (e) => {
   if (!isAiming) return;
   e.preventDefault();
@@ -692,6 +722,7 @@ canvas.addEventListener('pointerup', (e) => {
   isAiming = false;
   fireBubble();
 });
+
 
 function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1) {
   ctx.save();
