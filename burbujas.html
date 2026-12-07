@@ -910,159 +910,153 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = nul
   ctx.restore();
 }
 
+
+  
 function drawAimGuide() {
-if (projectile) return;
-let x = SHOOTER_X;
-let y = SHOOTER_Y;
-let vx = Math.cos(aimAngle) * 16;
-let vy = Math.sin(aimAngle) * 16;
-const minX = BOARD_LEFT + R;
-const maxX = canvas.width - BOARD_LEFT - R;
-ctx.save();
-ctx.fillStyle = armedPowerup ? '#fbbf24' : 'rgba(255, 255, 255, 0.82)';
-for (let step = 0; step < 38; step++) {
-x += vx;
-y += vy;
-if (x <= minX) { x = minX; vx = -vx; }
-if (x >= maxX) { x = maxX; vx = -vx; }
-if (y <= BOARD_TOP + R) break;
- if (armedPowerup !== 'fire') {
-let hit = false;
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-if (!grid[r][c]) continue;
-const pos = getCellCenter(r, c);
-// Radio estrecho (R * 1.24) permite apuntar y pasar entre dos burbujas
-if (Math.hypot(pos.x - x, pos.y - y) < R * 1.24) {
-hit = true;
-break;
+  if (projectile) return;
+  let x = SHOOTER_X;
+  let y = SHOOTER_Y;
+  let vx = Math.cos(aimAngle) * 16;
+  let vy = Math.sin(aimAngle) * 16;
+  const minX = BOARD_LEFT + R;
+  const maxX = canvas.width - BOARD_LEFT - R;
+
+  ctx.save();
+  ctx.fillStyle = armedPowerup ? '#fbbf24' : 'rgba(255, 255, 255, 0.82)';
+  for (let step = 0; step < 38; step++) {
+    x += vx;
+    y += vy;
+    if (x <= minX) { x = minX; vx = -vx; }
+    if (x >= maxX) { x = maxX; vx = -vx; }
+    if (y <= BOARD_TOP + R) break;
+
+    if (armedPowerup !== 'fire') {
+      let hit = false;
+      for (let r = 0; r < MAX_ROWS; r++) {
+        for (let c = 0; c < getColsForRow(r); c++) {
+          if (!grid[r][c]) continue;
+          const pos = getCellCenter(r, c);
+          if (Math.hypot(pos.x - x, pos.y - y) < R * 1.24) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) break;
+      }
+      if (hit) break;
+    }
+
+    ctx.beginPath();
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
-}
-if (hit) break;
-}
-if (hit) break;
-}
- ctx.beginPath();
-ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-ctx.fill();
-}
-ctx.restore();
-}
+
 function loop() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-ctx.lineWidth = 2.5;
-ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 10, COLS * R * 2, canvas.height - BOARD_TOP);
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-const cell = grid[r][c];
-if (!cell) continue;
-const pos = getCellCenter(r, c);
-drawBubble(pos.x, pos.y, cell.color, cell.panda);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 10, COLS * R * 2, canvas.height - BOARD_TOP);
+
+  for (let r = 0; r < MAX_ROWS; r++) {
+    for (let c = 0; c < getColsForRow(r); c++) {
+      const cell = grid[r][c];
+      if (!cell) continue;
+      const pos = getCellCenter(r, c);
+      drawBubble(pos.x, pos.y, cell.color, cell.panda);
+    }
+  }
+
+  for (let i = fallingBubbles.length - 1; i >= 0; i--) {
+    const fb = fallingBubbles[i];
+    fb.y += fb.vy;
+    fb.vy += 0.38;
+    fb.alpha -= 0.025;
+    if (fb.alpha <= 0) {
+      fallingBubbles.splice(i, 1);
+    } else {
+      drawBubble(fb.x, fb.y, fb.color, fb.panda, fb.alpha);
+    }
+  }
+
+  if (projectile) {
+    const minX = BOARD_LEFT + R;
+    const maxX = canvas.width - BOARD_LEFT - R;
+    projectile.x += projectile.vx;
+    projectile.y += projectile.vy;
+
+    if (projectile.x <= minX) { projectile.x = minX; projectile.vx = -projectile.vx; }
+    if (projectile.x >= maxX) { projectile.x = maxX; projectile.vx = -projectile.vx; }
+
+    if (projectile.powerType === 'fire') {
+      for (let r = 0; r < MAX_ROWS; r++) {
+        for (let c = 0; c < getColsForRow(r); c++) {
+          if (!grid[r][c]) continue;
+          const pos = getCellCenter(r, c);
+          if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.65) {
+            popCellWithAnimation(r, c, true);
+          }
+        }
+      }
+      if (projectile.y <= BOARD_TOP + R) {
+        const colorsBefore = new Set(getActiveColorsOnBoard());
+        projectile = null;
+        playTone(680, 0.2, 'sawtooth');
+        dropDisconnectedBubbles();
+        finalizeTurn(colorsBefore);
+      } else {
+        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, 'fire');
+      }
+    } else {
+      let collided = projectile.y <= BOARD_TOP + R;
+      if (!collided) {
+        for (let r = 0; r < MAX_ROWS; r++) {
+          for (let c = 0; c < getColsForRow(r); c++) {
+            if (!grid[r][c]) continue;
+            const pos = getCellCenter(r, c);
+            if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.24) {
+              collided = true;
+              break;
+            }
+          }
+          if (collided) break;
+        }
+      }
+
+      if (collided) {
+        const landed = projectile;
+        projectile = null;
+        snapBubbleToGrid(landed.x, landed.y, landed.color, landed.powerType);
+      } else {
+        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, projectile.powerType);
+      }
+    }
+  }
+
+  drawAimGuide();
+
+  drawBubble(SHOOTER_X - 105, SHOOTER_Y + 6, nextColor, false, 0.92);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🔄 CAMBIAR', SHOOTER_X - 105, SHOOTER_Y + 52);
+
+  if (!projectile) {
+    drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup);
+  }
+
+  requestAnimationFrame(loop);
 }
- ctx.beginPath();
-ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-ctx.fill();
-}
-ctx.restore();
-}
-function loop() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-ctx.lineWidth = 2.5;
-ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 10, COLS * R * 2, canvas.height - BOARD_TOP);
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-const cell = grid[r][c];
-if (!cell) continue;
-const pos = getCellCenter(r, c);
-drawBubble(pos.x, pos.y, cell.color, cell.panda);
-}
- // Si es Bola de Fuego: quema todo a su paso hasta llegar al techo
-if (projectile.powerType === 'fire') {
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-if (!grid[r][c]) continue;
-const pos = getCellCenter(r, c);
-if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.65) {
-popCellWithAnimation(r, c, true);
-}
-}
-}
-if (projectile.y <= BOARD_TOP + R) {
-const colorsBefore = new Set(getActiveColorsOnBoard());
-projectile = null;
-playTone(680, 0.2, 'sawtooth');
-dropDisconnectedBubbles();
-finalizeTurn(colorsBefore);
+
+if (!loadPandaState()) {
+  newRandomGame();
 } else {
-drawBubble(projectile.x, projectile.y, projectile.color, false, 1, 'fire');
-}
-} else {
- let collided = projectile.y <= BOARD_TOP + R;
-if (!collided) {
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-if (!grid[r][c]) continue;
-const pos = getCellCenter(r, c);
-// Colisión estrecha (R * 1.24) para deslizarse limpio entre dos colores
-if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.24) {
-collided = true;
-break;
-}
-}
-if (collided) break;
-}
-}
-if (collided) {
-const landed = projectile;
-projectile = null;
-snapBubbleToGrid(landed.x, landed.y, landed.color, landed.powerType);
-} else {
-drawBubble(projectile.x, projectile.y, projectile.color, false, 1, projectile.powerType);
-}
-}
- let collided = projectile.y <= BOARD_TOP + R;
-if (!collided) {
-for (let r = 0; r < MAX_ROWS; r++) {
-for (let c = 0; c < getColsForRow(r); c++) {
-if (!grid[r][c]) continue;
-const pos = getCellCenter(r, c);
-// Colisión estrecha (R * 1.24) para deslizarse limpio entre dos colores
-if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.24) {
-collided = true;
-break;
-}
-}
-if (collided) break;
-}
-}
-if (collided) {
-const landed = projectile;
-projectile = null;
-snapBubbleToGrid(landed.x, landed.y, landed.color, landed.powerType);
-} else {
-drawBubble(projectile.x, projectile.y, projectile.color, false, 1, projectile.powerType);
-}
-}
-}
-drawAimGuide();
-drawBubble(SHOOTER_X - 105, SHOOTER_Y + 6, nextColor, false, 0.92);
-ctx.fillStyle = '#cbd5e1';
-ctx.font = 'bold 15px sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText('🔄 CAMBIAR', SHOOTER_X - 105, SHOOTER_Y + 52);
-if (!projectile) {
-drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup);
+  updateTopUI();
 }
 requestAnimationFrame(loop);
-}
-if (!loadPandaState()) {
-newRandomGame();
-} else {
-updateTopUI();
-}
-  requestAnimationFrame(loop);
-  </script>
+</script>
 </body>
 </html>
+
