@@ -95,13 +95,68 @@
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(52, 211, 153, 0.16);
     touch-action: none; width: 96%; max-width: 820px; height: auto;
   }
+
+ 
+ 
   #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+   /* FULL-SCREEN PANDA POP FOREST DECOR */
+  .forest-backdrop {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .sunbeam {
+    position: absolute; top: -15%; width: 260px; height: 140%;
+    background: linear-gradient(180deg, rgba(253, 224, 71, 0.12) 0%, rgba(52, 211, 153, 0.03) 70%, transparent 100%);
+    transform: rotate(22deg); transform-origin: top center;
+  }
+  .sunbeam.beam-2 { left: 32%; width: 180px; opacity: 0.7; }
+  .bamboo-side {
+    position: fixed; top: 0; bottom: 0; width: 90px; pointer-events: none; z-index: 1; opacity: 0.92;
+  }
+  .bamboo-left { left: 0; }
+  .bamboo-right { right: 0; transform: scaleX(-1); }
+
+  .peeking-panda {
+    position: fixed; bottom: 26px; width: 110px; height: 120px; pointer-events: none; z-index: 2;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .peeking-left { left: 6px; animation: peekIdle 4s ease-in-out infinite; }
+  .peeking-right { right: 6px; animation: peekIdle 4.5s ease-in-out infinite reverse; }
+  .peeking-panda.cheer { transform: translateY(-22px) scale(1.12); }
+  @keyframes peekIdle {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
+  .outer-float {
+    position: fixed; pointer-events: none; z-index: 1; opacity: 0.55;
+    animation: floatAcross 14s ease-in-out infinite alternate;
+  }
+  @keyframes floatAcross {
+    0% { transform: translate(0, 0) scale(0.95); }
+    100% { transform: translate(18px, -35px) scale(1.1); }
+  }
+
+  header, .container { position: relative; z-index: 3; }
+
+  .panda-icons-row {
+    display: inline-flex; gap: 4px; align-items: center; margin-left: 6px; font-size: 18px;
+  }
+  .panda-slot-icon { transition: transform 0.3s ease, filter 0.3s ease; }
+  .panda-slot-icon.trapped { filter: grayscale(1) opacity(0.38); transform: scale(0.88); }
+  .panda-slot-icon.saved { filter: none; transform: scale(1.12); }
+
+
+
+ 
   .shooter-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .overlay {
     display: none; position: fixed; inset: 0; background: rgba(6, 10, 19, 0.85);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
+
+
+ 
   .modal-card {
     background: linear-gradient(160deg, #064e3b 0%, #151e33 100%);
     border: 3px solid #34d399; border-radius: 30px; padding: 34px 28px;
@@ -118,9 +173,77 @@
   .modal-btns { display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
+
+ 
 <body>
+
+
+ <div class="forest-backdrop">
+  <div class="sunbeam" style="left: 8%;"></div>
+  <div class="sunbeam beam-2"></div>
+  <div class="outer-float" style="top: 18%; left: 6%; font-size: 26px;">🫧</div>
+  <div class="outer-float" style="top: 44%; right: 5%; font-size: 24px; animation-delay: -4s;">🦋</div>
+  <div class="outer-float" style="top: 66%; left: 7%; font-size: 22px; animation-delay: -7s;">🌸</div>
+  <div class="outer-float" style="top: 26%; right: 7%; font-size: 28px; animation-delay: -2s;">🫧</div>
+</div>
+
+<!-- Bamboo Left & Right Frames -->
+<svg class="bamboo-side bamboo-left" viewBox="0 0 90 800" preserveAspectRatio="none">
+  <rect x="10" y="0" width="16" height="800" fill="#065f46" opacity="0.7"/>
+  <rect x="34" y="0" width="12" height="800" fill="#047857" opacity="0.5"/>
+  <path d="M18 110 Q48 95 62 115 Q42 125 18 115 Z" fill="#10b981"/>
+  <path d="M18 320 Q54 300 70 325 Q45 338 18 326 Z" fill="#34d399"/>
+  <path d="M18 540 Q48 525 64 548 Q42 558 18 546 Z" fill="#10b981"/>
+  <line x1="8" y1="160" x2="28" y2="160" stroke="#34d399" stroke-width="3"/>
+  <line x1="8" y1="380" x2="28" y2="380" stroke="#34d399" stroke-width="3"/>
+  <line x1="8" y1="600" x2="28" y2="600" stroke="#34d399" stroke-width="3"/>
+</svg>
+
+<svg class="bamboo-side bamboo-right" viewBox="0 0 90 800" preserveAspectRatio="none">
+  <rect x="10" y="0" width="16" height="800" fill="#065f46" opacity="0.7"/>
+  <rect x="34" y="0" width="12" height="800" fill="#047857" opacity="0.5"/>
+  <path d="M18 180 Q50 165 66 188 Q44 198 18 186 Z" fill="#34d399"/>
+  <path d="M18 420 Q48 405 64 428 Q42 438 18 426 Z" fill="#10b981"/>
+  <line x1="8" y1="240" x2="28" y2="240" stroke="#34d399" stroke-width="3"/>
+  <line x1="8" y1="480" x2="28" y2="480" stroke="#34d399" stroke-width="3"/>
+</svg>
+
+<!-- Peeking Mama & Baby Pandas -->
+<svg id="peek-panda-left" class="peeking-panda peeking-left" viewBox="0 0 110 120">
+  <circle cx="26" cy="36" r="13" fill="#1e293b" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="84" cy="36" r="13" fill="#1e293b" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="55" cy="66" r="34" fill="#ffffff"/>
+  <ellipse cx="42" cy="62" rx="7.5" ry="9.5" fill="#1e293b"/>
+  <ellipse cx="68" cy="62" rx="7.5" ry="9.5" fill="#1e293b"/>
+  <circle cx="44" cy="59" r="2.8" fill="#ffffff"/>
+  <circle cx="70" cy="59" r="2.8" fill="#ffffff"/>
+  <ellipse cx="55" cy="74" rx="5.5" ry="4" fill="#1e293b"/>
+  <path d="M48 81 Q55 88 62 81" stroke="#1e293b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="34" cy="73" r="5" fill="#fda4af"/>
+  <circle cx="76" cy="73" r="5" fill="#fda4af"/>
+</svg>
+
+<svg id="peek-panda-right" class="peeking-panda peeking-right" viewBox="0 0 110 120">
+  <circle cx="30" cy="46" r="11" fill="#1e293b" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="80" cy="46" r="11" fill="#1e293b" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="55" cy="72" r="29" fill="#ffffff"/>
+  <ellipse cx="44" cy="69" rx="6.5" ry="8" fill="#1e293b"/>
+  <ellipse cx="66" cy="69" rx="6.5" ry="8" fill="#1e293b"/>
+  <circle cx="45.5" cy="66.5" r="2.3" fill="#ffffff"/>
+  <circle cx="67.5" cy="66.5" r="2.3" fill="#ffffff"/>
+  <ellipse cx="55" cy="79" rx="4.5" ry="3.2" fill="#1e293b"/>
+  <path d="M50 85 Q55 90 60 85" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  <circle cx="38" cy="78" r="4.2" fill="#fda4af"/>
+  <circle cx="72" cy="78" r="4.2" fill="#fda4af"/>
+</svg>
+
+
+
+ 
 <canvas id="confetti-canvas"></canvas>
 
+
+ 
 <header>
   <div class="brand">
     <h1>🐼 Burbujas Panda</h1>
@@ -135,7 +258,8 @@
   <div class="game-top-bar" id="top-bar">
     <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
     <div class="status-pills">
-      <div class="pill" id="pandas-pill">🐼 Rescatados: 0 / 0</div>
+            <div class="pill" id="pandas-pill">🐼 Rescatados: 0 / 0 <span class="panda-icons-row" id="panda-icons-row"></span></div>
+
       <div class="pill" id="shots-pill">🫧 Burbujas: 36</div>
     </div>
     <div class="action-bar">
@@ -440,17 +564,29 @@ function loadPandaState() {
   } catch (e) { return false; }
 }
 
+
+
 function updateTopUI() {
   const topBar = document.getElementById('top-bar');
   topBar.classList.toggle('super-hard', currentDifficulty.includes('Súper'));
   document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
   const rem = countRemainingPandas();
   const rescued = Math.max(0, totalPandas - rem);
-  document.getElementById('pandas-pill').textContent = `🐼 Rescatados: ${rescued} / ${totalPandas}`;
+
+  let iconsHtml = '<span class="panda-icons-row">';
+  for (let i = 0; i < totalPandas; i++) {
+    const cls = i < rescued ? 'panda-slot-icon saved' : 'panda-slot-icon trapped';
+    iconsHtml += `<span class="${cls}">🐼</span>`;
+  }
+  iconsHtml += '</span>';
+
+  document.getElementById('pandas-pill').innerHTML = `Rescatados: ${rescued} / ${totalPandas} ${iconsHtml}`;
   document.getElementById('shots-pill').textContent = `🫧 Burbujas: ${shotsLeft}`;
   updatePowerupButton();
 }
 
+
+ 
 function newRandomGame() {
   gameCounter++;
   const roll = Math.random();
@@ -588,6 +724,11 @@ function popCellWithAnimation(r, c, upward = true) {
   if (grid[r][c].panda) {
     rescuedPandas.push({ x: pos.x, y: pos.y, vy: -2.2, wobble: 0, alpha: 1 });
     pandaCheerTimer = 70;
+       const pLeft = document.getElementById('peek-panda-left');
+    const pRight = document.getElementById('peek-panda-right');
+    if (pLeft) { pLeft.classList.add('cheer'); setTimeout(() => pLeft.classList.remove('cheer'), 900); }
+    if (pRight) { pRight.classList.add('cheer'); setTimeout(() => pRight.classList.remove('cheer'), 900); }
+
     playTone(659.25, 0.12, 'triangle', 0);
     playTone(880, 0.18, 'triangle', 0.08);
   } else {
