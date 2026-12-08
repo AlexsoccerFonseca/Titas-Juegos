@@ -576,7 +576,11 @@ function drawArrowEyes(hx, hy, dir, cellSize) {
     ctx.fill();
   }
 }
-function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0) {
+
+
+
+   
+function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, now = 0) {
   const step = DIRS[arrow.dir];
   let shakeX = 0, shakeY = 0;
   if (arrow.shake && arrow.shake > 0) {
@@ -586,17 +590,49 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
     arrow.shake--;
   }
 
-  const pts = arrow.cells.map(cell => ({
-    x: offsetX + (cell.c + 0.5) * cellSize + step.dc * extraPx + shakeX,
-    y: offsetY + (cell.r + 0.5) * cellSize + step.dr * extraPx + shakeY
+  // Build full path from tail -> bends -> head -> straight exit track
+  const fullTrack = arrow.cells.map(cell => ({
+    x: offsetX + (cell.c + 0.5) * cellSize + shakeX,
+    y: offsetY + (cell.r + 0.5) * cellSize + shakeY
   }));
+
+  const headCell = arrow.cells[arrow.cells.length - 1];
+  const extraSteps = Math.ceil(progressCells) + 2;
+  for (let s = 1; s <= extraSteps; s++) {
+    fullTrack.push({
+      x: offsetX + (headCell.c + 0.5 + step.dc * s) * cellSize + shakeX,
+      y: offsetY + (headCell.r + 0.5 + step.dr * s) * cellSize + shakeY
+    });
+  }
+
+  // Sample the arrow's body along the track shifted forward by progressCells!
+  const bodyLen = arrow.cells.length - 1;
+  const pts = new Array(0);
+  const startDist = progressCells;
+  const endDist = progressCells + bodyLen;
+
+  function pointAtDist(d) {
+    const clamped = Math.max(0, Math.min(fullTrack.length - 1, d));
+    const idx = Math.floor(clamped);
+    const frac = clamped - idx;
+    if (idx >= fullTrack.length - 1) return fullTrack[fullTrack.length - 1];
+    return {
+      x: fullTrack[idx].x + (fullTrack[idx + 1].x - fullTrack[idx].x) * frac,
+      y: fullTrack[idx].y + (fullTrack[idx + 1].y - fullTrack[idx].y) * frac
+    };
+  }
+
+  pts.push(pointAtDist(startDist));
+  for (let k = Math.floor(startDist) + 1; k < Math.ceil(endDist); k++) {
+    pts.push(fullTrack[k]);
+  }
+  pts.push(pointAtDist(endDist));
 
   const isHint = arrow.id === hintedArrowId;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Golden pulsing halo when hinted
   if (isHint) {
     const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
     ctx.strokeStyle = `rgba(253, 224, 71, ${0.45 + 0.45 * pulse})`;
@@ -607,7 +643,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
     ctx.stroke();
   }
 
-  // Dark outline for crisp contrast
   ctx.strokeStyle = '#090d16';
   ctx.lineWidth = Math.max(14, cellSize * 0.48);
   ctx.beginPath();
@@ -615,7 +650,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  // Main colorful body
   ctx.strokeStyle = arrow.color;
   ctx.lineWidth = Math.max(10, cellSize * 0.34);
   ctx.beginPath();
@@ -623,7 +657,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  // Glossy white highlight along center
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
   ctx.lineWidth = Math.max(3, cellSize * 0.09);
   ctx.beginPath();
@@ -631,7 +664,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  // Arrow head triangle
   const head = pts[pts.length - 1];
   const headSize = cellSize * 0.44;
   const tipX = head.x + step.dc * (headSize * 0.85);
@@ -652,10 +684,8 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
   ctx.fill();
   ctx.stroke();
 
-  // Cute cartoon eyes looking toward exit
   drawArrowEyes(head.x, head.y, arrow.dir, cellSize);
 
-  // Floating "¡Aquí! 👇" tag on hinted arrow
   if (isHint) {
     const bob = Math.sin(now * 0.008) * 5;
     ctx.font = '900 22px sans-serif';
@@ -668,13 +698,14 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0
   }
 
   ctx.restore();
+  return pts[0]; // Return current tail tip position for stardust trail!
 }
+
 
 function render(now = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const { cellSize, offsetX, offsetY } = getCellGeometry();
 
-  // Subtle grid dots
   ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -684,7 +715,6 @@ function render(now = 0) {
     }
   }
 
-  // Stardust escape trail particles
   for (let i = stardustParticles.length - 1; i >= 0; i--) {
     const sp = stardustParticles[i];
     sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= 0.03;
@@ -703,28 +733,26 @@ function render(now = 0) {
   for (let i = exitingArrows.length - 1; i >= 0; i--) {
     const ea = exitingArrows[i];
     ea.offsetPx += ea.speed;
-    const tail = ea.cells[0];
-    const step = DIRS[ea.dir];
-    const tx = offsetX + (tail.c + 0.5) * cellSize + step.dc * ea.offsetPx;
-    const ty = offsetY + (tail.r + 0.5) * cellSize + step.dr * ea.offsetPx;
+    const progressCells = ea.offsetPx / cellSize;
+    const tailPos = drawArrowObject(ea, cellSize, offsetX, offsetY, progressCells, now);
 
-    for (let k = 0; k < 2; k++) {
-      stardustParticles.push({
-        x: tx + (Math.random() - 0.5) * 14,
-        y: ty + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2,
-        color: Math.random() < 0.5 ? ea.color : '#fde047',
-        alpha: 1,
-        r: 3.5 + Math.random() * 2.5
-      });
+    if (tailPos) {
+      for (let k = 0; k < 2; k++) {
+        stardustParticles.push({
+          x: tailPos.x + (Math.random() - 0.5) * 14,
+          y: tailPos.y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          color: Math.random() < 0.5 ? ea.color : '#fde047',
+          alpha: 1,
+          r: 3.5 + Math.random() * 2.5
+        });
+      }
     }
 
-    drawArrowObject(ea, cellSize, offsetX, offsetY, ea.offsetPx, now);
-    if (ea.offsetPx > canvas.width + cellSize * ea.cells.length) exitingArrows.splice(i, 1);
+    if (progressCells > rows + cols + ea.cells.length) exitingArrows.splice(i, 1);
   }
 
-  // Floating "¡Bloqueada! 🙈" & "¡Libre! ✨" popups
   for (let i = popBubbles.length - 1; i >= 0; i--) {
     const pb = popBubbles[i];
     pb.y += pb.vy; pb.alpha -= 0.022;
@@ -751,3 +779,6 @@ requestAnimationFrame(render);
 </script>
 </body>
 </html>
+
+
+   
