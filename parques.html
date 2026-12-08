@@ -233,7 +233,9 @@
 
 
 
-    <script>
+
+
+   <script>
 const PLAYER_META = [
   { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 0,  entry: 63 },
   { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 17, entry: 12 },
@@ -241,18 +243,15 @@ const PLAYER_META = [
   { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 51, entry: 46 }
 ];
 
-// Authentic Colombian Parqués Safe Squares (Salidas + Seguros)
 const SAFE_SQUARES = new Set([0, 7, 12, 17, 24, 29, 34, 41, 46, 51, 58, 63]);
 const SALIDA_MAP = { 0: 0, 17: 1, 34: 2, 51: 3 };
 
 let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
 
-// Setup state: 0 = Rojo, 1 = Azul, 2 = Amarillo, 3 = Verde
 let humanColorIdx = 0;
-let seatTypes = ['human', 'bot', 'bot', 'bot']; // 'human', 'bot', 'off'
+let seatTypes = ['human', 'bot', 'bot', 'bot'];
 
-// Match state
 let players = new Array(0);
 let currentTurn = 0;
 let diceValues =;
@@ -341,7 +340,6 @@ function animateConfetti() {
   if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
 }
 
-// --- SETUP SCREEN LOGIC ---
 function selectHumanColor(colorIdx) {
   humanColorIdx = colorIdx;
   document.querySelectorAll('.color-btn').forEach(btn => {
@@ -360,7 +358,6 @@ function cycleSeatType(idx) {
   const order = ['bot', 'human', 'off'];
   const next = order[(order.indexOf(seatTypes[idx]) + 1) % order.length];
   seatTypes[idx] = next;
-  // Ensure at least 2 active players
   const activeCount = seatTypes.filter(t => t !== 'off').length;
   if (activeCount < 2) seatTypes[idx] = 'bot';
   playTone(420, 0.08);
@@ -407,57 +404,38 @@ function backToSetup() {
   document.getElementById('setup-screen').style.display = 'block';
 }
 
-// --- 68-SPACE PARQUES BOARD GEOMETRY (19x19 GRID) ---
-// Outer loop of 68 squares mapped around the cross arms
 const TRACK_COORDS = new Array(0);
 (function buildTrackCoords() {
-  // Bottom arm right column going up (0..7)
   for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 10 });
-  // Right arm bottom row going right (8..15)
   for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 10, c });
-  // Right arm end middle (16)
   TRACK_COORDS.push({ r: 9, c: 18 });
-  // Right arm top row going left (17..24)
   for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 8, c });
-  // Top arm right column going up (25..32)
   for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 10 });
-  // Top arm end middle (33)
   TRACK_COORDS.push({ r: 0, c: 9 });
-  // Top arm left column going down (34..41)
   for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 8 });
-  // Left arm top row going left (42..49)
   for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 8, c });
-  // Left arm end middle (50)
   TRACK_COORDS.push({ r: 9, c: 0 });
-  // Left arm bottom row going right (51..58)
   for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 10, c });
-  // Bottom arm left column going down (59..66)
   for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 8 });
-  // Bottom arm end middle (67)
   TRACK_COORDS.push({ r: 18, c: 9 });
 })();
 
 const HOME_LANES = [
-  // 0: Rojo (bottom up to center)
   [17, 16, 15, 14, 13, 12, 11, 10].map(r => ({ r, c: 9 })),
-  // 1: Azul (right left to center)
   [17, 16, 15, 14, 13, 12, 11, 10].map(c => ({ r: 9, c })),
-  // 2: Amarillo (top down to center)
   [1, 2, 3, 4, 5, 6, 7, 8].map(r => ({ r, c: 9 })),
-  // 3: Verde (left right to center)
   [1, 2, 3, 4, 5, 6, 7, 8].map(c => ({ r: 9, c }))
 ];
 
 const JAIL_BASES = [
-  { r0: 11, c0: 11 }, // 0: Rojo (bottom-right)
-  { r0: 0,  c0: 11 }, // 1: Azul (top-right)
-  { r0: 0,  c0: 0  }, // 2: Amarillo (top-left)
-  { r0: 11, c0: 0  }  // 3: Verde (bottom-left)
+  { r0: 11, c0: 11 },
+  { r0: 0,  c0: 11 },
+  { r0: 0,  c0: 0  },
+  { r0: 11, c0: 0  }
 ];
 
 
-
-      function startParquesMatch() {
+    function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
@@ -465,16 +443,15 @@ const JAIL_BASES = [
       colorIdx: i,
       type: seatTypes[i],
       isMainHuman: i === humanColorIdx,
-      // Each piece: { id, state: 'jail' | 'track' | 'home' | 'goal', pos: number, steps: number }
       pieces: [0, 1, 2, 3].map(pid => ({ id: pid, state: 'jail', pos: -1, steps: 0 }))
     });
   }
 
-  // Start with the human player's chosen color first!
   currentTurn = Math.max(0, players.findIndex(p => p.isMainHuman));
   doublesCount = 0;
   jailTries = 0;
   awaitingRoll = true;
+  diceValues = new Array(2).fill(0);
   remainingDice = new Array(0);
   selectedDieIdx = null;
   validMoves = new Array(0);
@@ -519,7 +496,6 @@ function updateParquesUI(customStatus = null) {
     }
   }
 
-  // Render move chips (individual dice or combined sum)
   const pillsEl = document.getElementById('move-pills');
   pillsEl.innerHTML = '';
   if (!awaitingRoll && p.type === 'human' && remainingDice.length > 0) {
@@ -532,7 +508,6 @@ function updateParquesUI(customStatus = null) {
     });
   }
 
-  // Update scoreboard
   const scoreEl = document.getElementById('score-list');
   scoreEl.innerHTML = '';
   players.forEach((pl) => {
@@ -559,7 +534,7 @@ function getMovesForStep(player, stepVal) {
         const nextPos = (meta.salida + nextSteps) % 68;
         moves.push({ pieceId: pc.id, stepVal, targetState: 'track', targetPos: nextPos, targetSteps: nextSteps });
       } else {
-        const homeIdx = nextSteps - 64; // 0..6 = home lane, 7 = Cielo (goal)!
+        const homeIdx = nextSteps - 64;
         if (homeIdx === 7) {
           moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: nextSteps });
         } else if (homeIdx < 7) {
@@ -590,7 +565,6 @@ function refreshValidMoves() {
   const activeDie = remainingDice.find(rd => rd.dieIdx === selectedDieIdx);
   validMoves = activeDie ? getMovesForStep(p, activeDie.val) : new Array(0);
 
-  // If current selected die has no valid moves, switch automatically to another die that does
   if (validMoves.length === 0) {
     for (const rd of remainingDice) {
       const altMoves = getMovesForStep(p, rd.val);
@@ -637,7 +611,6 @@ function rollDice() {
     if (isDoubles) doublesCount++;
     else doublesCount = 0;
 
-    // 3 consecutive doubles rule: sends furthest piece back to jail
     if (doublesCount >= 3) {
       doublesCount = 0;
       const activePcs = p.pieces.filter(pc => pc.state === 'track' || pc.state === 'home');
@@ -658,7 +631,6 @@ function rollDice() {
     const allInJail = jailed.length === 4;
 
     if (isDoubles && jailed.length > 0) {
-      // Colombian Parques: 1-1 or 6-6 frees 2 pieces; other doubles free 1 piece!
       const toRelease = (d1 === 1 || d1 === 6) ? Math.min(2, jailed.length) : 1;
       for (let r = 0; r < toRelease; r++) {
         jailed[r].state = 'track';
@@ -668,7 +640,6 @@ function rollDice() {
       playTone(660, 0.16, 'triangle');
       jailTries = 0;
 
-      // If 2 pieces were released from 1-1 or 6-6, player gets an extra roll right away!
       if (toRelease === 2) {
         awaitingRoll = true;
         remainingDice = new Array(0);
@@ -721,7 +692,7 @@ function rollDice() {
 }
 
 
-      function executeMove(move) {
+    function executeMove(move) {
   const p = players[currentTurn];
   const meta = PLAYER_META[p.colorIdx];
   const pc = p.pieces.find(item => item.id === move.pieceId);
@@ -731,13 +702,11 @@ function rollDice() {
   pc.pos = move.targetPos;
   pc.steps = move.targetSteps;
 
-  // Consume the used die
   const usedIdx = remainingDice.findIndex(rd => rd.dieIdx === selectedDieIdx);
   if (usedIdx !== -1) remainingDice.splice(usedIdx, 1);
 
   let statusNote = '';
 
-  // Check for Captures ("¡Comido!") on non-safe track squares
   if (pc.state === 'track' && !SAFE_SQUARES.has(pc.pos)) {
     let capturedSomeone = false;
     players.forEach((other) => {
@@ -758,7 +727,6 @@ function rollDice() {
     }
   }
 
-  // Check if piece reached Cielo (goal)
   if (pc.state === 'goal') {
     playTone(659.25, 0.15, 'triangle', 0);
     playTone(880, 0.22, 'triangle', 0.1);
@@ -768,7 +736,6 @@ function rollDice() {
     playTone(500, 0.1);
   }
 
-  // Check Victory (all 4 pieces in Cielo)
   if (p.pieces.every(item => item.state === 'goal')) {
     playTone(523.25, 0.15, 'triangle', 0.05);
     playTone(659.25, 0.15, 'triangle', 0.18);
@@ -790,7 +757,6 @@ function rollDice() {
     return;
   }
 
-  // Turn finished for current dice
   remainingDice = new Array(0);
   validMoves = new Array(0);
   awaitingRoll = true;
@@ -809,7 +775,7 @@ function advanceTurn(prefixMsg = '') {
   doublesCount = 0;
   jailTries = 0;
   awaitingRoll = true;
-  diceValues =;
+  diceValues = new Array(2).fill(0);
   remainingDice = new Array(0);
   validMoves = new Array(0);
   currentTurn = (currentTurn + 1) % players.length;
@@ -828,7 +794,6 @@ function scheduleBotIfNeeded() {
     if (awaitingRoll) {
       rollDice();
     } else if (validMoves.length > 0) {
-      // Smart Bot priority: Reach Goal > Capture Opponent > Enter Home Lane > Advance Furthest
       let bestMove = validMoves[0];
       let bestScore = -999;
       for (const m of validMoves) {
@@ -846,7 +811,6 @@ function scheduleBotIfNeeded() {
   }, 750);
 }
 
-// --- CANVAS BOARD RENDERING & TAP HANDLING ---
 function getPiecePixelCoords(player, pc, slotOffset = 0) {
   const cell = canvas.width / 19;
   const shift = (slotOffset - 0.5) * (cell * 0.24);
@@ -859,10 +823,10 @@ function getPiecePixelCoords(player, pc, slotOffset = 0) {
   }
   if (pc.state === 'goal') {
     const offsets = [
-      { dx: 0, dy: 0.7 },   // Rojo bottom
-      { dx: 0.7, dy: 0 },   // Azul right
-      { dx: 0, dy: -0.7 },  // Amarillo top
-      { dx: -0.7, dy: 0 }   // Verde left
+      { dx: 0, dy: 0.7 },
+      { dx: 0.7, dy: 0 },
+      { dx: 0, dy: -0.7 },
+      { dx: -0.7, dy: 0 }
     ];
     const o = offsets[player.colorIdx];
     return { x: (9.5 + o.dx + shift * 0.02) * cell, y: (9.5 + o.dy + shift * 0.02) * cell };
@@ -880,7 +844,6 @@ function drawBoard() {
   const cell = W / 19;
   ctx.clearRect(0, 0, W, W);
 
-  // 1. Draw 4 Corner Jail Bases
   JAIL_BASES.forEach((b, idx) => {
     const meta = PLAYER_META[idx];
     ctx.fillStyle = meta.hex;
@@ -889,7 +852,6 @@ function drawBoard() {
     ctx.fillRect((b.c0 + 1.2) * cell, (b.r0 + 1.2) * cell, 5.6 * cell, 5.6 * cell);
   });
 
-  // 2. Draw 68 Outer Track Squares
   TRACK_COORDS.forEach((pt, idx) => {
     const x = pt.c * cell;
     const y = pt.r * cell;
@@ -914,7 +876,6 @@ function drawBoard() {
     }
   });
 
-  // 3. Draw 4 Colored Home Lanes
   HOME_LANES.forEach((lane, pIdx) => {
     const meta = PLAYER_META[pIdx];
     lane.forEach((pt) => {
@@ -926,7 +887,6 @@ function drawBoard() {
     });
   });
 
-  // 4. Center Crown Goal ("Cielo")
   const c0 = 8 * cell;
   const cSize = 3 * cell;
   const tris = [
@@ -948,12 +908,11 @@ function drawBoard() {
     ctx.stroke();
   });
 
-  // 5. Draw All Player Pieces (Highlighting Movable Pieces!)
   const activePlayer = players[currentTurn];
   const movableIds = new Set(
     (!awaitingRoll && activePlayer && activePlayer.type === 'human')
       ? validMoves.map(m => m.pieceId)
-      : []
+      : new Array(0)
   );
 
   players.forEach((pl) => {
@@ -1022,4 +981,3 @@ renderSeatRows();
 </script>
 </body>
 </html>
-
