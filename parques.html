@@ -693,26 +693,23 @@ function rollDice() {
 
     const jailed = p.pieces.filter(pc => pc.state === 'jail');
     const allInJail = jailed.length === 4;
-
     if (isDoubles && jailed.length > 0) {
-      const toRelease = (d1 === 1 || d1 === 6) ? Math.min(2, jailed.length) : 1;
-      for (let r = 0; r < toRelease; r++) {
+      const releasedCount = jailed.length;
+      for (let r = 0; r < releasedCount; r++) {
         jailed[r].state = 'track';
         jailed[r].pos = meta.salida;
         jailed[r].steps = 0;
       }
       playTone(660, 0.16, 'triangle');
       jailTries = 0;
-
-      if (toRelease === 2) {
-        awaitingRoll = true;
-        remainingDice = new Array(0);
-        updateParquesUI(`¡Pares de ${d1}! Salen 2 fichas de ${meta.name}. ¡Lanza de nuevo!`);
-        drawBoard();
-        scheduleBotIfNeeded();
-        return;
-      }
-    } else if (allInJail && !isDoubles) {
+      awaitingRoll = true;
+      remainingDice = new Array(0);
+      updateParquesUI(`¡Pares de ${d1}! Salen todas las fichas (${releasedCount}) de ${meta.name}. ¡Lanza de nuevo!`);
+      drawBoard();
+      scheduleBotIfNeeded();
+      return;
+    }
+ else if (allInJail && !isDoubles) {
       jailTries++;
       if (jailTries < 3) {
         awaitingRoll = true;
