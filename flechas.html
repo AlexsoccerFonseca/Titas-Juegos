@@ -171,7 +171,10 @@
 </div>
 
 
- 
+
+
+  
+
 
   <script>
 const ARROW_COLORS = [
@@ -194,6 +197,8 @@ let gameCounter = 0;
 
 let rows = 10;
 let cols = 10;
+let initialStones = new Array(0);
+let stones = new Array(0);
 let initialArrows = new Array(0);
 let arrows = new Array(0);
 let historyStack = new Array(0);
@@ -284,6 +289,8 @@ function cloneArrows(list) {
     id: a.id,
     dir: a.dir,
     color: a.color,
+    isKey: !!a.isKey,
+    isLocked: !!a.isLocked,
     cells: a.cells.map(c => ({ r: c.r, c: c.c })),
     shake: 0
   }));
@@ -291,15 +298,15 @@ function cloneArrows(list) {
 
 function saveFlechasState() {
   try {
-    localStorage.setItem('tita_flechas_saved_board', JSON.stringify({
-      levelNumber, currentDifficulty, rows, cols, initialArrows, arrows
+    localStorage.setItem('tita_flechas_saved_board_v2', JSON.stringify({
+      levelNumber, currentDifficulty, rows, cols, initialStones, stones, initialArrows, arrows
     }));
   } catch (e) {}
 }
 
 function loadFlechasState() {
   try {
-    const raw = localStorage.getItem('tita_flechas_saved_board');
+    const raw = localStorage.getItem('tita_flechas_saved_board_v2');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !Array.isArray(d.arrows) || d.arrows.length === 0) return false;
@@ -307,6 +314,8 @@ function loadFlechasState() {
     currentDifficulty = d.currentDifficulty || 'Moderada';
     rows = d.rows || 10;
     cols = d.cols || 10;
+    initialStones = Array.isArray(d.initialStones) ? d.initialStones : new Array(0);
+    stones = Array.isArray(d.stones) ? d.stones : [...initialStones];
     initialArrows = d.initialArrows || cloneArrows(d.arrows);
     arrows = d.arrows;
     return true;
@@ -322,51 +331,112 @@ function updateTopUI() {
 }
 
 function isPathClear(arrow, activeList) {
-  const occupied = new Set();
+  if (arrow.isLocked) return false;
+  const blocked = new Set();
+  for (const st of stones) blocked.add(`${st.r},${st.c}`);
   for (const other of activeList) {
     if (other.id === arrow.id) continue;
-    for (const cell of other.cells) occupied.add(`${cell.r},${cell.c}`);
+    for (const cell of other.cells) blocked.add(`${cell.r},${cell.c}`);
   }
   const head = arrow.cells[arrow.cells.length - 1];
   const step = DIRS[arrow.dir];
   let r = head.r + step.dr;
   let c = head.c + step.dc;
   while (r >= 0 && r < rows && c >= 0 && c < cols) {
-    if (occupied.has(`${r},${c}`)) return false;
+    if (blocked.has(`${r},${c}`)) return false;
     r += step.dr;
     c += step.dc;
   }
   return true;
 }
 
-function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen) {
-  let best = new Array(0);
-  for (let attempt = 0; attempt < 18; attempt++) {
+function isPuzzleSolvable(testArrows, testStones) {
+  let rem = testArrows.map(a => ({ ...a, cells: [...a.cells] }));
+  let progress = true;
+  while (rem.length > 0 && progress) {
+    progress = false;
+    const blocked = new Set();
+    for (const st of testStones) blocked.add(`${st.r},${st.c}`);
+    for (const a of rem) {
+      for (const cell of a.cells) blocked.add(`${cell.r},${cell.c}`);
+    }
+
+    for (let i = 0; i < rem.length; i++) {
+      const a = rem[i];
+      if (a.isLocked) continue;
+      const head = a.cells[a.cells.length - 1];
+      const step = DIRS[a.dir];
+      let r = head.r + step.dr;
+      let c = head.c + step.dc;
+      let clear = true;
+      while (r >= 0 && r < rows && c >= 0 && c < cols) {
+        if (blocked.has(`${r},${c}`)) { clear = false; break; }
+        r += step.dr;
+        c += step.dc;
+      }
+      if (clear) {
+        if (a.isKey) {
+          for (const other of rem) other.isLocked = false;
+        }
+        rem.splice(i, 1);
+        progress = true;
+        break;
+      }
+    }
+  }
+  return rem.length === 0;
+}
+
+
+
+   function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen, stoneCount, useKeyLock) {
+  let best = { arrows: new Array(0), stones: new Array(0) };
+
+  for (let attempt = 0; attempt < 24; attempt++) {
     const occupied = Array.from({ length: gridR }, () => Array(gridC).fill(false));
+    const placedStones = new Array(0);
     const list = new Array(0);
     let nextId = 1;
 
-    for (let tries = 0; tries < 950 && list.length < targetCount; tries++) {
+    // 1. Place stone blockers in interior cells (away from corners so they create fun detours)
+    for (let sTries = 0; sTries < 80 && placedStones.length < stoneCount; sTries++) {
+      const sr = 2 + Math.floor(Math.random() * Math.max(1, gridR - 4));
+      const sc = 2 + Math.floor(Math.random() * Math.max(1, gridC - 4));
+      if (!occupied[sr][sc]) {
+        occupied[sr][sc] = true;
+        placedStones.push({ r: sr, c: sc });
+      }
+    }
+
+    // 2. Build arrows in layers: first arrows exit freely, later arrows intentionally point into existing arrows!
+    for (let tries = 0; tries < 1400 && list.length < targetCount; tries++) {
       const hr = Math.floor(Math.random() * gridR);
       const hc = Math.floor(Math.random() * gridC);
       if (occupied[hr][hc]) continue;
 
       const dirOrder = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
       let chosenDir = -1;
+
       for (const d of dirOrder) {
         let r = hr + DIRS[d].dr;
         let c = hc + DIRS[d].dc;
-        let free = true;
+        let hitsStone = false;
+        let hitsArrow = false;
+
         while (r >= 0 && r < gridR && c >= 0 && c < gridC) {
-          if (occupied[r][c]) { free = false; break; }
+          if (placedStones.some(st => st.r === r && st.c === c)) { hitsStone = true; break; }
+          if (occupied[r][c]) { hitsArrow = true; }
           r += DIRS[d].dr;
           c += DIRS[d].dc;
         }
-        if (free) { chosenDir = d; break; }
+        if (hitsStone) continue;
+        // Prefer directions that point into an existing arrow after the first 2 outer arrows!
+        if (list.length >= 2 && hitsArrow) { chosenDir = d; break; }
+        if (chosenDir === -1) chosenDir = d;
       }
       if (chosenDir === -1) continue;
 
-      const desiredLen = 2 + Math.floor(Math.random() * (maxLen - 1));
+      const desiredLen = 3 + Math.floor(Math.random() * (maxLen - 2));
       const revCells = [{ r: hr, c: hc }];
       const tempSet = new Set([`${hr},${hc}`]);
 
@@ -382,9 +452,9 @@ function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen) {
         const straightDr = curR - prev.r;
         const straightDc = curC - prev.c;
         const candidates = [
-          { dr: straightDr, dc: straightDc, w: 3 },
-          { dr: -straightDc, dc: straightDr, w: 2 },
-          { dr: straightDc, dc: -straightDr, w: 2 }
+          { dr: straightDr, dc: straightDc, w: 2 },
+          { dr: -straightDc, dc: straightDr, w: 3 },
+          { dr: straightDc, dc: -straightDr, w: 3 }
         ];
         const validSteps = new Array(0);
         for (const cand of candidates) {
@@ -404,16 +474,44 @@ function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen) {
       }
 
       const cells = revCells.reverse();
-      for (const cell of cells) occupied[cell.r][cell.c] = true;
-      list.push({
-        id: nextId++,
+      const candidateArrow = {
+        id: nextId,
         dir: chosenDir,
-        color: ARROW_COLORS[(list.length) % ARROW_COLORS.length],
+        color: ARROW_COLORS[list.length % ARROW_COLORS.length],
+        isKey: false,
+        isLocked: false,
         cells,
         shake: 0
-      });
+      };
+
+      // Verify adding this arrow keeps the entire puzzle 100% solvable!
+      const testList = [...list, candidateArrow];
+      if (isPuzzleSolvable(testList, placedStones)) {
+        for (const cell of cells) occupied[cell.r][cell.c] = true;
+        list.push(candidateArrow);
+        nextId++;
+      }
     }
-    if (list.length > best.length) best = list;
+
+    // 3. Optionally add a Key Arrow (🔑) and Locked Arrow (🔒) pair if solvable
+    if (useKeyLock && list.length >= 6) {
+      const freeFirst = list.filter(a => isPathClear(a, list));
+      const innerLater = list.filter(a => !isPathClear(a, list));
+      if (freeFirst.length > 0 && innerLater.length > 0) {
+        const keyCandidate = freeFirst[0];
+        const lockCandidate = innerLater[innerLater.length - 1];
+        keyCandidate.isKey = true;
+        lockCandidate.isLocked = true;
+        if (!isPuzzleSolvable(list, placedStones)) {
+          keyCandidate.isKey = false;
+          lockCandidate.isLocked = false;
+        }
+      }
+    }
+
+    if (list.length > best.arrows.length) {
+      best = { arrows: list, stones: placedStones };
+    }
   }
   return best;
 }
@@ -421,23 +519,26 @@ function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen) {
 function newArrowPuzzle() {
   gameCounter++;
   const roll = Math.random();
-  let targetArrows, maxLen;
+  let targetArrows, maxLen, stoneCount, useKeyLock;
 
   if (gameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
-    rows = 12; cols = 12; targetArrows = 34; maxLen = 7;
+    rows = 13; cols = 13; targetArrows = 40; maxLen = 10; stoneCount = 4; useKeyLock = true;
   } else if (roll < 0.12) {
     currentDifficulty = 'Fácil';
-    rows = 8; cols = 8; targetArrows = 13; maxLen = 4;
+    rows = 9; cols = 9; targetArrows = 16; maxLen = 6; stoneCount = 1; useKeyLock = false;
   } else if (roll < 0.56) {
     currentDifficulty = 'Moderada';
-    rows = 10; cols = 10; targetArrows = 22; maxLen = 5;
+    rows = 11; cols = 11; targetArrows = 26; maxLen = 8; stoneCount = 2; useKeyLock = true;
   } else {
     currentDifficulty = 'Difícil';
-    rows = 11; cols = 11; targetArrows = 28; maxLen = 6;
+    rows = 12; cols = 12; targetArrows = 33; maxLen = 9; stoneCount = 3; useKeyLock = true;
   }
 
-  initialArrows = generateSolvableWindingArrows(rows, cols, targetArrows, maxLen);
+  const generated = generateSolvableWindingArrows(rows, cols, targetArrows, maxLen, stoneCount, useKeyLock);
+  initialStones = generated.stones;
+  stones = [...initialStones];
+  initialArrows = generated.arrows;
   arrows = cloneArrows(initialArrows);
   historyStack = new Array(0);
   exitingArrows = new Array(0);
@@ -450,6 +551,7 @@ function newArrowPuzzle() {
 }
 
 function restartArrows() {
+  stones = [...initialStones];
   arrows = cloneArrows(initialArrows);
   historyStack = new Array(0);
   exitingArrows = new Array(0);
@@ -484,7 +586,10 @@ function nextArrowLevel() {
   newArrowPuzzle();
 }
 
-function getCellGeometry() {
+
+
+
+   function getCellGeometry() {
   const pad = 28;
   const usableW = canvas.width - pad * 2;
   const usableH = canvas.height - pad * 2;
@@ -511,13 +616,40 @@ function handleBoardTap(clientX, clientY) {
 
   hintedArrowId = null;
 
-  if (isPathClear(clicked, arrows)) {
-    historyStack.push(cloneArrows(arrows));
-    arrows = arrows.filter(a => a.id !== clicked.id);
+  if (clicked.isLocked) {
+    clicked.shake = 18;
     const head = clicked.cells[clicked.cells.length - 1];
     const hx = offsetX + (head.c + 0.5) * cellSize;
     const hy = offsetY + (head.r + 0.5) * cellSize;
-    popBubbles.push({ x: hx, y: hy, text: '¡Libre! ✨', vy: -1.4, alpha: 1, color: '#fde047' });
+    popBubbles.push({ x: hx, y: hy - 14, text: '¡Busca la 🔑! 🔒', vy: -1.1, alpha: 1, color: '#fde047' });
+    playTone(190, 0.14, 'sawtooth');
+    return;
+  }
+
+  if (isPathClear(clicked, arrows)) {
+    historyStack.push(cloneArrows(arrows));
+    arrows = arrows.filter(a => a.id !== clicked.id);
+
+    if (clicked.isKey) {
+      for (const other of arrows) {
+        if (other.isLocked) {
+          other.isLocked = false;
+          const oh = other.cells[other.cells.length - 1];
+          popBubbles.push({
+            x: offsetX + (oh.c + 0.5) * cellSize,
+            y: offsetY + (oh.r + 0.5) * cellSize - 12,
+            text: '¡Abierta! 🔓✨', vy: -1.2, alpha: 1, color: '#34d399'
+          });
+        }
+      }
+      playTone(659.25, 0.14, 'triangle', 0.05);
+      playTone(880, 0.2, 'triangle', 0.15);
+    }
+
+    const head = clicked.cells[clicked.cells.length - 1];
+    const hx = offsetX + (head.c + 0.5) * cellSize;
+    const hy = offsetY + (head.r + 0.5) * cellSize;
+    popBubbles.push({ x: hx, y: hy, text: clicked.isKey ? '¡Llave Libre! 🔑' : '¡Libre! ✨', vy: -1.4, alpha: 1, color: '#fde047' });
 
     exitingArrows.push({
       ...clicked,
@@ -578,9 +710,7 @@ function drawArrowEyes(hx, hy, dir, cellSize) {
 }
 
 
-
-   
-function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, now = 0) {
+   function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, now = 0) {
   const step = DIRS[arrow.dir];
   let shakeX = 0, shakeY = 0;
   if (arrow.shake && arrow.shake > 0) {
@@ -590,7 +720,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
     arrow.shake--;
   }
 
-  // Build full path from tail -> bends -> head -> straight exit track
   const fullTrack = arrow.cells.map(cell => ({
     x: offsetX + (cell.c + 0.5) * cellSize + shakeX,
     y: offsetY + (cell.r + 0.5) * cellSize + shakeY
@@ -605,7 +734,6 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
     });
   }
 
-  // Sample the arrow's body along the track shifted forward by progressCells!
   const bodyLen = arrow.cells.length - 1;
   const pts = new Array(0);
   const startDist = progressCells;
@@ -629,6 +757,8 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
   pts.push(pointAtDist(endDist));
 
   const isHint = arrow.id === hintedArrowId;
+  const bodyColor = arrow.isKey ? '#fbbf24' : arrow.isLocked ? '#64748b' : arrow.color;
+
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -650,7 +780,7 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  ctx.strokeStyle = arrow.color;
+  ctx.strokeStyle = bodyColor;
   ctx.lineWidth = Math.max(10, cellSize * 0.34);
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
@@ -673,7 +803,7 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
   const perpX = -step.dr * (headSize * 0.72);
   const perpY = step.dc * (headSize * 0.72);
 
-  ctx.fillStyle = arrow.color;
+  ctx.fillStyle = bodyColor;
   ctx.strokeStyle = '#090d16';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -684,7 +814,14 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
   ctx.fill();
   ctx.stroke();
 
-  drawArrowEyes(head.x, head.y, arrow.dir, cellSize);
+  if (arrow.isKey || arrow.isLocked) {
+    ctx.font = `${Math.max(18, Math.floor(cellSize * 0.48))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(arrow.isKey ? '🔑' : '🔒', head.x, head.y);
+  } else {
+    drawArrowEyes(head.x, head.y, arrow.dir, cellSize);
+  }
 
   if (isHint) {
     const bob = Math.sin(now * 0.008) * 5;
@@ -698,9 +835,8 @@ function drawArrowObject(arrow, cellSize, offsetX, offsetY, progressCells = 0, n
   }
 
   ctx.restore();
-  return pts[0]; // Return current tail tip position for stardust trail!
+  return pts[0];
 }
-
 
 function render(now = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -713,6 +849,26 @@ function render(now = 0) {
       ctx.arc(offsetX + (c + 0.5) * cellSize, offsetY + (r + 0.5) * cellSize, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  // Draw Stone Blocker Squares
+  for (const st of stones) {
+    const sx = offsetX + st.c * cellSize + 4;
+    const sy = offsetY + st.r * cellSize + 4;
+    const sw = cellSize - 8;
+    ctx.save();
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, sw, sw, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `${Math.max(18, Math.floor(cellSize * 0.52))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🪨', sx + sw / 2, sy + sw / 2 + 1);
+    ctx.restore();
   }
 
   for (let i = stardustParticles.length - 1; i >= 0; i--) {
@@ -779,6 +935,7 @@ requestAnimationFrame(render);
 </script>
 </body>
 </html>
+
 
 
    
