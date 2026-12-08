@@ -113,12 +113,23 @@
     border-radius: 12px; font-size: 15px; font-weight: 700; color: #451a03; min-height: 54px;
   }
   .dice-row { display: flex; justify-content: center; gap: 14px; align-items: center; }
+
+
   .die-box {
-    width: 76px; height: 76px; background: #ffffff; border: 3px solid #cbd5e1;
-    border-radius: 18px; display: flex; align-items: center; justify-content: center;
-    font-size: 40px; font-weight: 900; color: #0f172a; cursor: pointer;
-    box-shadow: 0 6px 0 #94a3b8; transition: transform 0.15s, border-color 0.15s;
+    width: 78px; height: 78px; background: linear-gradient(145deg, #ffffff, #f1f5f9);
+    border: 3px solid #cbd5e1; border-radius: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: 10px; place-items: center;
+    font-size: 38px; font-weight: 900; color: #0f172a; cursor: pointer;
+    box-shadow: 0 6px 0 #94a3b8, inset 0 2px 4px #ffffff;
+    transition: transform 0.15s, border-color 0.15s;
   }
+  .die-box.idle-die { display: flex; align-items: center; justify-content: center; padding: 0; }
+  .pip {
+    width: 13px; height: 13px; border-radius: 50%; background: #0f172a;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
+  }
+  .pip.red-pip { background: #dc2626; width: 15px; height: 15px; }
   .die-box.active-die { border-color: #2563eb; background: #eff6ff; transform: translateY(-4px); box-shadow: 0 8px 0 #2563eb; }
   .die-box.used-die { opacity: 0.35; transform: scale(0.92); pointer-events: none; }
   .die-box.rolling { animation: tumbleDie 0.35s ease-in-out infinite; }
@@ -277,7 +288,8 @@ let validMoves = new Array(0);
 let doublesCount = 0;
 let jailTries = 0;
 let awaitingRoll = true;
-let isAnimating = false;
+let boardPopups = new Array(0);
+
 
 const canvas = document.getElementById('parques-canvas');
 const ctx = canvas.getContext('2d');
@@ -547,17 +559,38 @@ function updateParquesUI(customStatus = null) {
     rollBtn.textContent = '🎲 Lanzar Dados';
   }
 
+    const PIP_MAP = {
+    1: new Array(1).fill(4),
+    2:,
+    3:,
+    4:,
+    5:,
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
   for (let d = 0; d < 2; d++) {
     const dieEl = document.getElementById(`die-${d}`);
-    if (diceValues[d] === 0) {
-      dieEl.textContent = '🎲';
-      dieEl.className = 'die-box';
+    const val = diceValues[d];
+    if (val === 0) {
+      dieEl.innerHTML = '🎲';
+      dieEl.className = 'die-box idle-die';
     } else {
-      dieEl.textContent = String(diceValues[d]);
       const isAvail = remainingDice.some(rd => rd.dieIdx === d || rd.dieIdx === 2);
       dieEl.className = 'die-box' + (!isAvail ? ' used-die' : (selectedDieIdx === d ? ' active-die' : ''));
+      const activeSpots = new Set(PIP_MAP[val] || new Array(0));
+      let html = '';
+      for (let cellIdx = 0; cellIdx < 9; cellIdx++) {
+        if (activeSpots.has(cellIdx)) {
+          const isRed = (val === 1 || val === 6);
+          html += `<span class="pip${isRed ? ' red-pip' : ''}"></span>`;
+        } else {
+          html += '<span></span>';
+        }
+      }
+      dieEl.innerHTML = html;
     }
   }
+
 
   const pillsEl = document.getElementById('move-pills');
   pillsEl.innerHTML = '';
@@ -802,7 +835,10 @@ finishMoveAfterHop(p, meta, pc, move);
 }
 }
 hopNext();
-}function finishMoveAfterHop(p, meta, pc, move) {
+}
+ 
+ 
+ function finishMoveAfterHop(p, meta, pc, move) {
   pc.state = move.targetState;
   pc.pos = move.targetPos;
   pc.steps = move.targetSteps;
@@ -828,11 +864,20 @@ hopNext();
         }
       });
     });
-    if (capturedSomeone) {
+        if (capturedSomeone) {
       playTone(780, 0.18, 'triangle');
       remainingDice.push({ dieIdx: 99, val: 20, label: '¡Bono +20!' });
       statusNote = `¡${meta.name} comió ficha! Ganaste +20 pasos extra.`;
+      const eatCoord = TRACK_COORDS[pc.pos];
+      const eatRect = getCellRect(eatCoord.r, eatCoord.c);
+      boardPopups.push({
+        x: eatRect.x + eatRect.w / 2,
+        y: eatRect.y + eatRect.h / 2,
+        text: '¡COMIDO! ⚔️ +20',
+        color: '#ef4444'
+      });
     }
+
   }
 
   if (pc.state === 'goal') {
@@ -973,12 +1018,16 @@ function getTargetPixelCoords(player, move) {
   return { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 };
 }
 
+
+
+ 
 function drawBoard() {
   const W = canvas.width;
   const jailSize = W * 0.37;
   ctx.clearRect(0, 0, W, W);
 
-  // 1. Draw Corner Jails (37% x 37% matching the 8-step arms)
+    // 1. Draw Decorated Corner Jails with Recessed Token Pedestals & "CÁRCEL" Badge
+  const JAIL_ICONS = ['❤️', '💙', '💛', '💚'];
   JAIL_COORDS.forEach((jc, idx) => {
     const meta = PLAYER_META[idx];
     const jx = jc.x * W;
@@ -989,13 +1038,53 @@ function drawBoard() {
     ctx.lineWidth = 3;
     ctx.strokeRect(jx, jy, jailSize, jailSize);
 
-    const pad = jailSize * 0.14;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(jx + pad, jy + pad, jailSize - pad * 2, jailSize - pad * 2);
-    ctx.strokeStyle = meta.hex;
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(jx + pad, jy + pad, jailSize - pad * 2, jailSize - pad * 2);
+    // Warm tinted inner courtyard
+    const pad = jailSize * 0.12;
+    const innerSize = jailSize - pad * 2;
+    ctx.fillStyle = meta.light;
+    ctx.fillRect(jx + pad, jy + pad, innerSize, innerSize);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(jx + pad, jy + pad, innerSize, innerSize);
+
+    // Decorative corner watermark & "CÁRCEL" banner
+    ctx.save();
+    ctx.fillStyle = meta.hex;
+    ctx.globalAlpha = 0.22;
+    ctx.font = `900 ${Math.floor(jailSize * 0.34)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(JAIL_ICONS[idx], jx + jailSize * 0.5, jy + jailSize * 0.52);
+    ctx.restore();
+
+    ctx.fillStyle = idx === 2 ? '#78350f' : meta.hex;
+    ctx.font = '900 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🔒 CÁRCEL', jx + jailSize * 0.5, jy + pad + 13);
+
+    // 4 Recessed circular pedestals where the 4 tokens rest
+    for (let pid = 0; pid < 4; pid++) {
+      const subX = pid % 2 === 0 ? 0.34 : 0.66;
+      const subY = pid < 2 ? 0.36 : 0.68;
+      const px = jx + subX * jailSize;
+      const py = jy + subY * jailSize;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(px, py, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = meta.hex;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash(new Array(0));
+    }
   });
+
 
   // 2. Draw Wide Rectangular Outer Track Squares (Exact 7 Spaces SALIDA -> SEGURO)
   TRACK_COORDS.forEach((pt, idx) => {
