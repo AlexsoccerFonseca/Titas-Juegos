@@ -347,7 +347,7 @@ function getActiveColorsOnBoard() {
       if (grid[r][c]) set.add(grid[r][c].color);
     }
   }
-  return set.size > 0 ? Array.from(set) :;
+  return set.size > 0 ? Array.from(set) :[0];
 }
 
 function pickAvailableColor(excludeColor = -1) {
