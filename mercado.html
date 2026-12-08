@@ -66,79 +66,43 @@
     padding: 10px 16px; border-radius: 12px; font-size: 15px; color: #e2e8f0; line-height: 1.4;
   }
 
-  /* MOVING CONVEYOR SHELF TRACK */
+  /* CONTINUOUS WRAP-AROUND CONVEYOR BELT */
   .conveyor-track {
-    position: relative; width: 100%; height: 118px;
-    background: rgba(15, 23, 42, 0.75); border: 2px dashed #475569;
-    border-radius: 20px; overflow: hidden; display: flex; align-items: center;
+    position: relative; width: 100%; height: 112px;
+    background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 85%, #78350f 86%, #451a03 100%);
+    border: 3px solid #f59e0b; border-radius: 20px; overflow: hidden;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 8px 20px rgba(0, 0, 0, 0.35);
   }
-  .conveyor-rail {
-    position: absolute; left: 16px; right: 16px; height: 6px;
-    background: repeating-linear-gradient(90deg, #38bdf8 0 18px, transparent 18px 32px);
-    opacity: 0.35; border-radius: 99px;
+  .conveyor-track::before, .conveyor-track::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 44px; z-index: 8; pointer-events: none;
   }
-  .moving-shelf-wrap {
-    position: absolute; top: 8px; left: 0; width: 310px; will-change: transform;
+  .conveyor-track::before { left: 0; background: linear-gradient(90deg, #0b0f19 15%, transparent 100%); }
+  .conveyor-track::after  { right: 0; background: linear-gradient(270deg, #0b0f19 15%, transparent 100%); }
+  .conveyor-belt-strip {
+    position: absolute; bottom: 10px; left: 0; right: 0; height: 10px;
+    background: repeating-linear-gradient(90deg, #fbbf24 0 18px, #78350f 18px 36px);
+    opacity: 0.55;
   }
-  .moving-shelf-wrap .shelf-box {
-    border-color: #fbbf24; border-bottom-color: #d97706;
-    background: linear-gradient(180deg, #292524 0%, #1c1917 82%, #78350f 83%, #451a03 100%);
-    padding: 14px 10px 8px;
+  .conveyor-slot {
+    position: absolute; top: 14px; left: 0; width: 84px; height: 74px;
+    border-radius: 16px; background: rgba(30, 41, 59, 0.72);
+    border: 2px dashed rgba(251, 191, 36, 0.38);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; will-change: transform;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .conveyor-slot.has-front {
+    border-style: solid; border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(41, 37, 36, 0.88);
+  }
+  .conveyor-slot.selected {
+    border-color: #fde047; background: rgba(251, 191, 36, 0.28);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.7);
+  }
+  .conveyor-slot.hinted {
+    border-color: #34d399; box-shadow: 0 0 20px rgba(52, 211, 153, 0.75);
   }
 
-  /* REGULAR SHELVES GRID */
-  .shelves-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-    gap: 16px 14px; padding-top: 4px;
-  }
-  .shelf-box {
-    background: linear-gradient(180deg, #1b253d 0%, #131b2e 82%, #334155 83%, #1e293b 100%);
-    border: 2px solid #334155; border-bottom: 8px solid #475569; border-radius: 18px;
-    padding: 18px 10px 10px; position: relative; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  }
-  .shelf-box.locked-shelf {
-    border-color: #38bdf8;
-    background: linear-gradient(180deg, #0c4a6e 0%, #1e293b 100%);
-  }
-  .lock-overlay {
-    position: absolute; inset: 0; border-radius: 16px;
-    background: rgba(14, 116, 144, 0.72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 10; font-size: 20px; font-weight: 900; color: #e0f2fe; gap: 4px;
-  }
-  .depth-badge {
-    position: absolute; top: 5px; right: 10px; font-size: 12px; font-weight: 800;
-    color: #94a3b8; background: rgba(15, 23, 42, 0.75); padding: 2px 8px; border-radius: 999px;
-  }
-  .slots-row {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; min-height: 78px;
-  }
-  .slot {
-    position: relative; height: 74px; border-radius: 14px;
-    background: rgba(15, 23, 42, 0.45); border: 2px dashed rgba(100, 116, 139, 0.38);
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: transform 0.14s, border-color 0.15s, background 0.15s;
-  }
-  .slot.has-front { border-style: solid; border-color: rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.65); }
-  .slot.selected { transform: translateY(-10px); border-color: #fbbf24; background: rgba(251, 191, 36, 0.18); box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
-  .slot.hinted { border-color: #34d399; box-shadow: 0 0 20px rgba(52, 211, 153, 0.65); }
-  .slot.matching-pop { border-color: #fde047; background: rgba(253, 224, 71, 0.25); transform: scale(1.08); }
-  .shadow-item {
-    position: absolute; top: -11px; font-size: 38px;
-    filter: brightness(0) invert(0.08) drop-shadow(0 2px 3px rgba(0,0,0,0.8));
-    opacity: 0.72; pointer-events: none; transform: scale(0.88); z-index: 1;
-  }
-  .front-item { position: relative; z-index: 2; font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
-  .overlay {
-    display: none; position: fixed; inset: 0; background: rgba(6, 10, 19, 0.86);
-    align-items: center; justify-content: center; padding: 20px; z-index: 50;
-  }
-  .modal-card {
-    background: #151e33; border: 3px solid #34d399; border-radius: 26px; padding: 32px 28px;
-    max-width: 460px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-  }
-  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
-  .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
 </style>
 </head>
 
@@ -180,10 +144,11 @@
   </div>
 
   <!-- MOVING CONVEYOR SHELF -->
+    <!-- CONTINUOUS WRAP-AROUND CONVEYOR BELT -->
   <div class="conveyor-track" id="conveyor-track">
-    <div class="conveyor-rail"></div>
-    <div class="moving-shelf-wrap" id="moving-shelf-wrap"></div>
+    <div class="conveyor-belt-strip"></div>
   </div>
+
 
   <!-- REGULAR SHELVES -->
   <div class="shelves-grid" id="shelves-grid"></div>
@@ -202,6 +167,7 @@
 
 
  <script>
+  
 const GROCERY_ITEMS = [
   '🍎', '🥛', '🍞', '🧀', '🍓', '🥕', '🍪', '🧃',
   '☕', '🧁', '🥚', '🍯', '🍌', '🍉', '🥨', '🍕'
@@ -215,19 +181,24 @@ let levelNumber = parseInt(localStorage.getItem('tita_mercado_level') || '1', 10
 let currentDifficulty = 'Moderada';
 let gameCounter = 0;
 
-// shelves[0] is the Moving Conveyor Shelf! shelves[1..N] are regular shelves
+// shelves[0] is the 7-slot Continuous Wrap-Around Conveyor! shelves[1..N] are regular 3-slot shelves
 let shelves = [];
 let initialShelves = [];
+let conveyorQueue = [];
+let initialConveyorQueue = [];
 let historyStack = [];
 let selectedSlot = null;
 let hintedCoords = [];
 let magnetCharges = 2;
 
-// Conveyor movement state (continuous, fair random speed per level)
-let conveyorX = 20;
-let conveyorDir = 1;
-let conveyorSpeed = 1.4;
+// Continuous conveyor carousel state
+const CONVEYOR_SLOTS = 7;
+const SLOT_SPACING = 148;
+let conveyorOffset = 0;
+let conveyorSpeed = 1.15;
 let lastConveyorTime = 0;
+let lastCycleStep = 0;
+
 
 // Combo streak state
 let comboStreak = 0;
@@ -274,7 +245,7 @@ function cloneShelves(list) {
 }
 
 function countRemainingItems() {
-  let total = 0;
+  let total = conveyorQueue.length;
   for (const s of shelves) {
     for (const v of s.front) if (v !== null) total++;
     for (const row of s.layers) {
@@ -286,16 +257,16 @@ function countRemainingItems() {
 
 function saveMarketState() {
   try {
-    localStorage.setItem('tita_mercado_saved_board_v2', JSON.stringify({
+    localStorage.setItem('tita_mercado_saved_board_v3', JSON.stringify({
       levelNumber, currentDifficulty, shelves, initialShelves,
-      conveyorSpeed, magnetCharges
+      conveyorQueue, initialConveyorQueue, conveyorSpeed, magnetCharges
     }));
   } catch (e) {}
 }
 
 function loadMarketState() {
   try {
-    const raw = localStorage.getItem('tita_mercado_saved_board_v2');
+    const raw = localStorage.getItem('tita_mercado_saved_board_v3');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !Array.isArray(d.shelves) || d.shelves.length === 0) return false;
@@ -303,11 +274,14 @@ function loadMarketState() {
     currentDifficulty = d.currentDifficulty || 'Moderada';
     shelves = d.shelves;
     initialShelves = d.initialShelves || cloneShelves(d.shelves);
-    conveyorSpeed = typeof d.conveyorSpeed === 'number' ? d.conveyorSpeed : 1.4;
+    conveyorQueue = Array.isArray(d.conveyorQueue) ? d.conveyorQueue : new Array(0);
+    initialConveyorQueue = Array.isArray(d.initialConveyorQueue) ? d.initialConveyorQueue : [...conveyorQueue];
+    conveyorSpeed = typeof d.conveyorSpeed === 'number' ? d.conveyorSpeed : 1.15;
     magnetCharges = typeof d.magnetCharges === 'number' ? d.magnetCharges : 2;
     return countRemainingItems() > 0;
   } catch (e) { return false; }
 }
+
 
 function updateTopUI() {
   const topBar = document.getElementById('top-bar');
@@ -345,29 +319,29 @@ function registerMatchStreak() {
   }
 }
 
-function newMarketGame() {
+
+  function newMarketGame() {
   gameCounter++;
   const roll = Math.random();
   let numRegularShelves, numTriples, maxDepth, numLocks;
 
   if (gameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
-    numRegularShelves = 14; numTriples = 26; maxDepth = 2; numLocks = 2;
+    numRegularShelves = 14; numTriples = 28; maxDepth = 2; numLocks = 2;
   } else if (roll < 0.12) {
     currentDifficulty = 'Fácil';
-    numRegularShelves = 8; numTriples = 10; maxDepth = 1; numLocks = 1;
+    numRegularShelves = 8; numTriples = 12; maxDepth = 1; numLocks = 1;
   } else if (roll < 0.56) {
     currentDifficulty = 'Moderada';
-    numRegularShelves = 11; numTriples = 16; maxDepth = 1; numLocks = 1;
+    numRegularShelves = 11; numTriples = 18; maxDepth = 1; numLocks = 1;
   } else {
     currentDifficulty = 'Difícil';
-    numRegularShelves = 13; numTriples = 22; maxDepth = 2; numLocks = 2;
+    numRegularShelves = 13; numTriples = 24; maxDepth = 2; numLocks = 2;
   }
 
-  // Fair random conveyor speed (pixels per frame at 60fps: 0.9 = gentle, 2.2 = brisk)
-  conveyorSpeed = +(0.95 + Math.random() * 1.25).toFixed(2);
-  conveyorX = 20;
-  conveyorDir = 1;
+  conveyorSpeed = +(0.85 + Math.random() * 1.15).toFixed(2);
+  conveyorOffset = 0;
+  lastCycleStep = 0;
 
   let itemIndices = Array.from({ length: GROCERY_ITEMS.length }, (_, i) => i);
   for (let i = itemIndices.length - 1; i > 0; i--) {
@@ -389,13 +363,18 @@ function newMarketGame() {
   const built = Array.from({ length: totalShelves }, (_, idx) => ({
     isMoving: idx === 0,
     lockCount: 0,
-    front: [null, null, null],
+    front: idx === 0 ? Array(CONVEYOR_SLOTS).fill(null) : [null, null, null],
     layers: []
   }));
 
-  // Fill moving shelf + regular shelves front rows, leaving 5 empty spaces
+  // Fill 5 of the 7 conveyor slots initially
+  for (let c = 0; c < 5 && pool.length > 0; c++) {
+    built[0].front[c] = pool.pop();
+  }
+
+  // Fill regular shelves front rows, leaving 5 empty spaces
   const frontSlots = [];
-  for (let s = 0; s < totalShelves; s++) {
+  for (let s = 1; s < totalShelves; s++) {
     for (let slot = 0; slot < 3; slot++) frontSlots.push({ s, slot });
   }
   for (let i = frontSlots.length - 1; i > 0; i--) {
@@ -409,11 +388,11 @@ function newMarketGame() {
     built[frontSlots[k].s].front[frontSlots[k].slot] = pool.pop();
   }
 
-  // Prevent starting with an automatic 3-of-a-kind
-  for (let s = 0; s < totalShelves; s++) {
+  // Prevent starting with an automatic 3-of-a-kind on regular shelves
+  for (let s = 1; s < totalShelves; s++) {
     const f = built[s].front;
     if (f[0] !== null && f[0] === f[1] && f[1] === f[2]) {
-      const other = (s + 1) % totalShelves;
+      const other = s === totalShelves - 1 ? 1 : s + 1;
       [built[s].front[2], built[other].front[0]] = [built[other].front[0], built[s].front[2]];
     }
   }
@@ -429,14 +408,20 @@ function newMarketGame() {
     }
   }
 
-  // Distribute remaining items into shadow layers (including extra stock on moving shelf!)
+  // Put 6-9 extra reserve items into conveyorQueue so the conveyor cycles fresh items when wrapping!
+  conveyorQueue = [];
+  const queueTarget = Math.min(pool.length, 9);
+  for (let q = 0; q < queueTarget; q++) {
+    conveyorQueue.push(pool.pop());
+  }
+
+  // Distribute remaining items into shadow layers of regular shelves
   let safety = 0;
   while (pool.length > 0 && safety < 600) {
     safety++;
-    const s = Math.floor(Math.random() * totalShelves);
+    const s = 1 + Math.floor(Math.random() * numRegularShelves);
     if (built[s].front.every(v => v === null)) continue;
-    const limitDepth = s === 0 ? 3 : maxDepth;
-    if (built[s].layers.length < limitDepth) {
+    if (built[s].layers.length < maxDepth) {
       const row = [null, null, null];
       const countInRow = Math.min(pool.length, Math.random() < 0.65 ? 3 : 2);
       const order = [0, 1, 2].sort(() => Math.random() - 0.5);
@@ -445,7 +430,7 @@ function newMarketGame() {
     }
   }
 
-  // Lock 1-2 regular shelves that have full items (unlocks when Tita makes matches)
+  // Lock 1-2 regular shelves
   const lockCandidates = [];
   for (let s = 1; s < totalShelves; s++) {
     if (built[s].front.some(v => v !== null && v !== GIFT_CODE)) lockCandidates.push(s);
@@ -460,6 +445,7 @@ function newMarketGame() {
 
   shelves = built;
   initialShelves = cloneShelves(shelves);
+  initialConveyorQueue = [...conveyorQueue];
   historyStack = [];
   selectedSlot = null;
   hintedCoords = [];
@@ -473,9 +459,9 @@ function newMarketGame() {
   renderShelves();
 }
 
-
-  function restartMarket() {
+function restartMarket() {
   shelves = cloneShelves(initialShelves);
+  conveyorQueue = [...initialConveyorQueue];
   historyStack = [];
   selectedSlot = null;
   hintedCoords = [];
@@ -491,7 +477,9 @@ function newMarketGame() {
 
 function undoMarket() {
   if (historyStack.length === 0) return;
-  shelves = historyStack.pop();
+  const snap = historyStack.pop();
+  shelves = snap.shelves;
+  conveyorQueue = snap.conveyorQueue;
   selectedSlot = null;
   hintedCoords = [];
   playTone(320, 0.1);
@@ -500,12 +488,23 @@ function undoMarket() {
   renderShelves();
 }
 
+
+  
+
+function pushHistory() {
+  historyStack.push({
+    shelves: cloneShelves(shelves),
+    conveyorQueue: [...conveyorQueue]
+  });
+}
+
 function hintMarket() {
   hintedCoords = [];
   const map = new Map();
   for (let s = 0; s < shelves.length; s++) {
     if (shelves[s].lockCount > 0) continue;
-    for (let slot = 0; slot < 3; slot++) {
+    const slotCount = shelves[s].front.length;
+    for (let slot = 0; slot < slotCount; slot++) {
       const val = shelves[s].front[slot];
       if (val === null || val === GIFT_CODE) continue;
       if (!map.has(val)) map.set(val, new Array(0));
@@ -536,7 +535,8 @@ function useMagicMagnet() {
 
   for (let s = 0; s < shelves.length; s++) {
     if (shelves[s].lockCount > 0) continue;
-    for (let slot = 0; slot < 3; slot++) {
+    const slotCount = shelves[s].front.length;
+    for (let slot = 0; slot < slotCount; slot++) {
       const val = shelves[s].front[slot];
       if (val === null || val === GIFT_CODE) continue;
       if (!locations.has(val)) locations.set(val, new Array(0));
@@ -556,7 +556,7 @@ function useMagicMagnet() {
     return;
   }
 
-  historyStack.push(cloneShelves(shelves));
+  pushHistory();
   magnetCharges--;
   selectedSlot = null;
   hintedCoords = [];
@@ -580,12 +580,13 @@ function useMagicMagnet() {
 }
 
 function shuffleVisibleItems() {
-  historyStack.push(cloneShelves(shelves));
+  pushHistory();
   const coords = [];
   const vals = [];
   for (let s = 0; s < shelves.length; s++) {
     if (shelves[s].lockCount > 0) continue;
-    for (let slot = 0; slot < 3; slot++) {
+    const slotCount = shelves[s].front.length;
+    for (let slot = 0; slot < slotCount; slot++) {
       const v = shelves[s].front[slot];
       if (v !== null && v !== GIFT_CODE) {
         coords.push({ s, slot });
@@ -616,25 +617,21 @@ function nextMarketLevel() {
 
 function onMatchCleared() {
   registerMatchStreak();
-  // Decrement locks on locked shelves
-  for (let s = 0; s < shelves.length; s++) {
-    if (shelves[s].lockCount > 0) {
-      shelves[s].lockCount--;
-    }
+  for (let s = 1; s < shelves.length; s++) {
+    if (shelves[s].lockCount > 0) shelves[s].lockCount--;
   }
-  // Unwrap one mystery gift box on an unlocked shelf if present
-  for (let s = 0; s < shelves.length; s++) {
+  for (let s = 1; s < shelves.length; s++) {
     if (shelves[s].lockCount > 0) continue;
     const gIdx = shelves[s].front.findIndex(v => v === GIFT_CODE);
     if (gIdx !== -1) {
-      const randomItem = Math.floor(Math.random() * GROCERY_ITEMS.length);
-      shelves[s].front[gIdx] = randomItem;
+      shelves[s].front[gIdx] = Math.floor(Math.random() * GROCERY_ITEMS.length);
       break;
     }
   }
 }
 
 function evaluateShelf(shelfIdx) {
+  if (shelfIdx === 0) return; // Conveyor belt doesn't match 3-in-a-row on itself
   const shelf = shelves[shelfIdx];
   const f = shelf.front;
 
@@ -662,6 +659,7 @@ function evaluateShelf(shelfIdx) {
     }
   }
 }
+
 function checkMarketVictory() {
   if (countRemainingItems() === 0) {
     playTone(523.25, 0.15, 'triangle', 0.05);
@@ -703,7 +701,7 @@ function handleSlotTap(shelfIdx, slotIdx) {
     return;
   }
 
-  historyStack.push(cloneShelves(shelves));
+  pushHistory();
   const fromShelf = selectedSlot.shelfIdx;
   const fromSlot = selectedSlot.slotIdx;
   const movingItem = shelves[fromShelf].front[fromSlot];
@@ -723,98 +721,132 @@ function handleSlotTap(shelfIdx, slotIdx) {
   checkMarketVictory();
 }
 
-function buildShelfElement(shelf, sIdx) {
-  const box = document.createElement('div');
-  box.className = 'shelf-box';
-  if (shelf.lockCount > 0) box.classList.add('locked-shelf');
-
-  if (shelf.layers.length > 0) {
-    const badge = document.createElement('div');
-    badge.className = 'depth-badge';
-    badge.textContent = `+${shelf.layers.length} atrás`;
-    box.appendChild(badge);
-  }
-
-  if (shelf.lockCount > 0) {
-    const lockDiv = document.createElement('div');
-    lockDiv.className = 'lock-overlay';
-    lockDiv.innerHTML = `<span>🔒 Bloqueado</span><span style="font-size:14px;">Haz ${shelf.lockCount} trío${shelf.lockCount > 1 ? 's' : ''} para abrir</span>`;
-    box.appendChild(lockDiv);
-  }
-
-  const row = document.createElement('div');
-  row.className = 'slots-row';
-
-  for (let slotIdx = 0; slotIdx < 3; slotIdx++) {
-    const slot = document.createElement('div');
-    slot.className = 'slot';
-    const frontVal = shelf.front[slotIdx];
-    const nextShadowRow = shelf.layers.length > 0 ? shelf.layers[0] : null;
-    const shadowVal = nextShadowRow ? nextShadowRow[slotIdx] : null;
-
-    if (frontVal !== null) slot.classList.add('has-front');
-    if (selectedSlot && selectedSlot.shelfIdx === sIdx && selectedSlot.slotIdx === slotIdx) slot.classList.add('selected');
-    if (hintedCoords.some(h => h.shelfIdx === sIdx && h.slotIdx === slotIdx)) slot.classList.add('hinted');
-
-    if (shadowVal !== null && shadowVal !== GIFT_CODE) {
-      const sh = document.createElement('div');
-      sh.className = 'shadow-item';
-      sh.textContent = GROCERY_ITEMS[shadowVal];
-      slot.appendChild(sh);
-    }
-
-    if (frontVal !== null) {
-      const fr = document.createElement('div');
-      fr.className = 'front-item';
-      fr.textContent = frontVal === GIFT_CODE ? '🎁' : GROCERY_ITEMS[frontVal];
-      slot.appendChild(fr);
-    }
-
-    slot.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      handleSlotTap(sIdx, slotIdx);
-    });
-    row.appendChild(slot);
-  }
-
-  box.appendChild(row);
-  return box;
-}
-
 function renderShelves() {
-  const movingWrap = document.getElementById('moving-shelf-wrap');
+  const track = document.getElementById('conveyor-track');
   const gridEl = document.getElementById('shelves-grid');
-  movingWrap.innerHTML = '';
+
+  // Clear old conveyor slots while keeping the belt strip
+  track.querySelectorAll('.conveyor-slot').forEach(el => el.remove());
   gridEl.innerHTML = '';
 
-  shelves.forEach((shelf, sIdx) => {
-    const box = buildShelfElement(shelf, sIdx);
-    if (shelf.isMoving) {
-      movingWrap.appendChild(box);
-    } else {
-      gridEl.appendChild(box);
+  // 1. Render 7 continuous conveyor slots
+  const belt = shelves[0];
+  if (belt) {
+    belt.front.forEach((val, slotIdx) => {
+      const slot = document.createElement('div');
+      slot.className = 'conveyor-slot';
+      slot.dataset.slotIdx = String(slotIdx);
+      if (val !== null) slot.classList.add('has-front');
+      if (selectedSlot && selectedSlot.shelfIdx === 0 && selectedSlot.slotIdx === slotIdx) slot.classList.add('selected');
+      if (hintedCoords.some(h => h.shelfIdx === 0 && h.slotIdx === slotIdx)) slot.classList.add('hinted');
+
+      if (val !== null) {
+        const fr = document.createElement('div');
+        fr.className = 'front-item';
+        fr.textContent = GROCERY_ITEMS[val];
+        slot.appendChild(fr);
+      }
+      slot.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleSlotTap(0, slotIdx);
+      });
+      track.appendChild(slot);
+    });
+  }
+
+  // 2. Render regular 3-slot shelves
+  for (let sIdx = 1; sIdx < shelves.length; sIdx++) {
+    const shelf = shelves[sIdx];
+    const box = document.createElement('div');
+    box.className = 'shelf-box';
+    if (shelf.lockCount > 0) box.classList.add('locked-shelf');
+
+    if (shelf.layers.length > 0) {
+      const badge = document.createElement('div');
+      badge.className = 'depth-badge';
+      badge.textContent = `+${shelf.layers.length} atrás`;
+      box.appendChild(badge);
     }
-  });
+
+    if (shelf.lockCount > 0) {
+      const lockDiv = document.createElement('div');
+      lockDiv.className = 'lock-overlay';
+      lockDiv.innerHTML = `<span>🔒 Bloqueado</span><span style="font-size:14px;">Haz ${shelf.lockCount} trío${shelf.lockCount > 1 ? 's' : ''} para abrir</span>`;
+      box.appendChild(lockDiv);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'slots-row';
+
+    for (let slotIdx = 0; slotIdx < 3; slotIdx++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      const frontVal = shelf.front[slotIdx];
+      const nextShadowRow = shelf.layers.length > 0 ? shelf.layers[0] : null;
+      const shadowVal = nextShadowRow ? nextShadowRow[slotIdx] : null;
+
+      if (frontVal !== null) slot.classList.add('has-front');
+      if (selectedSlot && selectedSlot.shelfIdx === sIdx && selectedSlot.slotIdx === slotIdx) slot.classList.add('selected');
+      if (hintedCoords.some(h => h.shelfIdx === sIdx && h.slotIdx === slotIdx)) slot.classList.add('hinted');
+
+      if (shadowVal !== null && shadowVal !== GIFT_CODE) {
+        const sh = document.createElement('div');
+        sh.className = 'shadow-item';
+        sh.textContent = GROCERY_ITEMS[shadowVal];
+        slot.appendChild(sh);
+      }
+
+      if (frontVal !== null) {
+        const fr = document.createElement('div');
+        fr.className = 'front-item';
+        fr.textContent = frontVal === GIFT_CODE ? '🎁' : GROCERY_ITEMS[frontVal];
+        slot.appendChild(fr);
+      }
+
+      slot.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleSlotTap(sIdx, slotIdx);
+      });
+      row.appendChild(slot);
+    }
+
+    box.appendChild(row);
+    gridEl.appendChild(box);
+  }
 }
 
 function animateConveyor(now) {
   if (!lastConveyorTime) lastConveyorTime = now;
   const dt = Math.min(32, now - lastConveyorTime) / 16.67;
   lastConveyorTime = now;
-
   const track = document.getElementById('conveyor-track');
-  const wrap = document.getElementById('moving-shelf-wrap');
-  if (track && wrap) {
-    const maxX = Math.max(20, track.clientWidth - wrap.offsetWidth - 14);
-    conveyorX += conveyorSpeed * conveyorDir * dt;
-    if (conveyorX >= maxX) {
-      conveyorX = maxX;
-      conveyorDir = -1;
-    } else if (conveyorX <= 14) {
-      conveyorX = 14;
-      conveyorDir = 1;
+  const belt = shelves[0];
+  if (track && belt) {
+    const loopSpan = CONVEYOR_SLOTS * SLOT_SPACING;
+    conveyorOffset += conveyorSpeed * dt;
+
+    // Each time a slot passes completely off the right curtain, swap its item in the background!
+    const cycleStep = Math.floor(conveyorOffset / SLOT_SPACING);
+    if (cycleStep > lastCycleStep) {
+      lastCycleStep = cycleStep;
+      const wrappedSlotIdx = (CONVEYOR_SLOTS - (cycleStep % CONVEYOR_SLOTS)) % CONVEYOR_SLOTS;
+      const isSelected = selectedSlot && selectedSlot.shelfIdx === 0 && selectedSlot.slotIdx === wrappedSlotIdx;
+
+      if (!isSelected && conveyorQueue.length > 0) {
+        const oldVal = belt.front[wrappedSlotIdx];
+        const nextVal = conveyorQueue.shift();
+        belt.front[wrappedSlotIdx] = nextVal;
+        if (oldVal !== null) conveyorQueue.push(oldVal);
+        renderShelves();
+      }
     }
-    wrap.style.transform = `translate3d(${conveyorX}px, 0, 0)`;
+
+    const slots = track.querySelectorAll('.conveyor-slot');
+    slots.forEach((slotEl) => {
+      const idx = parseInt(slotEl.dataset.slotIdx, 10);
+      const x = ((idx * SLOT_SPACING + conveyorOffset) % loopSpan) - 96;
+      slotEl.style.transform = `translate3d(${x}px, 0, 0)`;
+    });
   }
   requestAnimationFrame(animateConveyor);
 }
@@ -830,3 +862,4 @@ requestAnimationFrame(animateConveyor);
 </script>
 </body>
 </html>
+
