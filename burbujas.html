@@ -2,190 +2,124 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tita's Juegos">
 <title>Burbujas Panda • Tita's Juegos</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { overscroll-behavior: none; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #0b0f19;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #064e3b 0%, #0f172a 52%, #090d16 100%);
     color: #f8fafc;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
   header {
-    background: #131a2b;
-    padding: 10px 20px;
-    border-bottom: 1px solid #26324d;
+    background: rgba(19, 26, 43, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 12px 22px;
+    border-bottom: 1px solid rgba(52, 211, 153, 0.25);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
   }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .brand h1 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 900;
-    background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin: 0; font-size: 25px; font-weight: 900;
+    background: linear-gradient(90deg, #6ee7b7, #38bdf8, #fde047);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .header-btns {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+  .header-btns { display: flex; gap: 10px; align-items: center; }
   button {
-    background: #1e293b;
-    color: #f8fafc;
-    border: 2px solid #3b4c6b;
-    padding: 10px 16px;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
+    background: #1e293b; color: #f8fafc; border: 2px solid #3b4c6b;
+    padding: 10px 16px; border-radius: 16px; font-size: 16px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  button:active { transform: scale(0.96); }
-  button.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
-  button.success { background: #059669; border-color: #34d399; color: #fff; }
-  button.accent { background: #7c3aed; border-color: #c084fc; color: #fff; }
+  button:active { transform: scale(0.94); }
+  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; }
+  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; }
+  button.accent { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: #d8b4fe; color: #fff; }
   button.powerup-btn {
-    background: linear-gradient(135deg, #b45309, #dc2626);
-    border-color: #fbbf24;
-    color: #fff;
+    background: linear-gradient(135deg, #d97706, #dc2626);
+    border-color: #fde047; color: #fff;
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
   }
   button.powerup-btn.active-power {
     background: linear-gradient(135deg, #059669, #10b981);
     border-color: #a7f3d0;
-    box-shadow: 0 0 22px rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.65);
   }
 
-  .container {
-    flex: 1;
-    max-width: 1100px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 10px 14px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+
+
+   .container {
+    flex: 1; max-width: 1100px; width: 100%; margin: 0 auto;
+    padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 10px;
   }
   .game-top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    background: #131a2b;
-    padding: 10px 16px;
-    border-radius: 16px;
-    border: 1px solid #26324d;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: rgba(19, 26, 43, 0.9); padding: 11px 16px;
+    border-radius: 18px; border: 1px solid rgba(52, 211, 153, 0.25);
   }
   .game-top-bar.super-hard {
     border: 2px solid #f59e0b;
     background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
   }
-  .level-info {
-    font-size: 19px;
-    font-weight: 900;
-    color: #38bdf8;
-  }
-  .game-top-bar.super-hard .level-info {
-    color: #fbbf24;
-  }
-  .status-pills {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+  .level-info { font-size: 19px; font-weight: 900; color: #34d399; }
+  .game-top-bar.super-hard .level-info { color: #fbbf24; }
+  .status-pills { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .pill {
-    background: #1e293b;
-    border: 1px solid #334155;
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 800;
-    color: #f8fafc;
+    background: #1e293b; border: 1.5px solid #334155; padding: 7px 14px;
+    border-radius: 999px; font-size: 16px; font-weight: 800; color: #f8fafc;
   }
-  .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
   .instructions-box {
-    background: #162038;
-    border-left: 5px solid #38bdf8;
-    padding: 9px 14px;
-    border-radius: 12px;
-    font-size: 15px;
-    color: #e2e8f0;
-    line-height: 1.35;
+    background: rgba(22, 32, 56, 0.9); border-left: 5px solid #34d399;
+    padding: 9px 14px; border-radius: 12px; font-size: 15px; color: #e2e8f0; line-height: 1.35;
   }
   .board-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; width: 100%;
   }
-  /* Ocupa gran parte de la pantalla del iPad Pro para que nunca necesite hacer zoom */
-    canvas {
-    background: radial-gradient(circle at top, #17233c 0%, #0d1322 100%);
-    border: 3px solid #3b4c6b;
-    border-radius: 24px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    touch-action: none;
-    width: 96%;
-    max-width: 820px;
-    height: auto;
+  canvas#game-canvas {
+    background: radial-gradient(circle at top, #142c38 0%, #0b1320 100%);
+    border: 3px solid #34d399; border-radius: 26px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 28px rgba(52, 211, 153, 0.16);
+    touch-action: none; width: 96%; max-width: 820px; height: auto;
   }
-
-  .shooter-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
+  #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+  .shooter-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(6, 10, 19, 0.86);
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 50;
+    display: none; position: fixed; inset: 0; background: rgba(6, 10, 19, 0.85);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
   .modal-card {
-    background: #151e33;
-    border: 3px solid #34d399;
-    border-radius: 26px;
-    padding: 32px 28px;
-    max-width: 460px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    background: linear-gradient(160deg, #064e3b 0%, #151e33 100%);
+    border: 3px solid #34d399; border-radius: 30px; padding: 34px 28px;
+    max-width: 460px; width: 100%; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
   }
-  .modal-card.out-bubbles { border-color: #f59e0b; }
-  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
+  .modal-card.out-bubbles {
+    background: linear-gradient(160deg, #451a03 0%, #151e33 100%);
+    border-color: #fbbf24;
+  }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; font-weight: 900; color: #34d399; }
   .modal-card.out-bubbles h2 { color: #fbbf24; }
   .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
   .modal-btns { display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
 <body>
+<canvas id="confetti-canvas"></canvas>
 
 <header>
   <div class="brand">
@@ -211,7 +145,7 @@
   </div>
 
   <div class="instructions-box" id="guide-text">
-    <strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar y suelta para disparar. Puedes pasar entre espacios estrechos. ¡Al eliminar todos los globos de un color ganas un <strong>Poder Especial</strong>!
+    <strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar y suelta para disparar. ¡Al eliminar todos los globos de un color ganas un <strong>Poder Especial</strong>!
   </div>
 
   <div class="board-wrap">
@@ -226,7 +160,8 @@
 
 <div class="overlay" id="win-overlay">
   <div class="modal-card">
-    <h2>¡Pandas Rescatados! 🐼🎉</h2>
+    <div style="font-size:60px; margin-bottom:6px;">🐼🏆</div>
+    <h2>¡Pandas Rescatados! 🎉</h2>
     <p id="win-msg">¡Excelente puntería, Tita! Liberaste a todos los pandas.</p>
     <div class="modal-btns">
       <button type="button" class="success" style="font-size:20px; padding:16px;" onclick="nextLevel()">
@@ -252,15 +187,10 @@
 </div>
 
 
+
  <script>
 const BUBBLE_COLORS = [
-  '#ff1e42', // 0. Rojo intenso
-  '#1d4ed8', // 1. Azul rey
-  '#fde047', // 2. Amarillo sol
-  '#16a34a', // 3. Verde bosque
-  '#a855f7', // 4. Morado vibrante
-  '#f97316', // 5. Naranja vivo
-  '#f8fafc'  // 6. Blanco puro
+  '#ff1e42', '#1d4ed8', '#fde047', '#16a34a', '#a855f7', '#f97316', '#f8fafc'
 ];
 
 const POWERUP_META = {
@@ -274,16 +204,15 @@ const ctx = canvas.getContext('2d');
 
 const COLS = 11;
 const MAX_ROWS = 12;
-const R = 33; // Burbujas extra grandes de 66px
+const R = 33;
 const ROW_H = R * Math.sqrt(3);
 const BOARD_LEFT = (canvas.width - (COLS * R * 2)) / 2;
 const BOARD_TOP = 40;
 const SHOOTER_X = canvas.width / 2;
 const SHOOTER_Y = canvas.height - 62;
 
-let soundEnabled = true;
+let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
-
 let levelNumber = parseInt(localStorage.getItem('tita_panda_level') || '1', 10);
 let currentDifficulty = 'Moderada';
 let gameCounter = 0;
@@ -296,14 +225,21 @@ let totalPandas = 0;
 
 let currentColor = 0;
 let nextColor = 1;
-let powerups = []; // Lista de poderes ganados: ['fire', 'bomb', 'rainbow']
-let armedPowerup = null; // 'fire' | 'bomb' | 'rainbow' | null
+let powerups = [];
+let armedPowerup = null;
 
 let aimAngle = -Math.PI / 2;
 let isAiming = false;
 let projectile = null;
 let fallingBubbles = [];
+let rescuedPandas = [];
+let popParticles = [];
 let toastTimer = null;
+
+function syncSoundButton() {
+  const btn = document.getElementById('btn-sound');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+}
 
 function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
   if (!soundEnabled) return;
@@ -325,8 +261,57 @@ function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
 
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  localStorage.setItem('tita_sound', String(soundEnabled));
+  syncSoundButton();
   if (soundEnabled) playTone(520, 0.12);
+}
+
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiPieces = [];
+let confettiAnimId = null;
+
+function launchConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiPieces = [];
+  const colors = ['#ff1e42', '#38bdf8', '#fde047', '#34d399', '#e879f9', '#fb923c'];
+  for (let i = 0; i < 110; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 260,
+      w: 8 + Math.random() * 8,
+      h: 12 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16
+    });
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = confettiPieces.length - 1; i >= 0; i--) {
+    const p = confettiPieces[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vRot;
+    if (p.y > confettiCanvas.height + 30) {
+      confettiPieces.splice(i, 1);
+      continue;
+    }
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confettiCtx.restore();
+  }
+  if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
 }
 
 function showBannerMessage(htmlText, durationMs = 4200) {
@@ -334,24 +319,16 @@ function showBannerMessage(htmlText, durationMs = 4200) {
   box.innerHTML = htmlText;
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    box.innerHTML = `<strong>Cómo jugar:</strong> Desliza tu dedo para apuntar y suelta para disparar. Puedes pasar por espacios estrechos. ¡Al eliminar todos los globos de un color ganas un <strong>Poder Especial</strong>!`;
+    box.innerHTML = `<strong>Cómo jugar:</strong> Desliza tu dedo sobre el tablero para apuntar y suelta para disparar. ¡Al eliminar todos los globos de un color ganas un <strong>Poder Especial</strong>!`;
   }, durationMs);
 }
 
-function getColsForRow(r) {
-  return r % 2 === 1 ? COLS - 1 : COLS;
-}
-
+function getColsForRow(r) { return r % 2 === 1 ? COLS - 1 : COLS; }
 function getCellCenter(r, c) {
   const offset = (r % 2 === 1) ? R : 0;
-  const x = BOARD_LEFT + R + offset + c * (R * 2);
-  const y = BOARD_TOP + R + r * ROW_H;
-  return { x, y };
+  return { x: BOARD_LEFT + R + offset + c * (R * 2), y: BOARD_TOP + R + r * ROW_H };
 }
-
-function cloneGrid(g) {
-  return g.map(row => row.map(cell => cell ? { ...cell } : null));
-}
+function cloneGrid(g) { return g.map(row => row.map(cell => cell ? { ...cell } : null)); }
 
 function countRemainingPandas() {
   let count = 0;
@@ -370,21 +347,21 @@ function getActiveColorsOnBoard() {
       if (grid[r][c]) set.add(grid[r][c].color);
     }
   }
-  return set.size > 0 ? Array.from(set) : Array.of(0);
+  return set.size > 0 ? Array.from(set) :;
 }
 
 function pickAvailableColor(excludeColor = -1) {
   const avail = getActiveColorsOnBoard();
   if (avail.length > 1 && excludeColor !== -1) {
     const filtered = avail.filter(c => c !== excludeColor);
-    if (filtered.length > 0) {
-      return filtered[Math.floor(Math.random() * filtered.length)];
-    }
+    if (filtered.length > 0) return filtered[Math.floor(Math.random() * filtered.length)];
   }
   return avail[Math.floor(Math.random() * avail.length)];
 }
 
-function updatePowerupButton() {
+
+
+  function updatePowerupButton() {
   const btn = document.getElementById('btn-powerup');
   if (armedPowerup) {
     const meta = POWERUP_META[armedPowerup];
@@ -430,16 +407,8 @@ function grantRandomPowerup() {
 function savePandaState() {
   try {
     localStorage.setItem('tita_panda_saved_board', JSON.stringify({
-      levelNumber,
-      currentDifficulty,
-      grid,
-      initialGrid,
-      initialShots,
-      shotsLeft,
-      totalPandas,
-      currentColor,
-      nextColor,
-      powerups
+      levelNumber, currentDifficulty, grid, initialGrid,
+      initialShots, shotsLeft, totalPandas, currentColor, nextColor, powerups
     }));
   } catch (e) {}
 }
@@ -462,17 +431,13 @@ function loadPandaState() {
     powerups = Array.isArray(d.powerups) ? d.powerups : [];
     armedPowerup = null;
     return countRemainingPandas() > 0;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 function updateTopUI() {
   const topBar = document.getElementById('top-bar');
-  const isSuper = currentDifficulty.includes('Súper');
-  topBar.classList.toggle('super-hard', isSuper);
+  topBar.classList.toggle('super-hard', currentDifficulty.includes('Súper'));
   document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
-
   const rem = countRemainingPandas();
   const rescued = Math.max(0, totalPandas - rem);
   document.getElementById('pandas-pill').textContent = `🐼 Rescatados: ${rescued} / ${totalPandas}`;
@@ -487,53 +452,34 @@ function newRandomGame() {
 
   if (gameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
-    numColors = 7;
-    startRows = 7;
-    pandaCount = 7;
-    shots = 38;
+    numColors = 7; startRows = 7; pandaCount = 7; shots = 38;
   } else if (roll < 0.12) {
     currentDifficulty = 'Fácil';
-    numColors = 4;
-    startRows = 5;
-    pandaCount = 4;
-    shots = 36;
+    numColors = 4; startRows = 5; pandaCount = 4; shots = 36;
   } else if (roll < 0.56) {
     currentDifficulty = 'Moderada';
-    numColors = 5;
-    startRows = 6;
-    pandaCount = 5;
-    shots = 36;
+    numColors = 5; startRows = 6; pandaCount = 5; shots = 36;
   } else {
     currentDifficulty = 'Difícil';
-    numColors = 6;
-    startRows = 7;
-    pandaCount = 6;
-    shots = 38;
+    numColors = 6; startRows = 7; pandaCount = 6; shots = 38;
   }
 
   grid = Array.from({ length: MAX_ROWS }, (_, r) =>
     Array.from({ length: getColsForRow(r) }, () => null)
   );
-
   let candidates = [];
   for (let r = 0; r < startRows; r++) {
-    const cols = getColsForRow(r);
-    for (let c = 0; c < cols; c++) {
-      grid[r][c] = {
-        color: Math.floor(Math.random() * numColors),
-        panda: false
-      };
+    for (let c = 0; c < getColsForRow(r); c++) {
+      grid[r][c] = { color: Math.floor(Math.random() * numColors), panda: false };
       if (r >= 1) candidates.push({ r, c });
     }
   }
-
   for (let i = candidates.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
   for (let p = 0; p < Math.min(pandaCount, candidates.length); p++) {
-    const { r, c } = candidates[p];
-    grid[r][c].panda = true;
+    grid[candidates[p].r][candidates[p].c].panda = true;
   }
 
   initialGrid = cloneGrid(grid);
@@ -542,6 +488,8 @@ function newRandomGame() {
   totalPandas = pandaCount;
   projectile = null;
   fallingBubbles = [];
+  rescuedPandas = [];
+  popParticles = [];
   powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
@@ -551,13 +499,14 @@ function newRandomGame() {
   savePandaState();
 }
 
-
-  function restartBoard() {
+function restartBoard() {
   grid = cloneGrid(initialGrid);
   shotsLeft = initialShots;
   projectile = null;
   fallingBubbles = [];
-   powerups = ['fire', 'bomb', 'rainbow'];
+  rescuedPandas = [];
+  popParticles = [];
+  powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
   nextColor = pickAvailableColor(currentColor);
@@ -590,7 +539,7 @@ function continueWithExtraShots() {
 
 function closeOutModalAndRestart() {
   document.getElementById('out-overlay').style.display = 'none';
-  restartBoard('fire', 'bomb', 'rainbow');
+  restartBoard();
 }
 
 function nextLevel() {
@@ -607,11 +556,8 @@ function getNeighbors(r, c) {
     : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
   const list = [];
   for (const [dr, dc] of offsets) {
-    const nr = r + dr;
-    const nc = c + dc;
-    if (nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < getColsForRow(nr)) {
-      list.push({ r: nr, c: nc });
-    }
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < MAX_ROWS && nc >= 0 && nc < getColsForRow(nr)) list.push({ r: nr, c: nc });
   }
   return list;
 }
@@ -619,18 +565,36 @@ function getNeighbors(r, c) {
 function popCellWithAnimation(r, c, upward = true) {
   if (!grid[r][c]) return;
   const pos = getCellCenter(r, c);
-  fallingBubbles.push({
-    x: pos.x,
-    y: pos.y,
-    vy: upward ? -1.8 : 2.5,
-    color: grid[r][c].color,
-    panda: grid[r][c].panda,
-    alpha: 1
-  });
+  const colHex = BUBBLE_COLORS[grid[r][c].color] || '#38bdf8';
+
+  for (let p = 0; p < 7; p++) {
+    const ang = (Math.PI * 2 * p) / 7 + Math.random() * 0.4;
+    const spd = 2.5 + Math.random() * 3.5;
+    popParticles.push({
+      x: pos.x, y: pos.y,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      color: colHex, alpha: 1, r: 4 + Math.random() * 3
+    });
+  }
+
+  if (grid[r][c].panda) {
+    rescuedPandas.push({
+      x: pos.x, y: pos.y, vy: -2.2, wobble: 0, alpha: 1
+    });
+    playTone(659.25, 0.12, 'triangle', 0);
+    playTone(880, 0.18, 'triangle', 0.08);
+  } else {
+    fallingBubbles.push({
+      x: pos.x, y: pos.y, vy: upward ? -1.8 : 2.5,
+      color: grid[r][c].color, alpha: 1
+    });
+  }
   grid[r][c] = null;
 }
 
-function dropDisconnectedBubbles() {
+
+
+  function dropDisconnectedBubbles() {
   const anchored = new Set();
   const queue = [];
   for (let c = 0; c < getColsForRow(0); c++) {
@@ -666,7 +630,6 @@ function dropDisconnectedBubbles() {
 function snapBubbleToGrid(px, py, color, powerType = null) {
   const colorsBefore = new Set(getActiveColorsOnBoard());
 
-  // Si es Bomba Panda: explota en un radio amplio alrededor del punto de impacto
   if (powerType === 'bomb') {
     for (let r = 0; r < MAX_ROWS; r++) {
       for (let c = 0; c < getColsForRow(r); c++) {
@@ -686,13 +649,11 @@ function snapBubbleToGrid(px, py, color, powerType = null) {
 
   let best = null;
   let bestDist = Infinity;
-
   for (let r = 0; r < MAX_ROWS; r++) {
     for (let c = 0; c < getColsForRow(r); c++) {
       if (grid[r][c] !== null) continue;
       const hasNeighbor = r === 0 || getNeighbors(r, c).some(n => grid[n.r][n.c] !== null);
       if (!hasNeighbor) continue;
-
       const center = getCellCenter(r, c);
       const d = Math.hypot(center.x - px, center.y - py);
       if (d < bestDist) {
@@ -704,17 +665,13 @@ function snapBubbleToGrid(px, py, color, powerType = null) {
 
   if (!best) return;
 
-  // Si es Arcoíris: toma el color de los vecinos conectados más grandes
   let effectiveColor = color;
   if (powerType === 'rainbow') {
     const neighColors = getNeighbors(best.r, best.c)
       .filter(n => grid[n.r][n.c] !== null)
       .map(n => grid[n.r][n.c].color);
-    if (neighColors.length > 0) {
-      effectiveColor = neighColors[0];
-    }
+    if (neighColors.length > 0) effectiveColor = neighColors[0];
   }
-
   grid[best.r][best.c] = { color: effectiveColor, panda: false };
 
   const visited = new Set([`${best.r},${best.c}`]);
@@ -732,9 +689,7 @@ function snapBubbleToGrid(px, py, color, powerType = null) {
   }
 
   if (cluster.length >= 3 || powerType === 'rainbow') {
-    for (const cell of cluster) {
-      popCellWithAnimation(cell.r, cell.c, true);
-    }
+    for (const cell of cluster) popCellWithAnimation(cell.r, cell.c, true);
     playTone(540, 0.12, 'triangle', 0);
     playTone(680, 0.14, 'triangle', 0.07);
   } else {
@@ -749,7 +704,6 @@ function finalizeTurn(colorsBefore) {
   const colorsAfter = new Set(getActiveColorsOnBoard());
   const remPandas = countRemainingPandas();
 
-  // Si eliminó completamente algún color que existía antes, regala un Poder Especial
   if (remPandas > 0) {
     let eliminatedAColor = false;
     for (const oldC of colorsBefore) {
@@ -758,9 +712,7 @@ function finalizeTurn(colorsBefore) {
         break;
       }
     }
-    if (eliminatedAColor) {
-      grantRandomPowerup();
-    }
+    if (eliminatedAColor) grantRandomPowerup();
   }
 
   const active = getActiveColorsOnBoard();
@@ -774,8 +726,9 @@ function finalizeTurn(colorsBefore) {
     playTone(523.25, 0.15, 'triangle', 0.05);
     playTone(659.25, 0.15, 'triangle', 0.18);
     playTone(783.99, 0.25, 'triangle', 0.32);
+    launchConfetti();
     document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber} y rescataste a todos los pandas!`;
-    document.getElementById('win-overlay').style.display = 'flex';
+    setTimeout(() => { document.getElementById('win-overlay').style.display = 'flex'; }, 420);
   } else if (shotsLeft <= 0) {
     document.getElementById('out-overlay').style.display = 'flex';
   }
@@ -787,10 +740,7 @@ function getCanvasCoords(e) {
   const scaleY = canvas.height / rect.height;
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  return {
-    x: (clientX - rect.left) * scaleX,
-    y: (clientY - rect.top) * scaleY
-  };
+  return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
 }
 
 function updateAimFromEvent(e) {
@@ -809,15 +759,11 @@ function fireBubble() {
     armedPowerup = null;
     powerups.shift();
     updatePowerupButton();
-
     const speed = 20;
     projectile = {
-      x: SHOOTER_X,
-      y: SHOOTER_Y,
-      vx: Math.cos(aimAngle) * speed,
-      vy: Math.sin(aimAngle) * speed,
-      color: currentColor,
-      powerType: usedPower
+      x: SHOOTER_X, y: SHOOTER_Y,
+      vx: Math.cos(aimAngle) * speed, vy: Math.sin(aimAngle) * speed,
+      color: currentColor, powerType: usedPower
     };
     playTone(640, 0.14, 'triangle');
     savePandaState();
@@ -827,12 +773,9 @@ function fireBubble() {
   if (shotsLeft <= 0) return;
   const speed = 20;
   projectile = {
-    x: SHOOTER_X,
-    y: SHOOTER_Y,
-    vx: Math.cos(aimAngle) * speed,
-    vy: Math.sin(aimAngle) * speed,
-    color: currentColor,
-    powerType: null
+    x: SHOOTER_X, y: SHOOTER_Y,
+    vx: Math.cos(aimAngle) * speed, vy: Math.sin(aimAngle) * speed,
+    color: currentColor, powerType: null
   };
   shotsLeft--;
   currentColor = nextColor;
@@ -869,8 +812,6 @@ canvas.addEventListener('pointerup', (e) => {
   fireBubble();
 });
 
-
-
 function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = null) {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -894,12 +835,12 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = nul
   }
 
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = powerType ? '#fbbf24' : 'rgba(255,255,255,0.5)';
+  ctx.strokeStyle = powerType ? '#fbbf24' : 'rgba(255,255,255,0.55)';
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.24, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.48)';
+  ctx.fillStyle = 'rgba(255,255,255,0.52)';
   ctx.fill();
 
   if (powerType) {
@@ -916,22 +857,16 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = nul
   ctx.restore();
 }
 
-
-  
 function drawAimGuide() {
   if (projectile) return;
-  let x = SHOOTER_X;
-  let y = SHOOTER_Y;
-  let vx = Math.cos(aimAngle) * 16;
-  let vy = Math.sin(aimAngle) * 16;
-  const minX = BOARD_LEFT + R;
-  const maxX = canvas.width - BOARD_LEFT - R;
+  let x = SHOOTER_X, y = SHOOTER_Y;
+  let vx = Math.cos(aimAngle) * 16, vy = Math.sin(aimAngle) * 16;
+  const minX = BOARD_LEFT + R, maxX = canvas.width - BOARD_LEFT - R;
 
   ctx.save();
-  ctx.fillStyle = armedPowerup ? '#fbbf24' : 'rgba(255, 255, 255, 0.82)';
+  ctx.fillStyle = armedPowerup ? '#fbbf24' : 'rgba(255, 255, 255, 0.85)';
   for (let step = 0; step < 38; step++) {
-    x += vx;
-    y += vy;
+    x += vx; y += vy;
     if (x <= minX) { x = minX; vx = -vx; }
     if (x >= maxX) { x = maxX; vx = -vx; }
     if (y <= BOARD_TOP + R) break;
@@ -942,10 +877,7 @@ function drawAimGuide() {
         for (let c = 0; c < getColsForRow(r); c++) {
           if (!grid[r][c]) continue;
           const pos = getCellCenter(r, c);
-          if (Math.hypot(pos.x - x, pos.y - y) < R * 1.24) {
-            hit = true;
-            break;
-          }
+          if (Math.hypot(pos.x - x, pos.y - y) < R * 1.24) { hit = true; break; }
         }
         if (hit) break;
       }
@@ -956,13 +888,19 @@ function drawAimGuide() {
     ctx.arc(x, y, 5.5, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  ctx.strokeStyle = armedPowerup ? '#fbbf24' : '#34d399';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, y, R * 0.72, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.restore();
 }
 
 function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(BOARD_LEFT, BOARD_TOP - 10, COLS * R * 2, canvas.height - BOARD_TOP);
 
@@ -977,22 +915,48 @@ function loop() {
 
   for (let i = fallingBubbles.length - 1; i >= 0; i--) {
     const fb = fallingBubbles[i];
-    fb.y += fb.vy;
-    fb.vy += 0.38;
-    fb.alpha -= 0.025;
-    if (fb.alpha <= 0) {
-      fallingBubbles.splice(i, 1);
-    } else {
-      drawBubble(fb.x, fb.y, fb.color, fb.panda, fb.alpha);
+    fb.y += fb.vy; fb.vy += 0.38; fb.alpha -= 0.025;
+    if (fb.alpha <= 0) fallingBubbles.splice(i, 1);
+    else drawBubble(fb.x, fb.y, fb.color, false, fb.alpha);
+  }
+
+  for (let i = popParticles.length - 1; i >= 0; i--) {
+    const pt = popParticles[i];
+    pt.x += pt.vx; pt.y += pt.vy; pt.alpha -= 0.035;
+    if (pt.alpha <= 0) popParticles.splice(i, 1);
+    else {
+      ctx.save();
+      ctx.globalAlpha = pt.alpha;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+         }
+  }
+
+  for (let i = rescuedPandas.length - 1; i >= 0; i--) {
+    const rp = rescuedPandas[i];
+    rp.y += rp.vy; rp.wobble += 0.14; rp.alpha -= 0.015;
+    if (rp.alpha <= 0) rescuedPandas.splice(i, 1);
+    else {
+      ctx.save();
+      ctx.globalAlpha = rp.alpha;
+      ctx.font = '44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const swayX = Math.sin(rp.wobble) * 14;
+      ctx.fillText('🐼', rp.x + swayX, rp.y);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('💖', rp.x + swayX + 26, rp.y - 24);
+      ctx.fillText('✨', rp.x + swayX - 26, rp.y - 18);
+      ctx.restore();
     }
   }
 
   if (projectile) {
-    const minX = BOARD_LEFT + R;
-    const maxX = canvas.width - BOARD_LEFT - R;
-    projectile.x += projectile.vx;
-    projectile.y += projectile.vy;
-
+    const minX = BOARD_LEFT + R, maxX = canvas.width - BOARD_LEFT - R;
+    projectile.x += projectile.vx; projectile.y += projectile.vy;
     if (projectile.x <= minX) { projectile.x = minX; projectile.vx = -projectile.vx; }
     if (projectile.x >= maxX) { projectile.x = maxX; projectile.vx = -projectile.vx; }
 
@@ -1023,14 +987,12 @@ function loop() {
             if (!grid[r][c]) continue;
             const pos = getCellCenter(r, c);
             if (Math.hypot(pos.x - projectile.x, pos.y - projectile.y) <= R * 1.24) {
-              collided = true;
-              break;
+              collided = true; break;
             }
           }
           if (collided) break;
         }
       }
-
       if (collided) {
         const landed = projectile;
         projectile = null;
@@ -1049,18 +1011,13 @@ function loop() {
   ctx.textAlign = 'center';
   ctx.fillText('🔄 CAMBIAR', SHOOTER_X - 105, SHOOTER_Y + 52);
 
-  if (!projectile) {
-    drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup);
-  }
-
+  if (!projectile) drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup);
   requestAnimationFrame(loop);
 }
 
-if (!loadPandaState()) {
-  newRandomGame();
-} else {
-  updateTopUI();
-}
+syncSoundButton();
+if (!loadPandaState()) newRandomGame();
+else updateTopUI();
 requestAnimationFrame(loop);
 </script>
 </body>
