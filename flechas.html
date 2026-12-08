@@ -2,162 +2,131 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tita's Juegos">
 <title>Flechas Escapan • Tita's Juegos</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { overscroll-behavior: none; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #0b0f19;
-    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #fb7185 0%, #fdba74 48%, #fef3c7 100%);
+    color: #431407;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
   }
+
+  .sunset-decor {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  }
+  .sunset-float {
+    position: fixed; pointer-events: none; z-index: 1; opacity: 0.65;
+    animation: floatArrowDecor 12s ease-in-out infinite alternate;
+  }
+  @keyframes floatArrowDecor {
+    0% { transform: translate(0, 0) rotate(-8deg); }
+    100% { transform: translate(18px, -26px) rotate(12deg); }
+  }
+
   header {
-    background: #131a2b;
-    padding: 12px 22px;
-    border-bottom: 1px solid #26324d;
+    background: linear-gradient(90deg, #be123c 0%, #ea580c 100%);
+    padding: 13px 22px;
+    border-bottom: 3px solid #fde047;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 6px 18px rgba(190, 18, 60, 0.25);
   }
   .brand h1 {
-    margin: 0;
-    font-size: 25px;
-    font-weight: 900;
-    background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin: 0; font-size: 25px; font-weight: 900; color: #fef3c7;
+    text-shadow: 0 2px 6px rgba(67, 20, 7, 0.4);
   }
-  .header-btns {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+  .header-btns { display: flex; gap: 10px; align-items: center; }
+
   button {
-    background: #1e293b;
-    color: #f8fafc;
-    border: 2px solid #3b4c6b;
-    padding: 11px 17px;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
+    background: #fffbeb; color: #7c2d12; border: 2px solid #f59e0b;
+    padding: 11px 16px; border-radius: 15px; font-size: 16px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation;
+    box-shadow: 0 3px 0 #b45309;
+    transition: transform 0.1s;
   }
-  button:active { transform: scale(0.96); }
-  button.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
-  button.success { background: #059669; border-color: #34d399; color: #fff; }
-  button.accent { background: #7c3aed; border-color: #c084fc; color: #fff; }
+  button:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 #b45309; }
+  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; box-shadow: 0 3px 0 #1e40af; }
+  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; box-shadow: 0 3px 0 #065f46; }
+  button.accent { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: #d8b4fe; color: #fff; box-shadow: 0 3px 0 #5b21b6; }
 
   .container {
-    flex: 1;
-    max-width: 1180px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 12px 14px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    flex: 1; max-width: 1040px; width: 100%; margin: 0 auto;
+    padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 12px;
+    position: relative; z-index: 3;
   }
   .game-top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: #131a2b;
-    padding: 12px 18px;
-    border-radius: 18px;
-    border: 1px solid #26324d;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: rgba(255, 251, 235, 0.94); padding: 12px 18px;
+    border-radius: 20px; border: 3px solid #fb923c;
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.15);
   }
-  .game-top-bar.super-hard {
-    border: 2px solid #f59e0b;
-    background: linear-gradient(135deg, #271710 0%, #1c1917 100%);
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
-  }
-  .level-info {
-    font-size: 20px;
-    font-weight: 900;
-    color: #38bdf8;
-  }
-  .game-top-bar.super-hard .level-info {
-    color: #fbbf24;
-  }
+  .game-top-bar.super-hard { border-color: #e11d48; background: #fff1f2; }
+  .level-info { font-size: 20px; font-weight: 900; color: #c2410c; }
+  .game-top-bar.super-hard .level-info { color: #be123c; }
   .pill {
-    background: #1e293b;
-    border: 1px solid #334155;
-    padding: 8px 15px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 800;
-    color: #f8fafc;
+    background: #ffedd5; border: 2px solid #fb923c; padding: 7px 14px;
+    border-radius: 999px; font-size: 16px; font-weight: 900; color: #7c2d12;
   }
-  .action-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+  .action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
   .instructions-box {
-    background: #162038;
-    border-left: 5px solid #38bdf8;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-size: 15px;
-    color: #e2e8f0;
-    line-height: 1.4;
+    background: rgba(255, 255, 255, 0.9); border-left: 6px solid #f43f5e;
+    padding: 11px 16px; border-radius: 14px; font-size: 16px; color: #431407; line-height: 1.4;
+    box-shadow: 0 4px 12px rgba(190, 18, 60, 0.08);
   }
   .board-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
+    flex: 1; display: flex; align-items: center; justify-content: center; min-height: 360px;
   }
-  /* Cuadro anfitrión extra grande para iPad Pro */
-  canvas {
-    background: radial-gradient(circle at center, #16223b 0%, #0b111e 100%);
-    border: 3px solid #3b4c6b;
-    border-radius: 26px;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
-    touch-action: none;
-    width: 98%;
-    max-width: 940px;
+  canvas#board {
+    background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+    border: 4px solid #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 18px 44px rgba(154, 52, 18, 0.35), 0 0 0 3px #fb923c;
+    touch-action: manipulation;
+    max-width: 100%;
     height: auto;
   }
-
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(6, 10, 19, 0.86);
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 50;
+  #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+  #win-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(67, 20, 7, 0.75);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
   }
-  .modal-card {
-    background: #151e33;
-    border: 3px solid #34d399;
-    border-radius: 26px;
-    padding: 32px 28px;
-    max-width: 460px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  .win-card {
+    background: linear-gradient(160deg, #fffbeb 0%, #ffe4e6 100%);
+    border: 4px solid #fb923c; border-radius: 30px; padding: 34px 28px;
+    max-width: 450px; width: 100%; text-align: center;
+    box-shadow: 0 24px 60px rgba(67, 20, 7, 0.45);
   }
-  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
-  .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
+  .win-card h2 { margin: 0 0 10px 0; font-size: 32px; font-weight: 900; color: #be123c; }
+  .win-card p { margin: 0 0 24px 0; font-size: 19px; color: #7c2d12; line-height: 1.45; font-weight: 700; }
 </style>
 </head>
-<body>
+
+
+
+
+ <body>
+<div class="sunset-decor">
+  <div class="sunset-float" style="top: 15%; left: 4%; font-size: 28px;">✨</div>
+  <div class="sunset-float" style="top: 38%; right: 4%; font-size: 26px; animation-delay: -3s;">🌟</div>
+  <div class="sunset-float" style="top: 64%; left: 3%; font-size: 24px; animation-delay: -6s;">🌸</div>
+  <div class="sunset-float" style="top: 78%; right: 5%; font-size: 28px; animation-delay: -9s;">🧡</div>
+</div>
+<canvas id="confetti-canvas"></canvas>
 
 <header>
   <div class="brand">
@@ -172,28 +141,29 @@
 <div class="container">
   <div class="game-top-bar" id="top-bar">
     <div class="level-info" id="level-label">Nivel 1 • Dificultad: Moderada</div>
-    <div class="pill" id="arrows-pill">➡️ Flechas restantes: 0</div>
+    <div class="pill" id="count-pill">Flechas restantes: 0</div>
     <div class="action-bar">
       <button type="button" onclick="undoArrow()">↩️ Deshacer</button>
       <button type="button" class="accent" onclick="showHint()">💡 Pista</button>
-      <button type="button" onclick="restartArrowBoard()">🔄 Reiniciar</button>
-      <button type="button" class="primary" onclick="newArrowGame()">🎲 Nuevo Juego</button>
+      <button type="button" onclick="restartArrows()">🔄 Reiniciar</button>
+      <button type="button" class="primary" onclick="newArrowPuzzle()">🎲 Nuevo Juego</button>
     </div>
   </div>
 
   <div class="instructions-box" id="guide-text">
-    <strong>Cómo jugar:</strong> Observa las flechas entrelazadas y toca la que tenga la punta libre hacia afuera para que salga del tablero. ¡Desenreda todas las colas paso a paso!
+    <strong>Cómo jugar:</strong> Toca una flecha que tenga el camino libre frente a su punta para que salga del tablero. Si está bloqueada, ¡te avisará con un bailecito!
   </div>
 
   <div class="board-wrap">
-    <canvas id="arrow-canvas" width="980" height="980"></canvas>
+    <canvas id="board" width="760" height="760"></canvas>
   </div>
 </div>
 
-<div class="overlay" id="win-overlay">
-  <div class="modal-card">
-    <h2>¡Tablero Desenredado! 🎉</h2>
-    <p id="win-msg">¡Increíble lógica, Tita! Liberaste todas las flechas.</p>
+<div id="win-overlay">
+  <div class="win-card">
+    <div style="font-size:62px; margin-bottom:6px;">🏹🏆</div>
+    <h2>¡Tablero Despejado! 🎉</h2>
+    <p id="win-msg">¡Excelente trabajo, Tita! Todas las flechas escaparon.</p>
     <button type="button" class="success" style="font-size:20px; padding:16px; width:100%;" onclick="nextArrowLevel()">
       Siguiente Nivel ▶
     </button>
@@ -201,46 +171,44 @@
 </div>
 
 
+ 
 
- <script>
+  <script>
 const ARROW_COLORS = [
-  '#ff1e42', // Rojo intenso
-  '#38bdf8', // Celeste brillante
-  '#fde047', // Amarillo sol
-  '#22c55e', // Verde esmeralda
-  '#c084fc', // Morado vibrante
-  '#fb923c', // Naranja vivo
-  '#f472b6', // Rosa brillante
-  '#2dd4bf'  // Turquesa neón
+  '#ff1e42', '#38bdf8', '#fde047', '#34d399', '#c084fc', '#fb923c', '#f472b6', '#00f5d4'
 ];
 
-const DIRS = {
-  U: { dr: -1, dc: 0 },
-  D: { dr: 1, dc: 0 },
-  L: { dr: 0, dc: -1 },
-  R: { dr: 0, dc: 1 }
-};
+const DIRS = [
+  { dr: -1, dc: 0 }, // 0: Arriba
+  { dr: 0, dc: 1 },  // 1: Derecha
+  { dr: 1, dc: 0 },  // 2: Abajo
+  { dr: 0, dc: -1 }  // 3: Izquierda
+];
 
-const canvas = document.getElementById('arrow-canvas');
-const ctx = canvas.getContext('2d');
-
-let soundEnabled = true;
+let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
 
 let levelNumber = parseInt(localStorage.getItem('tita_flechas_level') || '1', 10);
 let currentDifficulty = 'Moderada';
 let gameCounter = 0;
 
-let gridSize = 11;
-// Cada flecha: { id, cells: [ {r, c}, ... ], dir, color }
-// cells[0] es la punta (cabeza de la flecha), cells[1..n] es la cola larga que se enreda
-let arrows = [];
-let initialArrows = [];
-let historyStack = [];
-let hintArrowId = null;
+let rows = 10;
+let cols = 10;
+let initialArrows = new Array(0);
+let arrows = new Array(0);
+let historyStack = new Array(0);
+let hintedArrowId = null;
+let exitingArrows = new Array(0);
+let stardustParticles = new Array(0);
+let popBubbles = new Array(0);
 
-let flyingAnimations = []; // { arrow, ox, oy, vx, vy }
-let bumpAnimations = [];   // { id, dx, dy, t }
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+function syncSoundButton() {
+  const btn = document.getElementById('btn-sound');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+}
 
 function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
   if (!soundEnabled) return;
@@ -262,8 +230,53 @@ function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
 
 function toggleSound() {
   soundEnabled = !soundEnabled;
-  document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+  localStorage.setItem('tita_sound', String(soundEnabled));
+  syncSoundButton();
   if (soundEnabled) playTone(520, 0.12);
+}
+
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+let confettiPieces = new Array(0);
+let confettiAnimId = null;
+
+function launchConfetti() {
+  if (!confettiCanvas || !confettiCtx) return;
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiPieces = new Array(0);
+  const colors = ['#ff1e42', '#38bdf8', '#fde047', '#34d399', '#c084fc', '#fb923c'];
+  for (let i = 0; i < 110; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 260,
+      w: 8 + Math.random() * 8,
+      h: 12 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16
+    });
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = confettiPieces.length - 1; i >= 0; i--) {
+    const p = confettiPieces[i];
+    p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+    if (p.y > confettiCanvas.height + 30) { confettiPieces.splice(i, 1); continue; }
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confettiCtx.restore();
+  }
+  if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
 }
 
 function cloneArrows(list) {
@@ -271,37 +284,33 @@ function cloneArrows(list) {
     id: a.id,
     dir: a.dir,
     color: a.color,
-    cells: a.cells.map(pt => ({ r: pt.r, c: pt.c }))
+    cells: a.cells.map(c => ({ r: c.r, c: c.c })),
+    shake: 0
   }));
 }
 
-function saveArrowState() {
+function saveFlechasState() {
   try {
-    localStorage.setItem('tita_flechas_saved_board_v2', JSON.stringify({
-      levelNumber,
-      currentDifficulty,
-      gridSize,
-      arrows,
-      initialArrows
+    localStorage.setItem('tita_flechas_saved_board', JSON.stringify({
+      levelNumber, currentDifficulty, rows, cols, initialArrows, arrows
     }));
   } catch (e) {}
 }
 
-function loadArrowState() {
+function loadFlechasState() {
   try {
-    const raw = localStorage.getItem('tita_flechas_saved_board_v2');
+    const raw = localStorage.getItem('tita_flechas_saved_board');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !Array.isArray(d.arrows) || d.arrows.length === 0) return false;
     levelNumber = d.levelNumber || levelNumber;
     currentDifficulty = d.currentDifficulty || 'Moderada';
-    gridSize = d.gridSize || 11;
-    arrows = d.arrows;
+    rows = d.rows || 10;
+    cols = d.cols || 10;
     initialArrows = d.initialArrows || cloneArrows(d.arrows);
-    return arrows.length > 0;
-  } catch (e) {
-    return false;
-  }
+    arrows = d.arrows;
+    return true;
+  } catch (e) { return false; }
 }
 
 function updateTopUI() {
@@ -309,439 +318,436 @@ function updateTopUI() {
   const isSuper = currentDifficulty.includes('Súper');
   topBar.classList.toggle('super-hard', isSuper);
   document.getElementById('level-label').textContent = `Nivel ${levelNumber} • Dificultad: ${currentDifficulty}`;
-  document.getElementById('arrows-pill').textContent = `🏹 Flechas restantes: ${arrows.length}`;
+  document.getElementById('count-pill').textContent = `Flechas restantes: ${arrows.length}`;
 }
 
-function buildOccupancy(arrowList, ignoreId = -1) {
-  const occ = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
-  for (const a of arrowList) {
-    if (a.id === ignoreId) continue;
-    for (const pt of a.cells) {
-      if (pt.r >= 0 && pt.r < gridSize && pt.c >= 0 && pt.c < gridSize) {
-        occ[pt.r][pt.c] = a.id;
-      }
-    }
+function isPathClear(arrow, activeList) {
+  const occupied = new Set();
+  for (const other of activeList) {
+    if (other.id === arrow.id) continue;
+    for (const cell of other.cells) occupied.add(`${cell.r},${cell.c}`);
   }
-  return occ;
-}
-
-// Comprueba si toda la flecha (cabeza y cola) puede avanzar en línea recta hacia 'dir' sin chocar con otra flecha
-// Solo importa que el camino recto frente a la PUNTA (cells[0]) esté libre:
-// toda la cola seguirá exactamente el recorrido de la cabeza como una serpiente
-function canArrowEscape(arrow, arrowList) {
-  const occ = buildOccupancy(arrowList, arrow.id);
-  const { dr, dc } = DIRS[arrow.dir];
-  const head = arrow.cells[0];
-
-  let r = head.r + dr;
-  let c = head.c + dc;
-  while (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
-    if (occ[r][c] !== 0) return false;
-    r += dr;
-    c += dc;
+  const head = arrow.cells[arrow.cells.length - 1];
+  const step = DIRS[arrow.dir];
+  let r = head.r + step.dr;
+  let c = head.c + step.dc;
+  while (r >= 0 && r < rows && c >= 0 && c < cols) {
+    if (occupied.has(`${r},${c}`)) return false;
+    r += step.dr;
+    c += step.dc;
   }
   return true;
 }
 
-  
-// Construye una cola larga o doblada en L/U detrás de la cabeza (cells[0])
-function buildWindingTail(headR, headC, dir, desiredLen, occ) {
-  const cells = [{ r: headR, c: headC }];
-  const used = new Set([`${headR},${headC}`]);
+function generateSolvableWindingArrows(gridR, gridC, targetCount, maxLen) {
+  let best = new Array(0);
+  for (let attempt = 0; attempt < 18; attempt++) {
+    const occupied = Array.from({ length: gridR }, () => Array(gridC).fill(false));
+    const list = new Array(0);
+    let nextId = 1;
 
-  // La dirección opuesta a la punta es por donde sale el cuello de la flecha
-  const backMap = { U: 'D', D: 'U', L: 'R', R: 'L' };
-  let curDir = backMap[dir];
+    for (let tries = 0; tries < 950 && list.length < targetCount; tries++) {
+      const hr = Math.floor(Math.random() * gridR);
+      const hc = Math.floor(Math.random() * gridC);
+      if (occupied[hr][hc]) continue;
 
-  for (let step = 1; step < desiredLen; step++) {
-    const cur = cells[cells.length - 1];
-    // Después del cuello (step >= 2), puede doblar 90 grados para envolver otras flechas
-    const candidateDirs = [curDir];
-    if (step >= 2 && Math.random() < 0.62) {
-      const turns = (curDir === 'U' || curDir === 'D') ? ['L', 'R'] : ['U', 'D'];
-      if (Math.random() < 0.5) turns.reverse();
-      candidateDirs.unshift(turns[0], turns[1]);
-    }
-
-    let moved = false;
-    for (const dKey of candidateDirs) {
-      const nr = cur.r + DIRS[dKey].dr;
-      const nc = cur.c + DIRS[dKey].dc;
-      const key = `${nr},${nc}`;
-      if (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize && occ[nr][nc] === 0 && !used.has(key)) {
-        cells.push({ r: nr, c: nc });
-        used.add(key);
-        curDir = dKey;
-        moved = true;
-        break;
+      const dirOrder = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      let chosenDir = -1;
+      for (const d of dirOrder) {
+        let r = hr + DIRS[d].dr;
+        let c = hc + DIRS[d].dc;
+        let free = true;
+        while (r >= 0 && r < gridR && c >= 0 && c < gridC) {
+          if (occupied[r][c]) { free = false; break; }
+          r += DIRS[d].dr;
+          c += DIRS[d].dc;
+        }
+        if (free) { chosenDir = d; break; }
       }
-    }
-    if (!moved) break;
-  }
+      if (chosenDir === -1) continue;
 
-  return cells;
-}
+      const desiredLen = 2 + Math.floor(Math.random() * (maxLen - 1));
+      const revCells = [{ r: hr, c: hc }];
+      const tempSet = new Set([`${hr},${hc}`]);
 
-// Generador estilo Cube Away 3D: construye flechas largas y entrelazadas en orden inverso (100% resoluble)
-function generateLongTailPuzzle(size, targetArrows, minLen, maxLen) {
-  const placed = [];
-  const dirKeys = ['U', 'D', 'L', 'R'];
-  let nextId = 1;
+      let curR = hr - DIRS[chosenDir].dr;
+      let curC = hc - DIRS[chosenDir].dc;
+      if (curR < 0 || curR >= gridR || curC < 0 || curC >= gridC || occupied[curR][curC]) continue;
 
-  for (let attempt = 0; attempt < 3200 && placed.length < targetArrows; attempt++) {
-    const occ = buildOccupancy(placed);
-    let bestArrow = null;
-    let bestScore = -999;
+      revCells.push({ r: curR, c: curC });
+      tempSet.add(`${curR},${curC}`);
 
-    for (let sample = 0; sample < 10; sample++) {
-      const dir = dirKeys[Math.floor(Math.random() * 4)];
-      const headR = Math.floor(Math.random() * size);
-      const headC = Math.floor(Math.random() * size);
-      if (occ[headR][headC] !== 0) continue;
-
-      const desiredLen = minLen + Math.floor(Math.random() * (maxLen - minLen + 1));
-      const cells = buildWindingTail(headR, headC, dir, desiredLen, occ);
-      if (cells.length < minLen) continue;
-
-      const cand = {
-        id: nextId,
-        dir,
-        color: ARROW_COLORS[nextId % ARROW_COLORS.length],
-        cells
-      };
-
-      // Verificar que esta flecha completa pueda salir sin chocar con las colocadas antes que ella
-      if (!canArrowEscape(cand, placed)) continue;
-
-      // Puntuar más alto las flechas largas que abrazan/tocan flechas existentes
-      let touchScore = 0;
-      for (const pt of cells) {
-        for (const k of dirKeys) {
-          const ar = pt.r + DIRS[k].dr;
-          const ac = pt.c + DIRS[k].dc;
-          if (ar >= 0 && ar < size && ac >= 0 && ac < size && occ[ar][ac] !== 0) {
-            touchScore++;
+      while (revCells.length < desiredLen) {
+        const prev = revCells[revCells.length - 2];
+        const straightDr = curR - prev.r;
+        const straightDc = curC - prev.c;
+        const candidates = [
+          { dr: straightDr, dc: straightDc, w: 3 },
+          { dr: -straightDc, dc: straightDr, w: 2 },
+          { dr: straightDc, dc: -straightDr, w: 2 }
+        ];
+        const validSteps = new Array(0);
+        for (const cand of candidates) {
+          const nr = curR + cand.dr;
+          const nc = curC + cand.dc;
+          const key = `${nr},${nc}`;
+          if (nr >= 0 && nr < gridR && nc >= 0 && nc < gridC && !occupied[nr][nc] && !tempSet.has(key)) {
+            for (let k = 0; k < cand.w; k++) validSteps.push({ r: nr, c: nc });
           }
         }
+        if (validSteps.length === 0) break;
+        const pick = validSteps[Math.floor(Math.random() * validSteps.length)];
+        curR = pick.r;
+        curC = pick.c;
+        revCells.push({ r: curR, c: curC });
+        tempSet.add(`${curR},${curC}`);
       }
 
-      const score = cells.length * 4 + touchScore * 2 + Math.random() * 2;
-      if (score > bestScore) {
-        bestScore = score;
-        bestArrow = cand;
-      }
+      const cells = revCells.reverse();
+      for (const cell of cells) occupied[cell.r][cell.c] = true;
+      list.push({
+        id: nextId++,
+        dir: chosenDir,
+        color: ARROW_COLORS[(list.length) % ARROW_COLORS.length],
+        cells,
+        shake: 0
+      });
     }
-
-    if (bestArrow) {
-      placed.push(bestArrow);
-      nextId++;
-    }
+    if (list.length > best.length) best = list;
   }
-
-  return placed;
+  return best;
 }
 
-function newArrowGame() {
+function newArrowPuzzle() {
   gameCounter++;
   const roll = Math.random();
-  let size, targetArrows, minLen, maxLen;
+  let targetArrows, maxLen;
 
   if (gameCounter % 3 === 0 || roll >= 0.80) {
     currentDifficulty = '🔥 Súper Difícil';
-    size = 15;
-    targetArrows = 44;
-    minLen = 3;
-    maxLen = 7;
+    rows = 12; cols = 12; targetArrows = 34; maxLen = 7;
   } else if (roll < 0.12) {
     currentDifficulty = 'Fácil';
-    size = 8;
-    targetArrows = 14;
-    minLen = 2;
-    maxLen = 4;
+    rows = 8; cols = 8; targetArrows = 13; maxLen = 4;
   } else if (roll < 0.56) {
     currentDifficulty = 'Moderada';
-    size = 11;
-    targetArrows = 24;
-    minLen = 3;
-    maxLen = 5;
+    rows = 10; cols = 10; targetArrows = 22; maxLen = 5;
   } else {
     currentDifficulty = 'Difícil';
-    size = 13;
-    targetArrows = 34;
-    minLen = 3;
-    maxLen = 6;
+    rows = 11; cols = 11; targetArrows = 28; maxLen = 6;
   }
 
-  gridSize = size;
-  arrows = generateLongTailPuzzle(size, targetArrows, minLen, maxLen);
-  initialArrows = cloneArrows(arrows);
-  historyStack = [];
-  hintArrowId = null;
-  flyingAnimations = [];
-  bumpAnimations = [];
+  initialArrows = generateSolvableWindingArrows(rows, cols, targetArrows, maxLen);
+  arrows = cloneArrows(initialArrows);
+  historyStack = new Array(0);
+  exitingArrows = new Array(0);
+  stardustParticles = new Array(0);
+  popBubbles = new Array(0);
+  hintedArrowId = null;
 
   updateTopUI();
-  saveArrowState();
+  saveFlechasState();
 }
 
-
-
-
-
-  function restartArrowBoard() {
+function restartArrows() {
   arrows = cloneArrows(initialArrows);
-  historyStack = [];
-  hintArrowId = null;
-  flyingAnimations = [];
-  bumpAnimations = [];
+  historyStack = new Array(0);
+  exitingArrows = new Array(0);
+  stardustParticles = new Array(0);
+  popBubbles = new Array(0);
+  hintedArrowId = null;
   playTone(360, 0.12);
   updateTopUI();
-  saveArrowState();
+  saveFlechasState();
 }
 
 function undoArrow() {
   if (historyStack.length === 0) return;
   arrows = historyStack.pop();
-  hintArrowId = null;
+  hintedArrowId = null;
   playTone(320, 0.1);
   updateTopUI();
-  saveArrowState();
+  saveFlechasState();
 }
 
 function showHint() {
-  const movable = arrows.find(a => canArrowEscape(a, arrows));
-  if (!movable) return;
-  hintArrowId = movable.id;
-  playTone(580, 0.15, 'triangle');
+  const free = arrows.filter(a => isPathClear(a, arrows));
+  if (free.length === 0) return;
+  hintedArrowId = free[0].id;
+  playTone(580, 0.16, 'triangle');
 }
 
 function nextArrowLevel() {
   document.getElementById('win-overlay').style.display = 'none';
   levelNumber++;
   localStorage.setItem('tita_flechas_level', String(levelNumber));
-  newArrowGame();
+  newArrowPuzzle();
 }
 
-function getMetrics() {
-  const pad = 22;
-  const boardPx = canvas.width - pad * 2;
-  const cellPx = boardPx / gridSize;
-  return { pad, boardPx, cellPx };
+function getCellGeometry() {
+  const pad = 28;
+  const usableW = canvas.width - pad * 2;
+  const usableH = canvas.height - pad * 2;
+  const cellSize = Math.floor(Math.min(usableW / cols, usableH / rows));
+  const offsetX = Math.floor((canvas.width - cellSize * cols) / 2);
+  const offsetY = Math.floor((canvas.height - cellSize * rows) / 2);
+  return { cellSize, offsetX, offsetY };
 }
 
-function handleBoardTap(px, py) {
-  const { pad, cellPx } = getMetrics();
-  const c = Math.floor((px - pad) / cellPx);
-  const r = Math.floor((py - pad) / cellPx);
-  if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return;
+function handleBoardTap(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const px = (clientX - rect.left) * scaleX;
+  const py = (clientY - rect.top) * scaleY;
 
-  const tapped = arrows.find(a =>
-    a.cells.some(pt => pt.r === r && pt.c === c)
-  );
-  if (!tapped) return;
+  const { cellSize, offsetX, offsetY } = getCellGeometry();
+  const c = Math.floor((px - offsetX) / cellSize);
+  const r = Math.floor((py - offsetY) / cellSize);
+  if (r < 0 || r >= rows || c < 0 || c >= cols) return;
 
-  hintArrowId = null;
+  const clicked = arrows.find(a => a.cells.some(cell => cell.r === r && cell.c === c));
+  if (!clicked) return;
 
-  if (canArrowEscape(tapped, arrows)) {
+  hintedArrowId = null;
+
+  if (isPathClear(clicked, arrows)) {
     historyStack.push(cloneArrows(arrows));
-    arrows = arrows.filter(a => a.id !== tapped.id);
+    arrows = arrows.filter(a => a.id !== clicked.id);
+    const head = clicked.cells[clicked.cells.length - 1];
+    const hx = offsetX + (head.c + 0.5) * cellSize;
+    const hy = offsetY + (head.r + 0.5) * cellSize;
+    popBubbles.push({ x: hx, y: hy, text: '¡Libre! ✨', vy: -1.4, alpha: 1, color: '#fde047' });
 
-    // Construir la ruta completa de casillas: primero la cola (de atrás hacia adelante),
-    // luego la cabeza, y después los pasos rectos fuera del tablero
-   const { dr, dc } = DIRS[tapped.dir];
-    const head = tapped.cells[0];
-    const trail = [...tapped.cells].reverse(); // trail[last] es la cabeza
-    let stepR = head.r;
-    let stepC = head.c;
-    const totalExitSteps = gridSize + tapped.cells.length + 2;
-    for (let s = 1; s <= totalExitSteps; s++) {
-      stepR += dr;
-      stepC += dc;
-      trail.push({ r: stepR, c: stepC });
-    }
-
-    flyingAnimations.push({
-      id: tapped.id,
-      dir: tapped.dir,
-      color: tapped.color,
-      len: tapped.cells.length,
-      trail,
-      progress: 0 // avanza paso a paso para que la cola siga exactamente la ruta de la punta
+    exitingArrows.push({
+      ...clicked,
+      offsetPx: 0,
+      speed: Math.max(18, cellSize * 0.36)
     });
-   playTone(520, 0.11, 'triangle', 0);
-    playTone(680, 0.13, 'triangle', 0.06);
+    playTone(540, 0.11, 'triangle', 0);
+    playTone(720, 0.15, 'triangle', 0.06);
     updateTopUI();
-    saveArrowState();
+    saveFlechasState();
 
     if (arrows.length === 0) {
       setTimeout(() => {
         playTone(523.25, 0.15, 'triangle', 0.05);
         playTone(659.25, 0.15, 'triangle', 0.18);
         playTone(783.99, 0.25, 'triangle', 0.32);
-        document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber} y desenredaste todas las flechas!`;
+        launchConfetti();
+        document.getElementById('win-msg').textContent = `¡Completaste el Nivel ${levelNumber}! Todas las flechas escaparon.`;
         document.getElementById('win-overlay').style.display = 'flex';
-      }, 320);
+      }, 420);
     }
   } else {
-    const { dr, dc } = DIRS[tapped.dir];
-    bumpAnimations = bumpAnimations.filter(a => a.id !== tapped.id);
-    bumpAnimations.push({
-      id: tapped.id,
-      dx: dc * Math.min(16, cellPx * 0.28),
-      dy: dr * Math.min(16, cellPx * 0.28),
-      t: 0
-    });
-    playTone(210, 0.11, 'sine');
+    clicked.shake = 18;
+    const head = clicked.cells[clicked.cells.length - 1];
+    const hx = offsetX + (head.c + 0.5) * cellSize;
+    const hy = offsetY + (head.r + 0.5) * cellSize;
+    popBubbles.push({ x: hx, y: hy - 14, text: '¡Bloqueada! 🙈', vy: -1.1, alpha: 1, color: '#fda4af' });
+    playTone(210, 0.13, 'sawtooth');
   }
 }
 
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  handleBoardTap((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
+  handleBoardTap(e.clientX, e.clientY);
 });
 
-// Dibuja una flecha estrecha con cola larga continua y punta triangular afilada
-function drawLongArrow(arrow, ox, oy, pad, cellPx) {
-  if (!arrow.cells || arrow.cells.length === 0) return;
+function drawArrowEyes(hx, hy, dir, cellSize) {
+  const step = DIRS[dir];
+  const perpX = -step.dr;
+  const perpY = step.dc;
+  const eyeSpread = cellSize * 0.11;
+  const forwardShift = cellSize * 0.02;
+  const eyeR = Math.max(3.2, cellSize * 0.075);
 
-  const pts = arrow.cells.map(pt => ({
-    x: pad + (pt.c + 0.5) * cellPx + ox,
-    y: pad + (pt.r + 0.5) * cellPx + oy
+  for (const side of [-1, 1]) {
+    const ex = hx + step.dc * forwardShift + perpX * eyeSpread * side;
+    const ey = hy + step.dr * forwardShift + perpY * eyeSpread * side;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(ex, ey, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(ex + step.dc * (eyeR * 0.35), ey + step.dr * (eyeR * 0.35), eyeR * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+function drawArrowObject(arrow, cellSize, offsetX, offsetY, extraPx = 0, now = 0) {
+  const step = DIRS[arrow.dir];
+  let shakeX = 0, shakeY = 0;
+  if (arrow.shake && arrow.shake > 0) {
+    const mag = Math.sin(arrow.shake * 1.4) * 6;
+    shakeX = step.dr !== 0 ? mag : 0;
+    shakeY = step.dc !== 0 ? mag : 0;
+    arrow.shake--;
+  }
+
+  const pts = arrow.cells.map(cell => ({
+    x: offsetX + (cell.c + 0.5) * cellSize + step.dc * extraPx + shakeX,
+    y: offsetY + (cell.r + 0.5) * cellSize + step.dr * extraPx + shakeY
   }));
 
-  const shaftWidth = Math.max(10, cellPx * 0.42);
-  const isHint = (arrow.id === hintArrowId);
-
+  const isHint = arrow.id === hintedArrowId;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Sombra sutil debajo de la flecha para dar sensación 3D
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
-  ctx.lineWidth = shaftWidth + 3;
-  ctx.beginPath();
-  ctx.moveTo(pts[pts.length - 1].x, pts[pts.length - 1].y + 3);
-  for (let i = pts.length - 2; i >= 0; i--) {
-    ctx.lineTo(pts[i].x, pts[i].y + 3);
-  }
-  ctx.stroke();
-
-  // Cuerpo estrecho de la cola desde el final hasta la cabeza
-  ctx.strokeStyle = isHint ? '#ffffff' : arrow.color;
-  ctx.lineWidth = shaftWidth;
+  // Golden pulsing halo when hinted
   if (isHint) {
-    ctx.shadowColor = '#ffffff';
-    ctx.shadowBlur = 18;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
+    ctx.strokeStyle = `rgba(253, 224, 71, ${0.45 + 0.45 * pulse})`;
+    ctx.lineWidth = Math.max(18, cellSize * 0.62);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
   }
 
+  // Dark outline for crisp contrast
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = Math.max(14, cellSize * 0.48);
   ctx.beginPath();
-  ctx.moveTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-  for (let i = pts.length - 2; i >= 0; i--) {
-    ctx.lineTo(pts[i].x, pts[i].y);
-  }
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  // Línea central brillante para darle estilo 3D elegante
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-  ctx.lineWidth = Math.max(3, shaftWidth * 0.26);
+  // Main colorful body
+  ctx.strokeStyle = arrow.color;
+  ctx.lineWidth = Math.max(10, cellSize * 0.34);
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
   ctx.stroke();
 
-  // Punta de flecha en pts[0] apuntando hacia arrow.dir
-  const head = pts[0];
-  const angles = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
-  const headRadius = Math.max(14, cellPx * 0.43);
-
-  ctx.translate(head.x, head.y);
-  ctx.rotate(angles[arrow.dir] || 0);
-
-  ctx.fillStyle = isHint ? '#ffffff' : arrow.color;
+  // Glossy white highlight along center
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.lineWidth = Math.max(3, cellSize * 0.09);
   ctx.beginPath();
-  ctx.moveTo(headRadius * 0.95, 0);
-  ctx.lineTo(-headRadius * 0.55, -headRadius * 0.82);
-  ctx.lineTo(-headRadius * 0.25, 0);
-  ctx.lineTo(-headRadius * 0.55, headRadius * 0.82);
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+
+  // Arrow head triangle
+  const head = pts[pts.length - 1];
+  const headSize = cellSize * 0.44;
+  const tipX = head.x + step.dc * (headSize * 0.85);
+  const tipY = head.y + step.dr * (headSize * 0.85);
+  const baseX = head.x - step.dc * (headSize * 0.25);
+  const baseY = head.y - step.dr * (headSize * 0.25);
+  const perpX = -step.dr * (headSize * 0.72);
+  const perpY = step.dc * (headSize * 0.72);
+
+  ctx.fillStyle = arrow.color;
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(baseX + perpX, baseY + perpY);
+  ctx.lineTo(baseX - perpX, baseY - perpY);
   ctx.closePath();
   ctx.fill();
-
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
   ctx.stroke();
+
+  // Cute cartoon eyes looking toward exit
+  drawArrowEyes(head.x, head.y, arrow.dir, cellSize);
+
+  // Floating "¡Aquí! 👇" tag on hinted arrow
+  if (isHint) {
+    const bob = Math.sin(now * 0.008) * 5;
+    ctx.font = '900 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 4;
+    ctx.strokeText('¡Aquí! ✨', head.x, head.y - cellSize * 0.55 + bob);
+    ctx.fillText('¡Aquí! ✨', head.x, head.y - cellSize * 0.55 + bob);
+  }
 
   ctx.restore();
 }
 
-function loop() {
+function render(now = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const { pad, boardPx, cellPx } = getMetrics();
+  const { cellSize, offsetX, offsetY } = getCellGeometry();
 
-  // Cuadrícula limpia de fondo
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i <= gridSize; i++) {
-    const pos = pad + i * cellPx;
-    ctx.beginPath();
-    ctx.moveTo(pos, pad);
-    ctx.lineTo(pos, pad + boardPx);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(pad, pos);
-    ctx.lineTo(pad + boardPx, pos);
-    ctx.stroke();
-  }
-
-  for (let i = bumpAnimations.length - 1; i >= 0; i--) {
-    bumpAnimations[i].t += 0.16;
-    if (bumpAnimations[i].t >= Math.PI) bumpAnimations.splice(i, 1);
-  }for (const a of arrows) {
-    let ox = 0, oy = 0;
-    const bump = bumpAnimations.find(b => b.id === a.id);
-    if (bump) {
-      const s = Math.sin(bump.t);
-      ox = bump.dx * s;
-      oy = bump.dy * s;
+  // Subtle grid dots
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      ctx.beginPath();
+      ctx.arc(offsetX + (c + 0.5) * cellSize, offsetY + (r + 0.5) * cellSize, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     }
-    drawLongArrow(a, ox, oy, pad, cellPx);
   }
 
-  // Animar flechas slithering: cada segmento de la cola sigue exactamente el camino de la punta
-  for (let i = flyingAnimations.length - 1; i >= 0; i--) {
-    const fa = flyingAnimations[i];
-    fa.progress += 0.55;
-    const baseIdx = Math.floor(fa.progress);
-    const frac = fa.progress - baseIdx;
+  // Stardust escape trail particles
+  for (let i = stardustParticles.length - 1; i >= 0; i--) {
+    const sp = stardustParticles[i];
+    sp.x += sp.vx; sp.y += sp.vy; sp.alpha -= 0.03;
+    if (sp.alpha <= 0) { stardustParticles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = sp.alpha;
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
-    if (baseIdx >= fa.trail.length - fa.len) {
-      flyingAnimations.splice(i, 1);
-      continue;
-    }const currentCells = [];
-    for (let k = 0; k < fa.len; k++) {
-      const idxA = baseIdx + (fa.len - 1 - k);
-      const idxB = Math.min(fa.trail.length - 1, idxA + 1);
-      const ptA = fa.trail[idxA];
-      const ptB = fa.trail[idxB];
-      currentCells.push({
-        r: ptA.r + (ptB.r - ptA.r) * frac,
-        c: ptA.c + (ptB.c - ptA.c) * frac
+  for (const a of arrows) drawArrowObject(a, cellSize, offsetX, offsetY, 0, now);
+
+  for (let i = exitingArrows.length - 1; i >= 0; i--) {
+    const ea = exitingArrows[i];
+    ea.offsetPx += ea.speed;
+    const tail = ea.cells[0];
+    const step = DIRS[ea.dir];
+    const tx = offsetX + (tail.c + 0.5) * cellSize + step.dc * ea.offsetPx;
+    const ty = offsetY + (tail.r + 0.5) * cellSize + step.dr * ea.offsetPx;
+
+    for (let k = 0; k < 2; k++) {
+      stardustParticles.push({
+        x: tx + (Math.random() - 0.5) * 14,
+        y: ty + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 2,
+        color: Math.random() < 0.5 ? ea.color : '#fde047',
+        alpha: 1,
+        r: 3.5 + Math.random() * 2.5
       });
     }
 
-    drawLongArrow({ id: fa.id, dir: fa.dir, color: fa.color, cells: currentCells }, 0, 0, pad, cellPx);
+    drawArrowObject(ea, cellSize, offsetX, offsetY, ea.offsetPx, now);
+    if (ea.offsetPx > canvas.width + cellSize * ea.cells.length) exitingArrows.splice(i, 1);
   }
 
-  requestAnimationFrame(loop);
+  // Floating "¡Bloqueada! 🙈" & "¡Libre! ✨" popups
+  for (let i = popBubbles.length - 1; i >= 0; i--) {
+    const pb = popBubbles[i];
+    pb.y += pb.vy; pb.alpha -= 0.022;
+    if (pb.alpha <= 0) { popBubbles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = pb.alpha;
+    ctx.font = '900 22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pb.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 4;
+    ctx.strokeText(pb.text, pb.x, pb.y);
+    ctx.fillText(pb.text, pb.x, pb.y);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
 }
 
-if (!loadArrowState()) {
-  newArrowGame();
-} else {
-  updateTopUI();
-}requestAnimationFrame(loop);
+syncSoundButton();
+if (!loadFlechasState()) newArrowPuzzle();
+else updateTopUI();
+requestAnimationFrame(render);
 </script>
 </body>
 </html>
