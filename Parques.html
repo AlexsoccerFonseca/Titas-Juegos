@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tita's Juegos">
+<title>Parqués Colombiano • Tita's Juegos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { overscroll-behavior: none; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #fef08a 0%, #fed7aa 48%, #fecdd3 100%);
+    color: #451a03;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  header {
+    background: linear-gradient(90deg, #b45309 0%, #be123c 50%, #1d4ed8 100%);
+    padding: 13px 22px; border-bottom: 3px solid #fde047;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    position: relative; z-index: 10; box-shadow: 0 6px 18px rgba(69, 26, 3, 0.25);
+  }
+  .brand h1 {
+    margin: 0; font-size: 25px; font-weight: 900; color: #fef3c7;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  .header-btns { display: flex; gap: 10px; align-items: center; }
+  button {
+    background: #fffbeb; color: #78350f; border: 2px solid #f59e0b;
+    padding: 11px 16px; border-radius: 15px; font-size: 16px; font-weight: 800;
+    cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 #b45309;
+    transition: transform 0.1s;
+  }
+  button:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 #b45309; }
+  button:disabled { opacity: 0.45; pointer-events: none; }
+  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; box-shadow: 0 3px 0 #1e40af; }
+  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; box-shadow: 0 3px 0 #065f46; }
+  button.accent { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: #d8b4fe; color: #fff; box-shadow: 0 3px 0 #5b21b6; }
+
+  .container {
+    flex: 1; max-width: 1180px; width: 100%; margin: 0 auto;
+    padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 14px;
+  }
+
+  /* SETUP SCREEN */
+  .setup-card {
+    background: rgba(255, 251, 235, 0.96); border: 4px solid #f59e0b; border-radius: 28px;
+    padding: 28px 24px; max-width: 680px; width: 100%; margin: 16px auto;
+    box-shadow: 0 18px 44px rgba(120, 53, 15, 0.22); text-align: center;
+  }
+  .setup-card h2 { margin: 0 0 8px 0; font-size: 30px; color: #b45309; font-weight: 900; }
+  .setup-card p { margin: 0 0 20px 0; font-size: 17px; color: #78350f; font-weight: 700; }
+  .setup-section { margin-bottom: 22px; text-align: left; }
+  .setup-label { font-size: 17px; font-weight: 900; color: #451a03; margin-bottom: 10px; display: block; }
+  .color-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .color-btn {
+    padding: 14px 10px; border-radius: 18px; font-size: 17px; font-weight: 900;
+    border: 3px solid transparent; color: #fff; text-align: center; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.18); transition: transform 0.15s;
+  }
+  .color-btn.selected { transform: scale(1.06); border-color: #0f172a; box-shadow: 0 0 0 4px #fde047; }
+  .seat-rows { display: flex; flex-direction: column; gap: 10px; }
+  .seat-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 2px solid #fde68a; padding: 10px 16px; border-radius: 16px;
+    font-size: 17px; font-weight: 800;
+  }
+  .seat-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; margin-right: 10px; vertical-align: middle; border: 2px solid #1e293b; }
+
+  /* GAMEPLAY ARENA */
+  .game-arena {
+    display: none; grid-template-columns: 1fr 330px; gap: 16px; align-items: start;
+  }
+  @media (max-width: 920px) { .game-arena { grid-template-columns: 1fr; } }
+
+  .board-panel {
+    background: #fffbeb; border: 4px solid #92400e; border-radius: 26px;
+    padding: 12px; box-shadow: 0 16px 40px rgba(120, 53, 15, 0.28);
+    display: flex; justify-content: center; align-items: center;
+  }
+  canvas#parques-canvas {
+    width: 100%; max-width: 720px; height: auto; border-radius: 18px;
+    touch-action: manipulation; background: #fefce8;
+  }
+
+  .side-panel {
+    background: rgba(255, 251, 235, 0.95); border: 3px solid #f59e0b; border-radius: 24px;
+    padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 12px 28px rgba(120, 53, 15, 0.18);
+  }
+  .turn-banner {
+    padding: 14px; border-radius: 18px; text-align: center;
+    font-size: 20px; font-weight: 900; color: #fff;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+  }
+  .status-box {
+    background: #fff; border-left: 5px solid #f59e0b; padding: 10px 14px;
+    border-radius: 12px; font-size: 15px; font-weight: 700; color: #451a03; min-height: 54px;
+  }
+  .dice-row { display: flex; justify-content: center; gap: 14px; align-items: center; }
+  .die-box {
+    width: 76px; height: 76px; background: #ffffff; border: 3px solid #cbd5e1;
+    border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: 900; color: #0f172a; cursor: pointer;
+    box-shadow: 0 6px 0 #94a3b8; transition: transform 0.15s, border-color 0.15s;
+  }
+  .die-box.active-die { border-color: #2563eb; background: #eff6ff; transform: translateY(-4px); box-shadow: 0 8px 0 #2563eb; }
+  .die-box.used-die { opacity: 0.35; transform: scale(0.92); pointer-events: none; }
+  .die-box.rolling { animation: tumbleDie 0.35s ease-in-out infinite; }
+  @keyframes tumbleDie {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(16deg) scale(1.08); }
+    100% { transform: rotate(-16deg) scale(1); }
+  }
+
+  .move-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .move-chip {
+    background: #fef3c7; border: 2px solid #f59e0b; padding: 8px 14px;
+    border-radius: 999px; font-size: 16px; font-weight: 900; color: #78350f; cursor: pointer;
+  }
+  .move-chip.selected { background: #2563eb; border-color: #93c5fd; color: #fff; }
+
+  .score-list { display: flex; flex-direction: column; gap: 8px; }
+  .score-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #fde68a;
+    font-size: 15px; font-weight: 800;
+  }
+
+  #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(69, 26, 3, 0.78);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-card {
+    background: linear-gradient(160deg, #fffbeb 0%, #fef08a 100%);
+    border: 4px solid #f59e0b; border-radius: 30px; padding: 34px 28px;
+    max-width: 460px; width: 100%; text-align: center;
+    box-shadow: 0 24px 60px rgba(69, 26, 3, 0.45);
+  }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 32px; font-weight: 900; color: #b45309; }
+  .modal-card p { margin: 0 0 24px 0; font-size: 19px; color: #78350f; line-height: 1.45; font-weight: 700; }
+</style>
+</head>
+
+
+
+
+  <body>
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <div class="brand">
+    <h1>🎲 Parqués Colombiano</h1>
+  </div>
+  <div class="header-btns">
+    <button type="button" onclick="window.location.href='index.html'">🏠 Inicio</button>
+    <button type="button" id="btn-setup" style="display:none;" onclick="backToSetup()">⚙️ Nueva Mesa</button>
+    <button type="button" id="btn-sound" onclick="toggleSound()">🔊 Sonido: Sí</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 1. SETUP SCREEN (CHOOSE COLOR & OPPONENTS) -->
+  <div class="setup-card" id="setup-screen">
+    <h2>🎲 Elige tu Color y Jugadores</h2>
+    <p>Escoge el color con el que quieres empezar y decide quiénes juegan en los otros puestos.</p>
+
+    <div class="setup-section">
+      <span class="setup-label">1. ¿Con qué color quieres jugar tú?</span>
+      <div class="color-choices" id="color-choices">
+        <div class="color-btn selected" data-color="0" style="background:#dc2626;" onclick="selectHumanColor(0)">❤️ Rojo</div>
+        <div class="color-btn" data-color="1" style="background:#2563eb;" onclick="selectHumanColor(1)">💙 Azul</div>
+        <div class="color-btn" data-color="2" style="background:#eab308; color:#422006;" onclick="selectHumanColor(2)">💛 Amarillo</div>
+        <div class="color-btn" data-color="3" style="background:#16a34a;" onclick="selectHumanColor(3)">💚 Verde</div>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <span class="setup-label">2. Configura cada puesto de la mesa:</span>
+      <div class="seat-rows" id="seat-rows"></div>
+    </div>
+
+    <button type="button" class="success" style="font-size:21px; padding:16px; width:100%;" onclick="startParquesMatch()">
+      ¡Empezar Partida! 🎲
+    </button>
+  </div>
+
+  <!-- 2. GAMEPLAY SCREEN -->
+  <div class="game-arena" id="game-arena">
+    <div class="board-panel">
+      <canvas id="parques-canvas" width="760" height="760"></canvas>
+    </div>
+
+    <div class="side-panel">
+      <div class="turn-banner" id="turn-banner" style="background:#dc2626;">Turno: Rojo</div>
+      <div class="status-box" id="status-box">Toca "Lanzar Dados" para empezar tu turno.</div>
+
+      <div class="dice-row">
+        <div class="die-box" id="die-0" onclick="selectDieOption(0)">🎲</div>
+        <div class="die-box" id="die-1" onclick="selectDieOption(1)">🎲</div>
+      </div>
+
+      <div class="move-pills" id="move-pills"></div>
+
+      <button type="button" class="primary" id="btn-roll" style="font-size:20px; padding:15px;" onclick="rollDice()">
+        🎲 Lanzar Dados
+      </button>
+
+      <div class="score-list" id="score-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="win-overlay">
+  <div class="modal-card">
+    <div style="font-size:64px; margin-bottom:6px;">👑🏆</div>
+    <h2 id="win-title">¡Ganador del Parqués! 🎉</h2>
+    <p id="win-msg">¡Felicitaciones! Llevaste tus 4 fichas al Cielo.</p>
+    <button type="button" class="success" style="font-size:20px; padding:16px; width:100%;" onclick="backToSetup()">
+      Jugar Otra Partida ▶
+    </button>
+  </div>
+</div>
+
+
+
+
+    <script>
+const PLAYER_META = [
+  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 0,  entry: 63 },
+  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 17, entry: 12 },
+  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 34, entry: 29 },
+  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 51, entry: 46 }
+];
+
+// Authentic Colombian Parqués Safe Squares (Salidas + Seguros)
+const SAFE_SQUARES = new Set([0, 7, 12, 17, 24, 29, 34, 41, 46, 51, 58, 63]);
+const SALIDA_MAP = { 0: 0, 17: 1, 34: 2, 51: 3 };
+
+let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
+let audioCtx = null;
+
+// Setup state: 0 = Rojo, 1 = Azul, 2 = Amarillo, 3 = Verde
+let humanColorIdx = 0;
+let seatTypes = ['human', 'bot', 'bot', 'bot']; // 'human', 'bot', 'off'
+
+// Match state
+let players = new Array(0);
+let currentTurn = 0;
+let diceValues =;
+let remainingDice = new Array(0);
+let selectedDieIdx = null;
+let validMoves = new Array(0);
+let doublesCount = 0;
+let jailTries = 0;
+let awaitingRoll = true;
+let isAnimating = false;
+
+const canvas = document.getElementById('parques-canvas');
+const ctx = canvas.getContext('2d');
+
+function syncSoundButton() {
+  const btn = document.getElementById('btn-sound');
+  if (btn) btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+}
+
+function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('tita_sound', String(soundEnabled));
+  syncSoundButton();
+  if (soundEnabled) playTone(520, 0.12);
+}
+
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+let confettiPieces = new Array(0);
+let confettiAnimId = null;
+
+function launchConfetti() {
+  if (!confettiCanvas || !confettiCtx) return;
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  confettiPieces = new Array(0);
+  const colors = ['#dc2626', '#2563eb', '#eab308', '#16a34a', '#a855f7', '#fb923c'];
+  for (let i = 0; i < 110; i++) {
+    confettiPieces.push({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 260,
+      w: 8 + Math.random() * 8,
+      h: 12 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 4.5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16
+    });
+  }
+  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+  animateConfetti();
+}
+
+function animateConfetti() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = confettiPieces.length - 1; i >= 0; i--) {
+    const p = confettiPieces[i];
+    p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+    if (p.y > confettiCanvas.height + 30) { confettiPieces.splice(i, 1); continue; }
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    confettiCtx.restore();
+  }
+  if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+}
+
+// --- SETUP SCREEN LOGIC ---
+function selectHumanColor(colorIdx) {
+  humanColorIdx = colorIdx;
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.dataset.color, 10) === colorIdx);
+  });
+  for (let i = 0; i < 4; i++) {
+    if (i === colorIdx) seatTypes[i] = 'human';
+    else if (seatTypes[i] === 'human') seatTypes[i] = 'bot';
+  }
+  playTone(480, 0.09);
+  renderSeatRows();
+}
+
+function cycleSeatType(idx) {
+  if (idx === humanColorIdx) return;
+  const order = ['bot', 'human', 'off'];
+  const next = order[(order.indexOf(seatTypes[idx]) + 1) % order.length];
+  seatTypes[idx] = next;
+  // Ensure at least 2 active players
+  const activeCount = seatTypes.filter(t => t !== 'off').length;
+  if (activeCount < 2) seatTypes[idx] = 'bot';
+  playTone(420, 0.08);
+  renderSeatRows();
+}
+
+function renderSeatRows() {
+  const container = document.getElementById('seat-rows');
+  container.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const meta = PLAYER_META[i];
+    const row = document.createElement('div');
+    row.className = 'seat-row';
+
+    const left = document.createElement('div');
+    left.innerHTML = `<span class="seat-dot" style="background:${meta.hex};"></span> ${meta.name}`;
+
+    const right = document.createElement('button');
+    right.type = 'button';
+    if (i === humanColorIdx) {
+      right.textContent = '👑 Tú (Jugador Principal)';
+      right.style.background = '#fef08a';
+      right.disabled = true;
+    } else if (seatTypes[i] === 'bot') {
+      right.textContent = '🤖 Computadora';
+    } else if (seatTypes[i] === 'human') {
+      right.textContent = '👤 Persona (en este iPad)';
+    } else {
+      right.textContent = '🚫 Vacío';
+      right.style.opacity = '0.6';
+    }
+    right.onclick = () => cycleSeatType(i);
+
+    row.appendChild(left);
+    row.appendChild(right);
+    container.appendChild(row);
+  }
+}
+
+function backToSetup() {
+  document.getElementById('win-overlay').style.display = 'none';
+  document.getElementById('game-arena').style.display = 'none';
+  document.getElementById('btn-setup').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'block';
+}
+
+// --- 68-SPACE PARQUES BOARD GEOMETRY (19x19 GRID) ---
+// Outer loop of 68 squares mapped around the cross arms
+const TRACK_COORDS = new Array(0);
+(function buildTrackCoords() {
+  // Bottom arm right column going up (0..7)
+  for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 10 });
+  // Right arm bottom row going right (8..15)
+  for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 10, c });
+  // Right arm end middle (16)
+  TRACK_COORDS.push({ r: 9, c: 18 });
+  // Right arm top row going left (17..24)
+  for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 8, c });
+  // Top arm right column going up (25..32)
+  for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 10 });
+  // Top arm end middle (33)
+  TRACK_COORDS.push({ r: 0, c: 9 });
+  // Top arm left column going down (34..41)
+  for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 8 });
+  // Left arm top row going left (42..49)
+  for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 8, c });
+  // Left arm end middle (50)
+  TRACK_COORDS.push({ r: 9, c: 0 });
+  // Left arm bottom row going right (51..58)
+  for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 10, c });
+  // Bottom arm left column going down (59..66)
+  for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 8 });
+  // Bottom arm end middle (67)
+  TRACK_COORDS.push({ r: 18, c: 9 });
+})();
+
+const HOME_LANES = [
+  // 0: Rojo (bottom up to center)
+  [17, 16, 15, 14, 13, 12, 11, 10].map(r => ({ r, c: 9 })),
+  // 1: Azul (right left to center)
+  [17, 16, 15, 14, 13, 12, 11, 10].map(c => ({ r: 9, c })),
+  // 2: Amarillo (top down to center)
+  [1, 2, 3, 4, 5, 6, 7, 8].map(r => ({ r, c: 9 })),
+  // 3: Verde (left right to center)
+  [1, 2, 3, 4, 5, 6, 7, 8].map(c => ({ r: 9, c }))
+];
+
+const JAIL_BASES = [
+  { r0: 11, c0: 11 }, // 0: Rojo (bottom-right)
+  { r0: 0,  c0: 11 }, // 1: Azul (top-right)
+  { r0: 0,  c0: 0  }, // 2: Amarillo (top-left)
+  { r0: 11, c0: 0  }  // 3: Verde (bottom-left)
+];
+
+
+
+      function startParquesMatch() {
+  players = new Array(0);
+  for (let i = 0; i < 4; i++) {
+    if (seatTypes[i] === 'off') continue;
+    players.push({
+      colorIdx: i,
+      type: seatTypes[i],
+      isMainHuman: i === humanColorIdx,
+      // Each piece: { id, state: 'jail' | 'track' | 'home' | 'goal', pos: number, steps: number }
+      pieces: [0, 1, 2, 3].map(pid => ({ id: pid, state: 'jail', pos: -1, steps: 0 }))
+    });
+  }
+
+  // Start with the human player's chosen color first!
+  currentTurn = Math.max(0, players.findIndex(p => p.isMainHuman));
+  doublesCount = 0;
+  jailTries = 0;
+  awaitingRoll = true;
+  remainingDice = new Array(0);
+  selectedDieIdx = null;
+  validMoves = new Array(0);
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('game-arena').style.display = 'grid';
+  document.getElementById('btn-setup').style.display = 'inline-block';
+
+  updateParquesUI('¡Listos! Toca "Lanzar Dados" para empezar.');
+  drawBoard();
+  scheduleBotIfNeeded();
+}
+
+function setStatus(msg) {
+  const el = document.getElementById('status-box');
+  if (el) el.textContent = msg;
+}
+
+function updateParquesUI(customStatus = null) {
+  const p = players[currentTurn];
+  const meta = PLAYER_META[p.colorIdx];
+  const banner = document.getElementById('turn-banner');
+  banner.style.background = meta.hex;
+  banner.style.color = p.colorIdx === 2 ? '#422006' : '#ffffff';
+  const roleTag = p.isMainHuman ? '(Tú)' : p.type === 'bot' ? '(Bot 🤖)' : '(Persona)';
+  banner.textContent = `Turno: ${meta.name} ${roleTag}`;
+
+  if (customStatus) setStatus(customStatus);
+
+  const rollBtn = document.getElementById('btn-roll');
+  rollBtn.disabled = !(awaitingRoll && p.type === 'human' && !isAnimating);
+
+  for (let d = 0; d < 2; d++) {
+    const dieEl = document.getElementById(`die-${d}`);
+    if (diceValues[d] === 0) {
+      dieEl.textContent = '🎲';
+      dieEl.className = 'die-box';
+    } else {
+      dieEl.textContent = String(diceValues[d]);
+      const isAvail = remainingDice.some(rd => rd.dieIdx === d);
+      dieEl.className = 'die-box' + (!isAvail ? ' used-die' : (selectedDieIdx === d ? ' active-die' : ''));
+    }
+  }
+
+  // Render move chips (individual dice or combined sum)
+  const pillsEl = document.getElementById('move-pills');
+  pillsEl.innerHTML = '';
+  if (!awaitingRoll && p.type === 'human' && remainingDice.length > 0) {
+    remainingDice.forEach((rd) => {
+      const chip = document.createElement('div');
+      chip.className = 'move-chip' + (selectedDieIdx === rd.dieIdx ? ' selected' : '');
+      chip.textContent = rd.label || `Mover ${rd.val}`;
+      chip.onclick = () => selectDieOption(rd.dieIdx);
+      pillsEl.appendChild(chip);
+    });
+  }
+
+  // Update scoreboard
+  const scoreEl = document.getElementById('score-list');
+  scoreEl.innerHTML = '';
+  players.forEach((pl) => {
+    const m = PLAYER_META[pl.colorIdx];
+    const inGoal = pl.pieces.filter(pc => pc.state === 'goal').length;
+    const inJail = pl.pieces.filter(pc => pc.state === 'jail').length;
+    const item = document.createElement('div');
+    item.className = 'score-item';
+    item.innerHTML = `<span><span class="seat-dot" style="background:${m.hex};"></span>${m.name}</span><span>👑 ${inGoal}/4 • 🔒 ${inJail}</span>`;
+    scoreEl.appendChild(item);
+  });
+}
+
+function getMovesForStep(player, stepVal) {
+  const moves = new Array(0);
+  const meta = PLAYER_META[player.colorIdx];
+
+  player.pieces.forEach((pc) => {
+    if (pc.state === 'jail' || pc.state === 'goal') return;
+
+    if (pc.state === 'track') {
+      const nextSteps = pc.steps + stepVal;
+      if (nextSteps <= 63) {
+        const nextPos = (meta.salida + nextSteps) % 68;
+        moves.push({ pieceId: pc.id, stepVal, targetState: 'track', targetPos: nextPos, targetSteps: nextSteps });
+      } else {
+        const homeIdx = nextSteps - 64; // 0..6 = home lane, 7 = Cielo (goal)!
+        if (homeIdx === 7) {
+          moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: nextSteps });
+        } else if (homeIdx < 7) {
+          moves.push({ pieceId: pc.id, stepVal, targetState: 'home', targetPos: homeIdx, targetSteps: nextSteps });
+        }
+      }
+    } else if (pc.state === 'home') {
+      const nextHome = pc.pos + stepVal;
+      if (nextHome === 7) {
+        moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: pc.steps + stepVal });
+      } else if (nextHome < 7) {
+        moves.push({ pieceId: pc.id, stepVal, targetState: 'home', targetPos: nextHome, targetSteps: pc.steps + stepVal });
+      }
+    }
+  });
+  return moves;
+}
+
+function refreshValidMoves() {
+  const p = players[currentTurn];
+  if (remainingDice.length === 0) {
+    validMoves = new Array(0);
+    return;
+  }
+  if (selectedDieIdx === null || !remainingDice.some(rd => rd.dieIdx === selectedDieIdx)) {
+    selectedDieIdx = remainingDice[0].dieIdx;
+  }
+  const activeDie = remainingDice.find(rd => rd.dieIdx === selectedDieIdx);
+  validMoves = activeDie ? getMovesForStep(p, activeDie.val) : new Array(0);
+
+  // If current selected die has no valid moves, switch automatically to another die that does
+  if (validMoves.length === 0) {
+    for (const rd of remainingDice) {
+      const altMoves = getMovesForStep(p, rd.val);
+      if (altMoves.length > 0) {
+        selectedDieIdx = rd.dieIdx;
+        validMoves = altMoves;
+        break;
+      }
+    }
+  }
+}
+
+function selectDieOption(dieIdx) {
+  if (awaitingRoll || players[currentTurn].type !== 'human') return;
+  if (!remainingDice.some(rd => rd.dieIdx === dieIdx)) return;
+  selectedDieIdx = dieIdx;
+  playTone(460, 0.08);
+  refreshValidMoves();
+  updateParquesUI();
+  drawBoard();
+}
+
+function rollDice() {
+  if (!awaitingRoll || isAnimating) return;
+  const p = players[currentTurn];
+  const meta = PLAYER_META[p.colorIdx];
+  isAnimating = true;
+
+  document.getElementById('die-0').classList.add('rolling');
+  document.getElementById('die-1').classList.add('rolling');
+  playTone(360, 0.1, 'triangle', 0);
+  playTone(480, 0.12, 'triangle', 0.1);
+
+  setTimeout(() => {
+    document.getElementById('die-0').classList.remove('rolling');
+    document.getElementById('die-1').classList.remove('rolling');
+    isAnimating = false;
+
+    const d1 = 1 + Math.floor(Math.random() * 6);
+    const d2 = 1 + Math.floor(Math.random() * 6);
+    diceValues = [d1, d2];
+    const isDoubles = d1 === d2;
+
+    if (isDoubles) doublesCount++;
+    else doublesCount = 0;
+
+    // 3 consecutive doubles rule: sends furthest piece back to jail
+    if (doublesCount >= 3) {
+      doublesCount = 0;
+      const activePcs = p.pieces.filter(pc => pc.state === 'track' || pc.state === 'home');
+      if (activePcs.length > 0) {
+        activePcs.sort((a, b) => b.steps - a.steps);
+        activePcs[0].state = 'jail';
+        activePcs[0].pos = -1;
+        activePcs[0].steps = 0;
+      }
+      playTone(200, 0.25, 'sawtooth');
+      awaitingRoll = true;
+      remainingDice = new Array(0);
+      advanceTurn(`¡3 Pares seguidos! Una ficha de ${meta.name} vuelve a la cárcel.`);
+      return;
+    }
+
+    const jailed = p.pieces.filter(pc => pc.state === 'jail');
+    const allInJail = jailed.length === 4;
+
+    if (isDoubles && jailed.length > 0) {
+      // Colombian Parques: 1-1 or 6-6 frees 2 pieces; other doubles free 1 piece!
+      const toRelease = (d1 === 1 || d1 === 6) ? Math.min(2, jailed.length) : 1;
+      for (let r = 0; r < toRelease; r++) {
+        jailed[r].state = 'track';
+        jailed[r].pos = meta.salida;
+        jailed[r].steps = 0;
+      }
+      playTone(660, 0.16, 'triangle');
+      jailTries = 0;
+
+      // If 2 pieces were released from 1-1 or 6-6, player gets an extra roll right away!
+      if (toRelease === 2) {
+        awaitingRoll = true;
+        remainingDice = new Array(0);
+        updateParquesUI(`¡Pares de ${d1}! Salen 2 fichas de ${meta.name}. ¡Lanza de nuevo!`);
+        drawBoard();
+        scheduleBotIfNeeded();
+        return;
+      }
+    } else if (allInJail && !isDoubles) {
+      jailTries++;
+      if (jailTries < 3) {
+        awaitingRoll = true;
+        remainingDice = new Array(0);
+        updateParquesUI(`Sacaste ${d1} y ${d2}. Intento ${jailTries} de 3 para sacar pares.`);
+        drawBoard();
+        scheduleBotIfNeeded();
+        return;
+      } else {
+        jailTries = 0;
+        advanceTurn(`No salieron pares en 3 intentos. Pasa el turno.`);
+        return;
+      }
+    }
+
+    awaitingRoll = false;
+    remainingDice = [
+      { dieIdx: 0, val: d1, label: `Dado ${d1}` },
+      { dieIdx: 1, val: d2, label: `Dado ${d2}` }
+    ];
+    selectedDieIdx = 0;
+    refreshValidMoves();
+
+    if (validMoves.length === 0) {
+      remainingDice = new Array(0);
+      awaitingRoll = true;
+      if (isDoubles) {
+        updateParquesUI(`Sacaste pares (${d1}-${d2}), sin movimientos. ¡Lanza otra vez!`);
+        drawBoard();
+        scheduleBotIfNeeded();
+      } else {
+        advanceTurn(`Sacaste ${d1} y ${d2}, no hay jugadas posibles.`);
+      }
+      return;
+    }
+
+    updateParquesUI(`Sacaste ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Toca una ficha iluminada.`);
+    drawBoard();
+    scheduleBotIfNeeded();
+  }, 360);
+}
+
+
+      function executeMove(move) {
+  const p = players[currentTurn];
+  const meta = PLAYER_META[p.colorIdx];
+  const pc = p.pieces.find(item => item.id === move.pieceId);
+  if (!pc) return;
+
+  pc.state = move.targetState;
+  pc.pos = move.targetPos;
+  pc.steps = move.targetSteps;
+
+  // Consume the used die
+  const usedIdx = remainingDice.findIndex(rd => rd.dieIdx === selectedDieIdx);
+  if (usedIdx !== -1) remainingDice.splice(usedIdx, 1);
+
+  let statusNote = '';
+
+  // Check for Captures ("¡Comido!") on non-safe track squares
+  if (pc.state === 'track' && !SAFE_SQUARES.has(pc.pos)) {
+    let capturedSomeone = false;
+    players.forEach((other) => {
+      if (other.colorIdx === p.colorIdx) return;
+      other.pieces.forEach((opc) => {
+        if (opc.state === 'track' && opc.pos === pc.pos) {
+          opc.state = 'jail';
+          opc.pos = -1;
+          opc.steps = 0;
+          capturedSomeone = true;
+        }
+      });
+    });
+    if (capturedSomeone) {
+      playTone(780, 0.18, 'triangle');
+      remainingDice.push({ dieIdx: 99, val: 20, label: '¡Bono +20!' });
+      statusNote = `¡${meta.name} comió ficha! Ganaste +20 pasos extra.`;
+    }
+  }
+
+  // Check if piece reached Cielo (goal)
+  if (pc.state === 'goal') {
+    playTone(659.25, 0.15, 'triangle', 0);
+    playTone(880, 0.22, 'triangle', 0.1);
+    remainingDice.push({ dieIdx: 98, val: 10, label: '¡Bono Cielo +10!' });
+    statusNote = `¡Una ficha de ${meta.name} llegó al Cielo! Ganaste +10 pasos.`;
+  } else if (!statusNote) {
+    playTone(500, 0.1);
+  }
+
+  // Check Victory (all 4 pieces in Cielo)
+  if (p.pieces.every(item => item.state === 'goal')) {
+    playTone(523.25, 0.15, 'triangle', 0.05);
+    playTone(659.25, 0.15, 'triangle', 0.18);
+    playTone(783.99, 0.28, 'triangle', 0.32);
+    launchConfetti();
+    document.getElementById('win-title').textContent = `¡${meta.name} Gana el Parqués! 🏆`;
+    document.getElementById('win-msg').textContent = `¡Excelente partida! ${meta.name} llevó sus 4 fichas al Cielo.`;
+    document.getElementById('win-overlay').style.display = 'flex';
+    drawBoard();
+    return;
+  }
+
+  refreshValidMoves();
+
+  if (remainingDice.length > 0 && validMoves.length > 0) {
+    updateParquesUI(statusNote || 'Elige tu siguiente movimiento.');
+    drawBoard();
+    scheduleBotIfNeeded();
+    return;
+  }
+
+  // Turn finished for current dice
+  remainingDice = new Array(0);
+  validMoves = new Array(0);
+  awaitingRoll = true;
+  const isDoubles = diceValues[0] === diceValues[1] && diceValues[0] > 0;
+
+  if (isDoubles) {
+    updateParquesUI(statusNote ? `${statusNote} ¡Además sacaste pares, lanza otra vez!` : `¡Sacaste pares! ${meta.name} lanza de nuevo.`);
+    drawBoard();
+    scheduleBotIfNeeded();
+  } else {
+    advanceTurn(statusNote);
+  }
+}
+
+function advanceTurn(prefixMsg = '') {
+  doublesCount = 0;
+  jailTries = 0;
+  awaitingRoll = true;
+  diceValues =;
+  remainingDice = new Array(0);
+  validMoves = new Array(0);
+  currentTurn = (currentTurn + 1) % players.length;
+  const nextMeta = PLAYER_META[players[currentTurn].colorIdx];
+  updateParquesUI(`${prefixMsg ? prefixMsg + ' • ' : ''}Turno de ${nextMeta.name}.`);
+  drawBoard();
+  scheduleBotIfNeeded();
+}
+
+function scheduleBotIfNeeded() {
+  const p = players[currentTurn];
+  if (!p || p.type !== 'bot') return;
+
+  setTimeout(() => {
+    if (players[currentTurn].type !== 'bot') return;
+    if (awaitingRoll) {
+      rollDice();
+    } else if (validMoves.length > 0) {
+      // Smart Bot priority: Reach Goal > Capture Opponent > Enter Home Lane > Advance Furthest
+      let bestMove = validMoves[0];
+      let bestScore = -999;
+      for (const m of validMoves) {
+        let score = m.targetSteps;
+        if (m.targetState === 'goal') score += 500;
+        if (m.targetState === 'home') score += 120;
+        if (m.targetState === 'track' && !SAFE_SQUARES.has(m.targetPos)) {
+          const canEat = players.some(o => o.colorIdx !== p.colorIdx && o.pieces.some(opc => opc.state === 'track' && opc.pos === m.targetPos));
+          if (canEat) score += 300;
+        }
+        if (score > bestScore) { bestScore = score; bestMove = m; }
+      }
+      executeMove(bestMove);
+    }
+  }, 750);
+}
+
+// --- CANVAS BOARD RENDERING & TAP HANDLING ---
+function getPiecePixelCoords(player, pc, slotOffset = 0) {
+  const cell = canvas.width / 19;
+  const shift = (slotOffset - 0.5) * (cell * 0.24);
+
+  if (pc.state === 'jail') {
+    const base = JAIL_BASES[player.colorIdx];
+    const subR = pc.id < 2 ? 2.5 : 5.5;
+    const subC = pc.id % 2 === 0 ? 2.5 : 5.5;
+    return { x: (base.c0 + subC) * cell, y: (base.r0 + subR) * cell };
+  }
+  if (pc.state === 'goal') {
+    const offsets = [
+      { dx: 0, dy: 0.7 },   // Rojo bottom
+      { dx: 0.7, dy: 0 },   // Azul right
+      { dx: 0, dy: -0.7 },  // Amarillo top
+      { dx: -0.7, dy: 0 }   // Verde left
+    ];
+    const o = offsets[player.colorIdx];
+    return { x: (9.5 + o.dx + shift * 0.02) * cell, y: (9.5 + o.dy + shift * 0.02) * cell };
+  }
+  if (pc.state === 'home') {
+    const coord = HOME_LANES[player.colorIdx][pc.pos];
+    return { x: (coord.c + 0.5) * cell + shift, y: (coord.r + 0.5) * cell + shift };
+  }
+  const coord = TRACK_COORDS[pc.pos];
+  return { x: (coord.c + 0.5) * cell + shift, y: (coord.r + 0.5) * cell + shift };
+}
+
+function drawBoard() {
+  const W = canvas.width;
+  const cell = W / 19;
+  ctx.clearRect(0, 0, W, W);
+
+  // 1. Draw 4 Corner Jail Bases
+  JAIL_BASES.forEach((b, idx) => {
+    const meta = PLAYER_META[idx];
+    ctx.fillStyle = meta.hex;
+    ctx.fillRect(b.c0 * cell, b.r0 * cell, 8 * cell, 8 * cell);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect((b.c0 + 1.2) * cell, (b.r0 + 1.2) * cell, 5.6 * cell, 5.6 * cell);
+  });
+
+  // 2. Draw 68 Outer Track Squares
+  TRACK_COORDS.forEach((pt, idx) => {
+    const x = pt.c * cell;
+    const y = pt.r * cell;
+    if (SALIDA_MAP[idx] !== undefined) {
+      ctx.fillStyle = PLAYER_META[SALIDA_MAP[idx]].hex;
+    } else if (SAFE_SQUARES.has(idx)) {
+      ctx.fillStyle = '#fde68a';
+    } else {
+      ctx.fillStyle = '#ffffff';
+    }
+    ctx.fillRect(x, y, cell, cell);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, cell, cell);
+
+    if (SAFE_SQUARES.has(idx)) {
+      ctx.fillStyle = SALIDA_MAP[idx] !== undefined ? '#ffffff' : '#b45309';
+      ctx.font = `bold ${Math.floor(cell * 0.46)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(SALIDA_MAP[idx] !== undefined ? '★' : '☀', x + cell / 2, y + cell / 2 + 1);
+    }
+  });
+
+  // 3. Draw 4 Colored Home Lanes
+  HOME_LANES.forEach((lane, pIdx) => {
+    const meta = PLAYER_META[pIdx];
+    lane.forEach((pt) => {
+      ctx.fillStyle = meta.light;
+      ctx.fillRect(pt.c * cell, pt.r * cell, cell, cell);
+      ctx.strokeStyle = meta.hex;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pt.c * cell, pt.r * cell, cell, cell);
+    });
+  });
+
+  // 4. Center Crown Goal ("Cielo")
+  const c0 = 8 * cell;
+  const cSize = 3 * cell;
+  const tris = [
+    { idx: 0, pts: [[c0, c0 + cSize], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
+    { idx: 1, pts: [[c0 + cSize, c0], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
+    { idx: 2, pts: [[c0, c0], [c0 + cSize, c0], [c0 + cSize / 2, c0 + cSize / 2]] },
+    { idx: 3, pts: [[c0, c0], [c0, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] }
+  ];
+  tris.forEach(t => {
+    ctx.fillStyle = PLAYER_META[t.idx].hex;
+    ctx.beginPath();
+    ctx.moveTo(t.pts[0][0], t.pts[0][1]);
+    ctx.lineTo(t.pts[1][0], t.pts[1][1]);
+    ctx.lineTo(t.pts[2][0], t.pts[2][1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // 5. Draw All Player Pieces (Highlighting Movable Pieces!)
+  const activePlayer = players[currentTurn];
+  const movableIds = new Set(
+    (!awaitingRoll && activePlayer && activePlayer.type === 'human')
+      ? validMoves.map(m => m.pieceId)
+      : []
+  );
+
+  players.forEach((pl) => {
+    const meta = PLAYER_META[pl.colorIdx];
+    pl.pieces.forEach((pc, idx) => {
+      const pos = getPiecePixelCoords(pl, pc, idx % 2);
+      const isMovable = activePlayer && pl.colorIdx === activePlayer.colorIdx && movableIds.has(pc.id);
+      const radius = cell * 0.36;
+
+      ctx.save();
+      if (isMovable) {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius + 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = meta.hex;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.arc(pos.x - radius * 0.28, pos.y - radius * 0.28, radius * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  });
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const activePlayer = players[currentTurn];
+  if (!activePlayer || activePlayer.type !== 'human' || awaitingRoll || validMoves.length === 0) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const px = (e.clientX - rect.left) * scaleX;
+  const py = (e.clientY - rect.top) * scaleY;
+
+  let chosenMove = null;
+  let bestDist = (canvas.width / 19) * 0.85;
+
+  for (const m of validMoves) {
+    const pc = activePlayer.pieces.find(item => item.id === m.pieceId);
+    if (!pc) continue;
+    const pos = getPiecePixelCoords(activePlayer, pc, pc.id % 2);
+    const d = Math.hypot(pos.x - px, pos.y - py);
+    if (d < bestDist) {
+      bestDist = d;
+      chosenMove = m;
+    }
+  }
+
+  if (chosenMove) executeMove(chosenMove);
+});
+
+syncSoundButton();
+renderSeatRows();
+</script>
+</body>
+</html>
+
