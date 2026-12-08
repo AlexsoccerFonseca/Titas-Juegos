@@ -107,6 +107,11 @@
     position: absolute; right: -10px; top: -10px; font-size: 108px;
     opacity: 0.13; transform: rotate(12deg); pointer-events: none;
   }
+   .card-parques {
+    background: linear-gradient(155deg, #7f1d1d 0%, #b45309 55%, #ca8a04 100%);
+    border-color: rgba(253, 224, 71, 0.55);
+  }
+
   .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; z-index: 2; }
   .card-icon {
     width: 78px; height: 78px; border-radius: 24px; display: flex; align-items: center; justify-content: center;
@@ -556,13 +561,31 @@
     </div>
 
 
-       <!-- Juego 5: Parqués Colombiano -->
+           <!-- Juego 5: Parqués Colombiano -->
     <a class="game-card card-parques" href="parques.html">
-      <div class="card-icon-wrap" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.25), rgba(234, 179, 8, 0.25));">🎲</div>
-      <div class="card-title">Parqués</div>
-      <div class="card-desc">Clásico juego de mesa colombiano: elige tu color, lanza los dados y lleva tus 4 fichas al Cielo.</div>
-      <div class="card-badge" style="color: #fde047; border-color: rgba(253, 224, 71, 0.4);">1 a 4 Jugadores • ¡Nuevo!</div>
+      <div class="card-top">
+        <div class="card-icon" style="background: linear-gradient(135deg, #ef4444, #eab308);">
+          <svg viewBox="0 0 80 80" width="54" height="54">
+            <rect x="10" y="10" width="25" height="25" rx="6" fill="#eab308" stroke="#fff" stroke-width="2.5"/>
+            <rect x="45" y="10" width="25" height="25" rx="6" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+            <rect x="10" y="45" width="25" height="25" rx="6" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+            <rect x="45" y="45" width="25" height="25" rx="6" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>
+            <rect x="26" y="26" width="28" height="28" rx="7" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="34" cy="34" r="2.5" fill="#0f172a"/>
+            <circle cx="46" cy="34" r="2.5" fill="#0f172a"/>
+            <circle cx="40" cy="40" r="2.5" fill="#0f172a"/>
+            <circle cx="34" cy="46" r="2.5" fill="#0f172a"/>
+            <circle cx="46" cy="46" r="2.5" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div class="card-badge">1–4 Jugadores</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Parqués</div>
+        <div class="card-desc">Clásico juego de mesa colombiano: elige tu color, lanza los dados y lleva tus 4 fichas al Cielo.</div>
+      </div>
     </a>
+
 
 
   </div>
