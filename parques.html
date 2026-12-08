@@ -79,14 +79,23 @@
   }
   @media (max-width: 920px) { .game-arena { grid-template-columns: 1fr; } }
 
-  .board-panel {
-    background: #fffbeb; border: 4px solid #92400e; border-radius: 26px;
-    padding: 12px; box-shadow: 0 16px 40px rgba(120, 53, 15, 0.28);
-    display: flex; justify-content: center; align-items: center;
+    .board-panel {
+    background: linear-gradient(145deg, #78350f, #451a03);
+    border: 5px solid #d97706;
+    border-radius: 28px;
+    padding: 14px;
+    box-shadow: 0 18px 44px rgba(69, 26, 3, 0.38), inset 0 2px 6px rgba(254, 243, 199, 0.25);
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
   canvas#parques-canvas {
-    width: 100%; max-width: 720px; height: auto; border-radius: 18px;
-    touch-action: manipulation; background: #fefce8;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    border-radius: 18px;
+    touch-action: manipulation;
+    background: #fffbeb;
   }
 
   .side-panel {
@@ -234,19 +243,21 @@
 
 
 
-
-   <script>
-
-    
+<script>
+// Authentic Colombian Parqués 68-space quadrant offsets (each quadrant = 17 squares):
+// Square 0 (5th square from outer edge) = SALIDA
+// Square 7 (7 steps after Salida) = SEGURO
+// Square 12 (12 steps after Salida, entrance to Home Lane) = SEGURO
 const PLAYER_META = [
-  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 0,  entry: 63 },
-  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 17, entry: 12 },
-  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 34, entry: 29 },
-  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 51, entry: 46 }
+  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 4,  entry: 67 },
+  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 21, entry: 16 },
+  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 38, entry: 33 },
+  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 55, entry: 50 }
 ];
 
-const SAFE_SQUARES = new Set([0, 7, 12, 17, 24, 29, 34, 41, 46, 51, 58, 63]);
-const SALIDA_MAP = { 0: 0, 17: 1, 34: 2, 51: 3 };
+// Exact Colombian Safe Squares: Salidas (4, 21, 38, 55) + Seguros (11, 16, 28, 33, 45, 50, 62, 67)
+const SAFE_SQUARES = new Set([4, 11, 16, 21, 28, 33, 38, 45, 50, 55, 62, 67]);
+const SALIDA_MAP = { 4: 0, 21: 1, 38: 2, 55: 3 };
 
 let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
@@ -256,7 +267,7 @@ let seatTypes = ['human', 'bot', 'bot', 'bot'];
 
 let players = new Array(0);
 let currentTurn = 0;
-let diceValues =new Array(2).fill(0);;
+let diceValues = new Array(2).fill(0);
 let remainingDice = new Array(0);
 let selectedDieIdx = null;
 let validMoves = new Array(0);
@@ -264,6 +275,7 @@ let doublesCount = 0;
 let jailTries = 0;
 let awaitingRoll = true;
 let isAnimating = false;
+let hoppingPiece = null; // { colorIdx, pieceId, x, y } during hop animation
 
 const canvas = document.getElementById('parques-canvas');
 const ctx = canvas.getContext('2d');
@@ -360,8 +372,7 @@ function cycleSeatType(idx) {
   const order = ['bot', 'human', 'off'];
   const next = order[(order.indexOf(seatTypes[idx]) + 1) % order.length];
   seatTypes[idx] = next;
-  const activeCount = seatTypes.filter(t => t !== 'off').length;
-  if (activeCount < 2) seatTypes[idx] = 'bot';
+  if (seatTypes.filter(t => t !== 'off').length < 2) seatTypes[idx] = 'bot';
   playTone(420, 0.08);
   renderSeatRows();
 }
@@ -406,19 +417,33 @@ function backToSetup() {
   document.getElementById('setup-screen').style.display = 'block';
 }
 
+// --- BALANCED 19x19 BOARD WITH COMPACT 6x6 JAILS & WIDE PATH ARMS ---
+// Arms span 7 cells wide (cols 6..12 and rows 6..12), giving huge, roomy squares!
 const TRACK_COORDS = new Array(0);
 (function buildTrackCoords() {
-  for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 10 });
-  for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 10, c });
+  // Bottom arm right column going up (0..7) -> index 4 is Rojo SALIDA!
+  for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 12 });
+  // Right arm bottom row going right (8..15) -> index 11 is SEGURO!
+  for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 12, c });
+  // Right arm outer middle (16) -> SEGURO & Azul Home Entrance!
   TRACK_COORDS.push({ r: 9, c: 18 });
-  for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 8, c });
-  for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 10 });
+  // Right arm top row going left (17..24) -> index 21 is Azul SALIDA!
+  for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 6, c });
+  // Top arm right column going up (25..32) -> index 28 is SEGURO!
+  for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 12 });
+  // Top arm outer middle (33) -> SEGURO & Amarillo Home Entrance!
   TRACK_COORDS.push({ r: 0, c: 9 });
-  for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 8 });
-  for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 8, c });
+  // Top arm left column going down (34..41) -> index 38 is Amarillo SALIDA!
+  for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 6 });
+  // Left arm top row going left (42..49) -> index 45 is SEGURO!
+  for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 6, c });
+  // Left arm outer middle (50) -> SEGURO & Verde Home Entrance!
   TRACK_COORDS.push({ r: 9, c: 0 });
-  for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 10, c });
-  for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 8 });
+  // Left arm bottom row going right (51..58) -> index 55 is Verde SALIDA!
+  for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 12, c });
+  // Bottom arm left column going down (59..66) -> index 62 is SEGURO!
+  for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 6 });
+  // Bottom arm outer middle (67) -> SEGURO & Rojo Home Entrance!
   TRACK_COORDS.push({ r: 18, c: 9 });
 })();
 
@@ -429,15 +454,17 @@ const HOME_LANES = [
   [1, 2, 3, 4, 5, 6, 7, 8].map(c => ({ r: 9, c }))
 ];
 
+// Compact 6x6 Corner Jails leaving roomy 7-cell-wide cross arms!
 const JAIL_BASES = [
-  { r0: 11, c0: 11 },
-  { r0: 0,  c0: 11 },
-  { r0: 0,  c0: 0  },
-  { r0: 11, c0: 0  }
+  { r0: 13, c0: 13 }, // Rojo
+  { r0: 0,  c0: 13 }, // Azul
+  { r0: 0,  c0: 0  }, // Amarillo
+  { r0: 13, c0: 0  }  // Verde
 ];
 
 
-    function startParquesMatch() {
+
+ function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
@@ -457,12 +484,13 @@ const JAIL_BASES = [
   remainingDice = new Array(0);
   selectedDieIdx = null;
   validMoves = new Array(0);
+  hoppingPiece = null;
 
   document.getElementById('setup-screen').style.display = 'none';
   document.getElementById('game-arena').style.display = 'grid';
   document.getElementById('btn-setup').style.display = 'inline-block';
 
-  updateParquesUI('¡Listos! Toca "Lanzar Dados" para empezar.');
+  updateParquesUI('¡Listos! Tienes 3 intentos para sacar pares y salir de la cárcel.');
   drawBoard();
   scheduleBotIfNeeded();
 }
@@ -486,6 +514,13 @@ function updateParquesUI(customStatus = null) {
   const rollBtn = document.getElementById('btn-roll');
   rollBtn.disabled = !(awaitingRoll && p.type === 'human' && !isAnimating);
 
+  const allInJail = p.pieces.every(pc => pc.state === 'jail');
+  if (awaitingRoll && allInJail) {
+    rollBtn.textContent = `🎲 Lanzar Dados (Intento ${jailTries + 1}/3)`;
+  } else {
+    rollBtn.textContent = '🎲 Lanzar Dados';
+  }
+
   for (let d = 0; d < 2; d++) {
     const dieEl = document.getElementById(`die-${d}`);
     if (diceValues[d] === 0) {
@@ -493,14 +528,14 @@ function updateParquesUI(customStatus = null) {
       dieEl.className = 'die-box';
     } else {
       dieEl.textContent = String(diceValues[d]);
-      const isAvail = remainingDice.some(rd => rd.dieIdx === d);
+      const isAvail = remainingDice.some(rd => rd.dieIdx === d || rd.dieIdx === 2);
       dieEl.className = 'die-box' + (!isAvail ? ' used-die' : (selectedDieIdx === d ? ' active-die' : ''));
     }
   }
 
   const pillsEl = document.getElementById('move-pills');
   pillsEl.innerHTML = '';
-  if (!awaitingRoll && p.type === 'human' && remainingDice.length > 0) {
+  if (!awaitingRoll && p.type === 'human' && remainingDice.length > 0 && !isAnimating) {
     remainingDice.forEach((rd) => {
       const chip = document.createElement('div');
       chip.className = 'move-chip' + (selectedDieIdx === rd.dieIdx ? ' selected' : '');
@@ -580,7 +615,7 @@ function refreshValidMoves() {
 }
 
 function selectDieOption(dieIdx) {
-  if (awaitingRoll || players[currentTurn].type !== 'human') return;
+  if (awaitingRoll || isAnimating || players[currentTurn].type !== 'human') return;
   if (!remainingDice.some(rd => rd.dieIdx === dieIdx)) return;
   selectedDieIdx = dieIdx;
   playTone(460, 0.08);
@@ -669,7 +704,8 @@ function rollDice() {
     awaitingRoll = false;
     remainingDice = [
       { dieIdx: 0, val: d1, label: `Dado ${d1}` },
-      { dieIdx: 1, val: d2, label: `Dado ${d2}` }
+      { dieIdx: 1, val: d2, label: `Dado ${d2}` },
+      { dieIdx: 2, val: d1 + d2, label: `Mover ${d1 + d2}` }
     ];
     selectedDieIdx = 0;
     refreshValidMoves();
@@ -692,23 +728,69 @@ function rollDice() {
     scheduleBotIfNeeded();
   }, 360);
 }
+function buildHopWaypoints(player, pc, move) {
+  const meta = PLAYER_META[player.colorIdx];
+  const pts = new Array(0);
+  let curSteps = pc.steps;
 
+  for (let s = 1; s <= move.stepVal; s++) {
+    const nextSteps = curSteps + s;
+    if (nextSteps <= 63) {
+      const posIdx = (meta.salida + nextSteps) % 68;
+      pts.push({ state: 'track', pos: posIdx });
+    } else {
+      const homeIdx = nextSteps - 64;
+      if (homeIdx === 7) pts.push({ state: 'goal', pos: 7 });
+      else pts.push({ state: 'home', pos: homeIdx });
+    }
+  }
+  return pts;
+}
 
-    function executeMove(move) {
+function executeMove(move) {
+  if (isAnimating) return;
   const p = players[currentTurn];
   const meta = PLAYER_META[p.colorIdx];
   const pc = p.pieces.find(item => item.id === move.pieceId);
   if (!pc) return;
 
+  const waypoints = buildHopWaypoints(p, pc, move);
+  isAnimating = true;
+  updateParquesUI();
+
+  let stepIdx = 0;
+  function hopNext() {
+    if (stepIdx < waypoints.length) {
+      const wp = waypoints[stepIdx];
+      pc.state = wp.state;
+      pc.pos = wp.pos;
+      playTone(420 + stepIdx * 35, 0.06, 'sine');
+      drawBoard();
+      stepIdx++;
+      setTimeout(hopNext, 95);
+    } else {
+      isAnimating = false;
+      finishMoveAfterHop(p, meta, pc, move);
+    }
+  }
+  hopNext();
+}
+
+function finishMoveAfterHop(p, meta, pc, move) {
   pc.state = move.targetState;
   pc.pos = move.targetPos;
   pc.steps = move.targetSteps;
 
-  const usedIdx = remainingDice.findIndex(rd => rd.dieIdx === selectedDieIdx);
-  if (usedIdx !== -1) remainingDice.splice(usedIdx, 1);
+  // Consume used die (if combined dieIdx === 2 was used, consume both die 0 and die 1!)
+  if (selectedDieIdx === 2) {
+    remainingDice = remainingDice.filter(rd => rd.dieIdx !== 0 && rd.dieIdx !== 1 && rd.dieIdx !== 2);
+  } else {
+    remainingDice = remainingDice.filter(rd => rd.dieIdx !== selectedDieIdx && rd.dieIdx !== 2);
+  }
 
   let statusNote = '';
 
+  // Check for Captures ("¡Comido!") on non-safe track squares
   if (pc.state === 'track' && !SAFE_SQUARES.has(pc.pos)) {
     let capturedSomeone = false;
     players.forEach((other) => {
@@ -729,15 +811,15 @@ function rollDice() {
     }
   }
 
+  // Check if piece reached Cielo (goal)
   if (pc.state === 'goal') {
     playTone(659.25, 0.15, 'triangle', 0);
     playTone(880, 0.22, 'triangle', 0.1);
     remainingDice.push({ dieIdx: 98, val: 10, label: '¡Bono Cielo +10!' });
     statusNote = `¡Una ficha de ${meta.name} llegó al Cielo! Ganaste +10 pasos.`;
-  } else if (!statusNote) {
-    playTone(500, 0.1);
   }
 
+  // Check Victory
   if (p.pieces.every(item => item.state === 'goal')) {
     playTone(523.25, 0.15, 'triangle', 0.05);
     playTone(659.25, 0.15, 'triangle', 0.18);
@@ -789,10 +871,10 @@ function advanceTurn(prefixMsg = '') {
 
 function scheduleBotIfNeeded() {
   const p = players[currentTurn];
-  if (!p || p.type !== 'bot') return;
+  if (!p || p.type !== 'bot' || isAnimating) return;
 
   setTimeout(() => {
-    if (players[currentTurn].type !== 'bot') return;
+    if (players[currentTurn].type !== 'bot' || isAnimating) return;
     if (awaitingRoll) {
       rollDice();
     } else if (validMoves.length > 0) {
@@ -810,25 +892,26 @@ function scheduleBotIfNeeded() {
       }
       executeMove(bestMove);
     }
-  }, 750);
+  }, 680);
 }
 
-function getPiecePixelCoords(player, pc, slotOffset = 0) {
+
+ function getPiecePixelCoords(player, pc, slotOffset = 0) {
   const cell = canvas.width / 19;
-  const shift = (slotOffset - 0.5) * (cell * 0.24);
+  const shift = (slotOffset - 0.5) * (cell * 0.28);
 
   if (pc.state === 'jail') {
     const base = JAIL_BASES[player.colorIdx];
-    const subR = pc.id < 2 ? 2.5 : 5.5;
-    const subC = pc.id % 2 === 0 ? 2.5 : 5.5;
+    const subR = pc.id < 2 ? 1.8 : 4.2;
+    const subC = pc.id % 2 === 0 ? 1.8 : 4.2;
     return { x: (base.c0 + subC) * cell, y: (base.r0 + subR) * cell };
   }
   if (pc.state === 'goal') {
     const offsets = [
-      { dx: 0, dy: 0.7 },
-      { dx: 0.7, dy: 0 },
-      { dx: 0, dy: -0.7 },
-      { dx: -0.7, dy: 0 }
+      { dx: 0, dy: 0.75 },
+      { dx: 0.75, dy: 0 },
+      { dx: 0, dy: -0.75 },
+      { dx: -0.75, dy: 0 }
     ];
     const o = offsets[player.colorIdx];
     return { x: (9.5 + o.dx + shift * 0.02) * cell, y: (9.5 + o.dy + shift * 0.02) * cell };
@@ -841,54 +924,89 @@ function getPiecePixelCoords(player, pc, slotOffset = 0) {
   return { x: (coord.c + 0.5) * cell + shift, y: (coord.r + 0.5) * cell + shift };
 }
 
+function getTargetPixelCoords(player, move) {
+  const cell = canvas.width / 19;
+  if (move.targetState === 'goal') return { x: 9.5 * cell, y: 9.5 * cell };
+  if (move.targetState === 'home') {
+    const coord = HOME_LANES[player.colorIdx][move.targetPos];
+    return { x: (coord.c + 0.5) * cell, y: (coord.r + 0.5) * cell };
+  }
+  const coord = TRACK_COORDS[move.targetPos];
+  return { x: (coord.c + 0.5) * cell, y: (coord.r + 0.5) * cell };
+}
+
 function drawBoard() {
   const W = canvas.width;
   const cell = W / 19;
   ctx.clearRect(0, 0, W, W);
 
+  // 1. Draw Compact 6x6 Corner Jails ("Cárceles")
   JAIL_BASES.forEach((b, idx) => {
     const meta = PLAYER_META[idx];
     ctx.fillStyle = meta.hex;
-    ctx.fillRect(b.c0 * cell, b.r0 * cell, 8 * cell, 8 * cell);
+    ctx.fillRect(b.c0 * cell, b.r0 * cell, 6 * cell, 6 * cell);
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(b.c0 * cell, b.r0 * cell, 6 * cell, 6 * cell);
+
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect((b.c0 + 1.2) * cell, (b.r0 + 1.2) * cell, 5.6 * cell, 5.6 * cell);
+    ctx.fillRect((b.c0 + 0.85) * cell, (b.r0 + 0.85) * cell, 4.3 * cell, 4.3 * cell);
+    ctx.strokeStyle = meta.hex;
+    ctx.lineWidth = 2;
+    ctx.strokeRect((b.c0 + 0.85) * cell, (b.r0 + 0.85) * cell, 4.3 * cell, 4.3 * cell);
   });
 
+  // 2. Draw Roomy 68 Outer Track Squares with SALIDA & SEGURO Labels
   TRACK_COORDS.forEach((pt, idx) => {
     const x = pt.c * cell;
     const y = pt.r * cell;
-    if (SALIDA_MAP[idx] !== undefined) {
+    const isSalida = SALIDA_MAP[idx] !== undefined;
+    const isSeguro = SAFE_SQUARES.has(idx) && !isSalida;
+
+    if (isSalida) {
       ctx.fillStyle = PLAYER_META[SALIDA_MAP[idx]].hex;
-    } else if (SAFE_SQUARES.has(idx)) {
+    } else if (isSeguro) {
       ctx.fillStyle = '#fde68a';
     } else {
       ctx.fillStyle = '#ffffff';
     }
     ctx.fillRect(x, y, cell, cell);
     ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
     ctx.strokeRect(x, y, cell, cell);
 
-    if (SAFE_SQUARES.has(idx)) {
-      ctx.fillStyle = SALIDA_MAP[idx] !== undefined ? '#ffffff' : '#b45309';
-      ctx.font = `bold ${Math.floor(cell * 0.46)}px sans-serif`;
+    if (isSalida) {
+      ctx.fillStyle = SALIDA_MAP[idx] === 2 ? '#422006' : '#ffffff';
+      ctx.font = `900 ${Math.max(8, Math.floor(cell * 0.21))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(SALIDA_MAP[idx] !== undefined ? '★' : '☀', x + cell / 2, y + cell / 2 + 1);
+      ctx.fillText('SALIDA', x + cell / 2, y + cell * 0.34);
+      ctx.font = `bold ${Math.floor(cell * 0.34)}px sans-serif`;
+      ctx.fillText('★', x + cell / 2, y + cell * 0.68);
+    } else if (isSeguro) {
+      ctx.fillStyle = '#92400e';
+      ctx.font = `900 ${Math.max(8, Math.floor(cell * 0.20))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SEGURO', x + cell / 2, y + cell * 0.34);
+      ctx.font = `bold ${Math.floor(cell * 0.32)}px sans-serif`;
+      ctx.fillText('☀', x + cell / 2, y + cell * 0.68);
     }
   });
 
+  // 3. Draw 4 Colored Home Lanes
   HOME_LANES.forEach((lane, pIdx) => {
     const meta = PLAYER_META[pIdx];
     lane.forEach((pt) => {
       ctx.fillStyle = meta.light;
       ctx.fillRect(pt.c * cell, pt.r * cell, cell, cell);
       ctx.strokeStyle = meta.hex;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(pt.c * cell, pt.r * cell, cell, cell);
     });
   });
 
+  // 4. Center Crown Goal ("Cielo")
   const c0 = 8 * cell;
   const cSize = 3 * cell;
   const tris = [
@@ -910,9 +1028,34 @@ function drawBoard() {
     ctx.stroke();
   });
 
+  // 5. Destination Target Rings & Capture Alerts for Active Human Player
   const activePlayer = players[currentTurn];
+  if (!awaitingRoll && !isAnimating && activePlayer && activePlayer.type === 'human') {
+    validMoves.forEach((m) => {
+      const tPos = getTargetPixelCoords(activePlayer, m);
+      const isCapture = m.targetState === 'track' && !SAFE_SQUARES.has(m.targetPos) &&
+        players.some(o => o.colorIdx !== activePlayer.colorIdx && o.pieces.some(opc => opc.state === 'track' && opc.pos === m.targetPos));
+
+      ctx.save();
+      ctx.strokeStyle = isCapture ? '#ef4444' : '#0284c7';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.arc(tPos.x, tPos.y, cell * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash(new Array(0));
+
+      ctx.font = `${Math.floor(cell * 0.46)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isCapture ? '⚔️' : '🎯', tPos.x, tPos.y);
+      ctx.restore();
+    });
+  }
+
+  // 6. Draw All Player Pieces
   const movableIds = new Set(
-    (!awaitingRoll && activePlayer && activePlayer.type === 'human')
+    (!awaitingRoll && !isAnimating && activePlayer && activePlayer.type === 'human')
       ? validMoves.map(m => m.pieceId)
       : new Array(0)
   );
@@ -922,7 +1065,7 @@ function drawBoard() {
     pl.pieces.forEach((pc, idx) => {
       const pos = getPiecePixelCoords(pl, pc, idx % 2);
       const isMovable = activePlayer && pl.colorIdx === activePlayer.colorIdx && movableIds.has(pc.id);
-      const radius = cell * 0.36;
+      const radius = cell * 0.37;
 
       ctx.save();
       if (isMovable) {
@@ -941,7 +1084,7 @@ function drawBoard() {
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillStyle = 'rgba(255,255,255,0.48)';
       ctx.beginPath();
       ctx.arc(pos.x - radius * 0.28, pos.y - radius * 0.28, radius * 0.25, 0, Math.PI * 2);
       ctx.fill();
@@ -953,7 +1096,7 @@ function drawBoard() {
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const activePlayer = players[currentTurn];
-  if (!activePlayer || activePlayer.type !== 'human' || awaitingRoll || validMoves.length === 0) return;
+  if (!activePlayer || activePlayer.type !== 'human' || awaitingRoll || isAnimating || validMoves.length === 0) return;
 
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width / rect.width;
@@ -962,7 +1105,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const py = (e.clientY - rect.top) * scaleY;
 
   let chosenMove = null;
-  let bestDist = (canvas.width / 19) * 0.85;
+  let bestDist = (canvas.width / 19) * 0.88;
 
   for (const m of validMoves) {
     const pc = activePlayer.pieces.find(item => item.id === m.pieceId);
