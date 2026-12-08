@@ -246,21 +246,21 @@
 
    
 <script>
-// Authentic Colombian Parqués 52-space Full-Bleed Board (13 spaces per quadrant)
-// Each arm has 6 rows x 3 wide columns.
-// +3 = SALIDA, +8 = SEGURO (around clean 90° corner), +12 = SEGURO & Home Entrance
-const TOTAL_TRACK = 52;
-const STEPS_TO_ENTRY = 48;
+// Authentic Colombian Parqués 68-space Board (17 spaces per quadrant)
+// Each arm has 8 rows x 3 wide columns.
+// +4 = SALIDA, +11 (exact 7 spaces forward!) = SEGURO, +16 = SEGURO & Home Entrance
+const TOTAL_TRACK = 68;
+const STEPS_TO_ENTRY = 63;
 
 const PLAYER_META = [
-  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 3,  entry: 51 },
-  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 16, entry: 12 },
-  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 29, entry: 25 },
-  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 42, entry: 38 }
+  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 4,  entry: 67 },
+  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 21, entry: 16 },
+  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 38, entry: 33 },
+  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 55, entry: 50 }
 ];
 
-const SAFE_SQUARES = new Set([3, 8, 12, 16, 21, 25, 29, 34, 38, 42, 47, 51]);
-const SALIDA_MAP = { 3: 0, 16: 1, 29: 2, 42: 3 };
+const SAFE_SQUARES = new Set([4, 11, 16, 21, 28, 33, 38, 45, 50, 55, 62, 67]);
+const SALIDA_MAP = { 4: 0, 21: 1, 38: 2, 55: 3 };
 
 let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
@@ -419,24 +419,22 @@ function backToSetup() {
   document.getElementById('setup-screen').style.display = 'block';
 }
 
-// --- WIDE-RECTANGLE PARQUES GEOMETRY (LONG SQUARES SO MULTIPLE COLORS SIT SIDE-BY-SIDE!) ---
-// Corner jails are compact 30% x 30% boxes; the cross arms span 40% of the board width!
-// That makes every path cell ~2x longer so 2-4 pieces fit side-by-side cleanly!
+// --- 19x19 GRID WITH COMPACT CENTER BOX (26%) & WIDE RECTANGULAR ARMS (8 STEPS PER ARM) ---
 function getCellRect(r, c) {
   const W = canvas.width;
-  const jailW = W * 0.30;
-  const armW = (W * 0.40) / 3; // Each of the 3 arm columns is extra wide (~101px on 760px canvas)!
-  const stepH = jailW / 6;      // 6 steps along each arm
+  const jailW = W * 0.37;       // 8 steps along each arm
+  const armW = (W * 0.26) / 3;  // Compact 26% center box, wide ~66px columns!
+  const stepH = jailW / 8;
 
   function spanStart(idx) {
-    if (idx < 6) return idx * stepH;
-    if (idx === 6) return jailW;
-    if (idx === 7) return jailW + armW;
-    if (idx === 8) return jailW + armW * 2;
-    return jailW + armW * 3 + (idx - 9) * stepH;
+    if (idx < 8) return idx * stepH;
+    if (idx === 8) return jailW;
+    if (idx === 9) return jailW + armW;
+    if (idx === 10) return jailW + armW * 2;
+    return jailW + armW * 3 + (idx - 11) * stepH;
   }
   function spanSize(idx) {
-    if (idx >= 6 && idx <= 8) return armW;
+    if (idx >= 8 && idx <= 10) return armW;
     return stepH;
   }
 
@@ -450,35 +448,48 @@ function getCellRect(r, c) {
 
 const TRACK_COORDS = new Array(0);
 (function buildTrackCoords() {
-  for (let r = 14; r >= 9; r--) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
-  for (let c = 9; c <= 14; c++) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
-  TRACK_COORDS.push({ r: 7, c: 14, orient: 'v' });
-  for (let c = 14; c >= 9; c--) TRACK_COORDS.push({ r: 6, c, orient: 'v' });
-  for (let r = 5; r >= 0; r--) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
-  TRACK_COORDS.push({ r: 0, c: 7, orient: 'h' });
-  for (let r = 0; r <= 5; r++) TRACK_COORDS.push({ r, c: 6, orient: 'h' });
-  for (let c = 5; c >= 0; c--) TRACK_COORDS.push({ r: 6, c, orient: 'v' });
-  TRACK_COORDS.push({ r: 7, c: 0, orient: 'v' });
-  for (let c = 0; c <= 5; c++) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
-  for (let r = 9; r <= 14; r++) TRACK_COORDS.push({ r, c: 6, orient: 'h' });
-  TRACK_COORDS.push({ r: 14, c: 7, orient: 'h' });
+  // Bottom arm right column going up (0..7) -> index 4 is Rojo SALIDA
+  for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 10, orient: 'h' });
+  // Right arm bottom row going right (8..15) -> index 11 (exact 7 spaces!) is SEGURO
+  for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 10, c, orient: 'v' });
+  // Right arm outer middle (16) -> SEGURO & Azul Home Entrance
+  TRACK_COORDS.push({ r: 9, c: 18, orient: 'v' });
+  // Right arm top row going left (17..24) -> index 21 is Azul SALIDA
+  for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
+  // Top arm right column going up (25..32) -> index 28 (exact 7 spaces!) is SEGURO
+  for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 10, orient: 'h' });
+  // Top arm outer middle (33) -> SEGURO & Amarillo Home Entrance
+  TRACK_COORDS.push({ r: 0, c: 9, orient: 'h' });
+  // Top arm left column going down (34..41) -> index 38 is Amarillo SALIDA
+  for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
+  // Left arm top row going left (42..49) -> index 45 (exact 7 spaces!) is SEGURO
+  for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
+  // Left arm outer middle (50) -> SEGURO & Verde Home Entrance
+  TRACK_COORDS.push({ r: 9, c: 0, orient: 'v' });
+  // Left arm bottom row going right (51..58) -> index 55 is Verde SALIDA
+  for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 10, c, orient: 'v' });
+  // Bottom arm left column going down (59..66) -> index 62 (exact 7 spaces!) is SEGURO
+  for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
+  // Bottom arm outer middle (67) -> SEGURO & Rojo Home Entrance
+  TRACK_COORDS.push({ r: 18, c: 9, orient: 'h' });
 })();
 
 const HOME_LANES = [
-  [13, 12, 11, 10, 9].map(r => ({ r, c: 7, orient: 'h' })),
-  [13, 12, 11, 10, 9].map(c => ({ r: 7, c, orient: 'v' })),
-  [1, 2, 3, 4, 5].map(r => ({ r, c: 7, orient: 'h' })),
-  [1, 2, 3, 4, 5].map(c => ({ r: 7, c, orient: 'v' }))
+  [17, 16, 15, 14, 13, 12, 11].map(r => ({ r, c: 9, orient: 'h' })), // 7 home steps + step 8 = Cielo!
+  [17, 16, 15, 14, 13, 12, 11].map(c => ({ r: 9, c, orient: 'v' })),
+  [1, 2, 3, 4, 5, 6, 7].map(r => ({ r, c: 9, orient: 'h' })),
+  [1, 2, 3, 4, 5, 6, 7].map(c => ({ r: 9, c, orient: 'v' }))
 ];
 
 const JAIL_COORDS = [
-  { x: 0.70, y: 0.70 }, // Rojo
-  { x: 0.70, y: 0.00 }, // Azul
+  { x: 0.63, y: 0.63 }, // Rojo
+  { x: 0.63, y: 0.00 }, // Azul
   { x: 0.00, y: 0.00 }, // Amarillo
-  { x: 0.00, y: 0.70 }  // Verde
+  { x: 0.00, y: 0.63 }  // Verde
 ];
 
 
+ 
  function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
@@ -586,24 +597,25 @@ function getMovesForStep(player, stepVal) {
         const nextPos = (meta.salida + nextSteps) % TOTAL_TRACK;
         moves.push({ pieceId: pc.id, stepVal, targetState: 'track', targetPos: nextPos, targetSteps: nextSteps });
       } else {
-        const homeIdx = nextSteps - (STEPS_TO_ENTRY + 1);
-        if (homeIdx === 5) {
-          moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 5, targetSteps: nextSteps });
-        } else if (homeIdx < 5) {
+        const homeIdx = nextSteps - (STEPS_TO_ENTRY + 1); // 0..6 = home lane, 7 = Cielo!
+        if (homeIdx === 7) {
+          moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: nextSteps });
+        } else if (homeIdx < 7) {
           moves.push({ pieceId: pc.id, stepVal, targetState: 'home', targetPos: homeIdx, targetSteps: nextSteps });
         }
       }
     } else if (pc.state === 'home') {
       const nextHome = pc.pos + stepVal;
-      if (nextHome === 5) {
-        moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 5, targetSteps: pc.steps + stepVal });
-      } else if (nextHome < 5) {
+      if (nextHome === 7) {
+        moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: pc.steps + stepVal });
+      } else if (nextHome < 7) {
         moves.push({ pieceId: pc.id, stepVal, targetState: 'home', targetPos: nextHome, targetSteps: pc.steps + stepVal });
       }
     }
   });
   return moves;
 }
+
 
 function refreshValidMoves() {
   const p = players[currentTurn];
@@ -756,12 +768,15 @@ function buildHopWaypoints(player, pc, move) {
       pts.push({ state: 'track', pos: posIdx });
     } else {
       const homeIdx = nextSteps - (STEPS_TO_ENTRY + 1);
-      if (homeIdx === 5) pts.push({ state: 'goal', pos: 5 });
+      if (homeIdx === 7) pts.push({ state: 'goal', pos: 7 });
       else pts.push({ state: 'home', pos: homeIdx });
     }
   }
   return pts;
 }
+
+
+ 
 
 function executeMove(move) {
   if (isAnimating) return;
@@ -905,13 +920,15 @@ function scheduleBotIfNeeded() {
   }, 680);
 }
 
-// Smart side-by-side placement inside long rectangular cells so multiple colors are clearly visible!
-function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
+
+ 
+ 
+ function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
   const W = canvas.width;
 
   if (pc.state === 'jail') {
     const jc = JAIL_COORDS[player.colorIdx];
-    const jailSize = W * 0.30;
+    const jailSize = W * 0.37;
     const subX = pc.id % 2 === 0 ? 0.34 : 0.66;
     const subY = pc.id < 2 ? 0.34 : 0.66;
     return { x: jc.x * W + subX * jailSize, y: jc.y * W + subY * jailSize };
@@ -919,13 +936,13 @@ function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
 
   if (pc.state === 'goal') {
     const offsets = [
-      { dx: 0, dy: 0.09 },
-      { dx: 0.09, dy: 0 },
-      { dx: 0, dy: -0.09 },
-      { dx: -0.09, dy: 0 }
+      { dx: 0, dy: 0.06 },
+      { dx: 0.06, dy: 0 },
+      { dx: 0, dy: -0.06 },
+      { dx: -0.06, dy: 0 }
     ];
     const o = offsets[player.colorIdx];
-    const spread = (stackIndex - (stackTotal - 1) / 2) * 14;
+    const spread = (stackIndex - (stackTotal - 1) / 2) * 11;
     return {
       x: W * (0.5 + o.dx) + (o.dy !== 0 ? spread : 0),
       y: W * (0.5 + o.dy) + (o.dx !== 0 ? spread : 0)
@@ -961,10 +978,10 @@ function getTargetPixelCoords(player, move) {
 
 function drawBoard() {
   const W = canvas.width;
-  const jailSize = W * 0.30;
+  const jailSize = W * 0.37;
   ctx.clearRect(0, 0, W, W);
 
-  // 1. Draw Compact 30% x 30% Corner Jails
+  // 1. Draw Corner Jails (37% x 37% matching the 8-step arms)
   JAIL_COORDS.forEach((jc, idx) => {
     const meta = PLAYER_META[idx];
     const jx = jc.x * W;
@@ -983,7 +1000,7 @@ function drawBoard() {
     ctx.strokeRect(jx + pad, jy + pad, jailSize - pad * 2, jailSize - pad * 2);
   });
 
-  // 2. Draw Long Rectangular Outer Track Squares with SALIDA & SEGURO Labels
+  // 2. Draw Wide Rectangular Outer Track Squares (Exact 7 Spaces SALIDA -> SEGURO)
   TRACK_COORDS.forEach((pt, idx) => {
     const rect = getCellRect(pt.r, pt.c);
     const isSalida = SALIDA_MAP[idx] !== undefined;
@@ -995,7 +1012,7 @@ function drawBoard() {
 
     ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
     ctx.strokeStyle = '#92400e';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
 
     if (isSalida || isSeguro) {
@@ -1003,7 +1020,7 @@ function drawBoard() {
       ctx.translate(rect.x + rect.w / 2, rect.y + rect.h / 2);
       if (pt.orient === 'v') ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = isSalida ? (SALIDA_MAP[idx] === 2 ? '#422006' : '#ffffff') : '#92400e';
-      ctx.font = '900 12px sans-serif';
+      ctx.font = '900 10px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isSalida ? '★ SALIDA ★' : '☀ SEGURO ☀', 0, 0);
@@ -1019,14 +1036,14 @@ function drawBoard() {
       ctx.fillStyle = meta.light;
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
       ctx.strokeStyle = meta.hex;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6;
       ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
     });
   });
 
-  // 4. Center Crown Goal ("Cielo")
-  const c0 = W * 0.30;
-  const cSize = W * 0.40;
+  // 4. Compact Center 4-Color Box ("Cielo" — 26% x 26%)
+  const c0 = W * 0.37;
+  const cSize = W * 0.26;
   const tris = [
     { idx: 0, pts: [[c0, c0 + cSize], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
     { idx: 1, pts: [[c0 + cSize, c0], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
@@ -1042,7 +1059,7 @@ function drawBoard() {
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
   });
 
@@ -1056,14 +1073,14 @@ function drawBoard() {
 
       ctx.save();
       ctx.strokeStyle = isCapture ? '#ef4444' : '#0284c7';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([5, 4]);
       ctx.beginPath();
-      ctx.arc(tPos.x, tPos.y, 17, 0, Math.PI * 2);
+      ctx.arc(tPos.x, tPos.y, 15, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash(new Array(0));
 
-      ctx.font = '20px sans-serif';
+      ctx.font = '18px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isCapture ? '⚔️' : '🎯', tPos.x, tPos.y);
@@ -1076,9 +1093,7 @@ function drawBoard() {
   players.forEach((pl) => {
     pl.pieces.forEach((pc) => {
       const key = pc.state === 'track' ? `t-${pc.pos}` : pc.state === 'home' ? `h-${pl.colorIdx}-${pc.pos}` : pc.state === 'goal' ? `g-${pl.colorIdx}` : `j-${pl.colorIdx}-${pc.id}`;
-
-
-                            if (!cellGroups.has(key)) cellGroups.set(key, new Array(0));
+      if (!cellGroups.has(key)) cellGroups.set(key, new Array(0));
       cellGroups.get(key).push({ pl, pc });
     });
   });
@@ -1090,7 +1105,7 @@ function drawBoard() {
   );
 
   cellGroups.forEach((group) => {
-    const radius = group.length >= 3 ? 12.5 : 15;
+    const radius = group.length >= 3 ? 11 : 13.5;
     group.forEach((entry, stackIdx) => {
       const { pl, pc } = entry;
       const meta = PLAYER_META[pl.colorIdx];
@@ -1100,15 +1115,15 @@ function drawBoard() {
       ctx.save();
       if (isMovable) {
         ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 5.5;
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, radius + 5, 0, Math.PI * 2);
+        ctx.arc(pos.x, pos.y, radius + 4.5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
       ctx.fillStyle = meta.hex;
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
       ctx.fill();
