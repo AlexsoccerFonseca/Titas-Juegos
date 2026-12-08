@@ -83,7 +83,8 @@
     background: repeating-linear-gradient(90deg, #fbbf24 0 18px, #78350f 18px 36px);
     opacity: 0.55;
   }
-  .conveyor-slot {
+  
+ .conveyor-slot {
     position: absolute; top: 14px; left: 0; width: 84px; height: 74px;
     border-radius: 16px; background: rgba(30, 41, 59, 0.72);
     border: 2px dashed rgba(251, 191, 36, 0.38);
@@ -102,6 +103,66 @@
   .conveyor-slot.hinted {
     border-color: #34d399; box-shadow: 0 0 20px rgba(52, 211, 153, 0.75);
   }
+
+   /* REGULAR SHELVES GRID */
+  .shelves-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+    gap: 16px 14px; padding-top: 4px;
+  }
+  .shelf-box {
+    background: linear-gradient(180deg, #1b253d 0%, #131b2e 82%, #334155 83%, #1e293b 100%);
+    border: 2px solid #334155; border-bottom: 8px solid #475569; border-radius: 18px;
+    padding: 18px 10px 10px; position: relative; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+  .shelf-box.locked-shelf {
+    border-color: #38bdf8;
+    background: linear-gradient(180deg, #0c4a6e 0%, #1e293b 100%);
+  }
+  .lock-overlay {
+    position: absolute; inset: 0; border-radius: 16px;
+    background: rgba(14, 116, 144, 0.72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 10; font-size: 20px; font-weight: 900; color: #e0f2fe; gap: 4px;
+  }
+  .depth-badge {
+    position: absolute; top: 5px; right: 10px; font-size: 12px; font-weight: 800;
+    color: #94a3b8; background: rgba(15, 23, 42, 0.75); padding: 2px 8px; border-radius: 999px;
+  }
+  .slots-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; min-height: 78px;
+  }
+  .slot {
+    position: relative; height: 74px; border-radius: 14px;
+    background: rgba(15, 23, 42, 0.45); border: 2px dashed rgba(100, 116, 139, 0.38);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.14s, border-color 0.15s, background 0.15s;
+  }
+  .slot.has-front { border-style: solid; border-color: rgba(148, 163, 184, 0.35); background: rgba(30, 41, 59, 0.65); }
+  .slot.selected { transform: translateY(-10px); border-color: #fbbf24; background: rgba(251, 191, 36, 0.18); box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+  .slot.hinted { border-color: #34d399; box-shadow: 0 0 20px rgba(52, 211, 153, 0.65); }
+  .shadow-item {
+    position: absolute; top: -11px; font-size: 38px;
+    filter: brightness(0) invert(0.08) drop-shadow(0 2px 3px rgba(0,0,0,0.8));
+    opacity: 0.72; pointer-events: none; transform: scale(0.88); z-index: 1;
+  }
+  .front-item { position: relative; z-index: 2; font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(6, 10, 19, 0.86);
+    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-card {
+    background: #151e33; border: 3px solid #34d399; border-radius: 26px; padding: 32px 28px;
+    max-width: 460px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-card h2 { margin: 0 0 10px 0; font-size: 30px; color: #34d399; }
+  .modal-card p { margin: 0 0 24px 0; font-size: 18px; color: #e2e8f0; line-height: 1.45; }
+</style>
+</head>
+
+
+
+
+ 
 
 </style>
 </head>
@@ -165,14 +226,15 @@
 </div>
 
 
-
  <script>
   
 const GROCERY_ITEMS = [
   '🍎', '🥛', '🍞', '🧀', '🍓', '🥕', '🍪', '🧃',
   '☕', '🧁', '🥚', '🍯', '🍌', '🍉', '🥨', '🍕'
 ];
-const GIFT_CODE = -1;
+const GIFT_OFFSET = 100;
+function isGift(val) { return val !== null && val >= GIFT_OFFSET; }
+function unwrapVal(val) { return isGift(val) ? val - GIFT_OFFSET : val; }
 
 let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
 let audioCtx = null;
@@ -397,38 +459,42 @@ function registerMatchStreak() {
     }
   }
 
-  // Place 1 or 2 mystery gift boxes on regular shelves
+    // Wrap 1 or 2 existing items in mystery gift boxes (preserving exact multiple-of-3 math!)
   let giftsPlaced = 0;
   for (let s = 1; s < totalShelves && giftsPlaced < 2; s++) {
-    const filledSlot = built[s].front.findIndex(v => v !== null);
+    const filledSlot = built[s].front.findIndex(v => v !== null && !isGift(v));
     if (filledSlot !== -1 && Math.random() < 0.35) {
-      built[s].layers.unshift([...built[s].front]);
-      built[s].front[filledSlot] = GIFT_CODE;
+      built[s].front[filledSlot] = built[s].front[filledSlot] + GIFT_OFFSET;
       giftsPlaced++;
     }
   }
 
-  // Put 6-9 extra reserve items into conveyorQueue so the conveyor cycles fresh items when wrapping!
+  // Put up to 9 items into conveyorQueue
   conveyorQueue = [];
   const queueTarget = Math.min(pool.length, 9);
   for (let q = 0; q < queueTarget; q++) {
     conveyorQueue.push(pool.pop());
   }
 
-  // Distribute remaining items into shadow layers of regular shelves
-  let safety = 0;
-  while (pool.length > 0 && safety < 600) {
-    safety++;
-    const s = 1 + Math.floor(Math.random() * numRegularShelves);
-    if (built[s].front.every(v => v === null)) continue;
-    if (built[s].layers.length < maxDepth) {
-      const row = [null, null, null];
-      const countInRow = Math.min(pool.length, Math.random() < 0.65 ? 3 : 2);
-      const order = [0, 1, 2].sort(() => Math.random() - 0.5);
-      for (let i = 0; i < countInRow; i++) row[order[i]] = pool.pop();
-      built[s].layers.push(row);
+  // Distribute EVERY remaining item in pool into shadow layers so zero items are ever dropped!
+  let sCursor = 1;
+  while (pool.length > 0) {
+    if (built[sCursor].front.some(v => v !== null)) {
+      if (built[sCursor].layers.length === 0) {
+        built[sCursor].layers.push([null, null, null]);
+      }
+      let targetRow = built[sCursor].layers[built[sCursor].layers.length - 1];
+      let emptyIdx = targetRow.findIndex(v => v === null);
+      if (emptyIdx === -1) {
+        targetRow = [null, null, null];
+        built[sCursor].layers.push(targetRow);
+        emptyIdx = 0;
+      }
+      targetRow[emptyIdx] = pool.pop();
     }
+    sCursor = sCursor >= numRegularShelves ? 1 : sCursor + 1;
   }
+
 
   // Lock 1-2 regular shelves
   const lockCandidates = [];
@@ -622,13 +688,14 @@ function onMatchCleared() {
   }
   for (let s = 1; s < shelves.length; s++) {
     if (shelves[s].lockCount > 0) continue;
-    const gIdx = shelves[s].front.findIndex(v => v === GIFT_CODE);
+    const gIdx = shelves[s].front.findIndex(v => isGift(v));
     if (gIdx !== -1) {
-      shelves[s].front[gIdx] = Math.floor(Math.random() * GROCERY_ITEMS.length);
+      shelves[s].front[gIdx] = unwrapVal(shelves[s].front[gIdx]);
       break;
     }
   }
 }
+
 
 function evaluateShelf(shelfIdx) {
   if (shelfIdx === 0) return; // Conveyor belt doesn't match 3-in-a-row on itself
