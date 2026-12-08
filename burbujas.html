@@ -188,7 +188,7 @@
 
 
 
- <script>
+<script>
 const BUBBLE_COLORS = [
   '#ff1e42', '#1d4ed8', '#fde047', '#16a34a', '#a855f7', '#f97316', '#f8fafc'
 ];
@@ -234,7 +234,17 @@ let projectile = null;
 let fallingBubbles = [];
 let rescuedPandas = [];
 let popParticles = [];
+let comboTexts = [];
+let pandaCheerTimer = 0;
 let toastTimer = null;
+
+const fireflies = Array.from({ length: 18 }, () => ({
+  x: BOARD_LEFT + Math.random() * (COLS * R * 2),
+  y: BOARD_TOP + Math.random() * (canvas.height - 160),
+  vx: (Math.random() - 0.5) * 0.45,
+  vy: (Math.random() - 0.5) * 0.45,
+  phase: Math.random() * Math.PI * 2
+}));
 
 function syncSoundButton() {
   const btn = document.getElementById('btn-sound');
@@ -297,13 +307,8 @@ function animateConfetti() {
   confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   for (let i = confettiPieces.length - 1; i >= 0; i--) {
     const p = confettiPieces[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.rot += p.vRot;
-    if (p.y > confettiCanvas.height + 30) {
-      confettiPieces.splice(i, 1);
-      continue;
-    }
+    p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+    if (p.y > confettiCanvas.height + 30) { confettiPieces.splice(i, 1); continue; }
     confettiCtx.save();
     confettiCtx.translate(p.x, p.y);
     confettiCtx.rotate(p.rot);
@@ -347,7 +352,7 @@ function getActiveColorsOnBoard() {
       if (grid[r][c]) set.add(grid[r][c].color);
     }
   }
-  return set.size > 0 ? Array.from(set) :[0];
+  return set.size > 0 ? Array.from(set) :;
 }
 
 function pickAvailableColor(excludeColor = -1) {
@@ -361,7 +366,7 @@ function pickAvailableColor(excludeColor = -1) {
 
 
 
-  function updatePowerupButton() {
+ function updatePowerupButton() {
   const btn = document.getElementById('btn-powerup');
   if (armedPowerup) {
     const meta = POWERUP_META[armedPowerup];
@@ -490,6 +495,7 @@ function newRandomGame() {
   fallingBubbles = [];
   rescuedPandas = [];
   popParticles = [];
+  comboTexts = [];
   powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
@@ -506,6 +512,7 @@ function restartBoard() {
   fallingBubbles = [];
   rescuedPandas = [];
   popParticles = [];
+  comboTexts = [];
   powerups = ['fire', 'bomb', 'rainbow'];
   armedPowerup = null;
   currentColor = pickAvailableColor();
@@ -578,9 +585,8 @@ function popCellWithAnimation(r, c, upward = true) {
   }
 
   if (grid[r][c].panda) {
-    rescuedPandas.push({
-      x: pos.x, y: pos.y, vy: -2.2, wobble: 0, alpha: 1
-    });
+    rescuedPandas.push({ x: pos.x, y: pos.y, vy: -2.2, wobble: 0, alpha: 1 });
+    pandaCheerTimer = 70;
     playTone(659.25, 0.12, 'triangle', 0);
     playTone(880, 0.18, 'triangle', 0.08);
   } else {
@@ -594,7 +600,11 @@ function popCellWithAnimation(r, c, upward = true) {
 
 
 
-  function dropDisconnectedBubbles() {
+ function spawnComboBadge(x, y, text) {
+  comboTexts.push({ x, y, text, vy: -1.6, alpha: 1 });
+}
+
+function dropDisconnectedBubbles() {
   const anchored = new Set();
   const queue = [];
   for (let c = 0; c < getColsForRow(0); c++) {
@@ -615,16 +625,24 @@ function popCellWithAnimation(r, c, upward = true) {
     }
   }
 
-  let droppedAny = false;
+  let droppedCount = 0;
+  let lastDropPos = null;
   for (let r = 0; r < MAX_ROWS; r++) {
     for (let c = 0; c < getColsForRow(r); c++) {
       if (grid[r][c] && !anchored.has(`${r},${c}`)) {
-        droppedAny = true;
+        droppedCount++;
+        lastDropPos = getCellCenter(r, c);
         popCellWithAnimation(r, c, false);
       }
     }
   }
-  if (droppedAny) playTone(760, 0.18, 'sine', 0.08);
+  if (droppedCount > 0) {
+    playTone(760, 0.18, 'sine', 0.08);
+    pandaCheerTimer = 55;
+    if (droppedCount >= 3 && lastDropPos) {
+      spawnComboBadge(lastDropPos.x, lastDropPos.y, '¡Fabuloso! 🌟');
+    }
+  }
 }
 
 function snapBubbleToGrid(px, py, color, powerType = null) {
@@ -640,6 +658,8 @@ function snapBubbleToGrid(px, py, color, powerType = null) {
         }
       }
     }
+    spawnComboBadge(px, py, '¡Bomba Panda! 💥');
+    pandaCheerTimer = 60;
     playTone(180, 0.25, 'sawtooth', 0);
     playTone(520, 0.18, 'triangle', 0.08);
     dropDisconnectedBubbles();
@@ -689,7 +709,12 @@ function snapBubbleToGrid(px, py, color, powerType = null) {
   }
 
   if (cluster.length >= 3 || powerType === 'rainbow') {
+    const hitPos = getCellCenter(best.r, best.c);
     for (const cell of cluster) popCellWithAnimation(cell.r, cell.c, true);
+    if (cluster.length >= 5) {
+      spawnComboBadge(hitPos.x, hitPos.y, '¡Genial! ✨');
+      pandaCheerTimer = 50;
+    }
     playTone(540, 0.12, 'triangle', 0);
     playTone(680, 0.14, 'triangle', 0.07);
   } else {
@@ -784,7 +809,9 @@ function fireBubble() {
   updateTopUI();
 }
 
-canvas.addEventListener('pointerdown', (e) => {
+
+
+ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   const pt = getCanvasCoords(e);
@@ -812,9 +839,83 @@ canvas.addEventListener('pointerup', (e) => {
   fireBubble();
 });
 
-function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = null) {
+function drawBambooAndFireflies(now) {
+  // Drifting golden fireflies
+  for (const f of fireflies) {
+    f.x += f.vx; f.y += f.vy; f.phase += 0.04;
+    if (f.x < BOARD_LEFT + 10 || f.x > canvas.width - BOARD_LEFT - 10) f.vx *= -1;
+    if (f.y < BOARD_TOP + 10 || f.y > canvas.height - 130) f.vy *= -1;
+    const glow = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(f.phase));
+    ctx.save();
+    ctx.globalAlpha = glow;
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Stylized green bamboo stalks framing left & right edges
+  const stalks = [BOARD_LEFT - 14, canvas.width - BOARD_LEFT + 14];
+  ctx.save();
+  for (const sx of stalks) {
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.38)';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(sx, BOARD_TOP - 8);
+    ctx.lineTo(sx, canvas.height - 14);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.55)';
+    ctx.lineWidth = 3;
+    for (let jy = BOARD_TOP + 60; jy < canvas.height - 40; jy += 115) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 7, jy);
+      ctx.lineTo(sx + 7, jy);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawLauncherHelper(now) {
+  // Glowing ring around main shooter
+  const pulse = 1 + 0.05 * Math.sin(now * 0.006);
+  ctx.save();
+  ctx.strokeStyle = armedPowerup ? '#fbbf24' : 'rgba(52, 211, 153, 0.6)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(SHOOTER_X, SHOOTER_Y, (R + 8) * pulse, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Cute cheering Panda Helper on the right side of the cannon
+  const helperX = SHOOTER_X + 108;
+  const bounceY = pandaCheerTimer > 0 ? Math.abs(Math.sin(now * 0.025)) * -18 : Math.sin(now * 0.004) * 3;
+  const helperY = SHOOTER_Y + 6 + bounceY;
+
+  ctx.font = '50px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🐼', helperX, helperY);
+
+  ctx.fillStyle = '#a7f3d0';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText(pandaCheerTimer > 0 ? '¡BRAVO! 🎉' : '¡TÚ PUEDES!', helperX, SHOOTER_Y + 52);
+  ctx.restore();
+}
+
+function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = null, now = 0) {
   ctx.save();
   ctx.globalAlpha = alpha;
+
+  if (hasPanda) {
+    const aura = 0.35 + 0.25 * Math.sin(now * 0.006);
+    ctx.strokeStyle = `rgba(110, 231, 183, ${aura + 0.3})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y, R + 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   if (powerType === 'rainbow') {
     const grad = ctx.createLinearGradient(x - R, y - R, x + R, y + R);
@@ -835,12 +936,12 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = nul
   }
 
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = powerType ? '#fbbf24' : 'rgba(255,255,255,0.55)';
+  ctx.strokeStyle = powerType ? '#fbbf24' : 'rgba(255,255,255,0.58)';
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(x - R * 0.3, y - R * 0.3, R * 0.24, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.52)';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.fill();
 
   if (powerType) {
@@ -857,14 +958,16 @@ function drawBubble(x, y, colorIdx, hasPanda = false, alpha = 1, powerType = nul
   ctx.restore();
 }
 
-function drawAimGuide() {
+
+ function drawAimGuide() {
   if (projectile) return;
   let x = SHOOTER_X, y = SHOOTER_Y;
   let vx = Math.cos(aimAngle) * 16, vy = Math.sin(aimAngle) * 16;
   const minX = BOARD_LEFT + R, maxX = canvas.width - BOARD_LEFT - R;
+  const aimColor = armedPowerup ? '#fbbf24' : (BUBBLE_COLORS[currentColor] || '#ffffff');
 
   ctx.save();
-  ctx.fillStyle = armedPowerup ? '#fbbf24' : 'rgba(255, 255, 255, 0.85)';
+  ctx.fillStyle = aimColor;
   for (let step = 0; step < 38; step++) {
     x += vx; y += vy;
     if (x <= minX) { x = minX; vx = -vx; }
@@ -885,20 +988,23 @@ function drawAimGuide() {
     }
 
     ctx.beginPath();
-    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  ctx.strokeStyle = armedPowerup ? '#fbbf24' : '#34d399';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = aimColor;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.arc(x, y, R * 0.72, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 }
 
-function loop() {
+function loop(now = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (pandaCheerTimer > 0) pandaCheerTimer--;
+
+  drawBambooAndFireflies(now);
 
   ctx.strokeStyle = 'rgba(52, 211, 153, 0.25)';
   ctx.lineWidth = 2.5;
@@ -909,7 +1015,7 @@ function loop() {
       const cell = grid[r][c];
       if (!cell) continue;
       const pos = getCellCenter(r, c);
-      drawBubble(pos.x, pos.y, cell.color, cell.panda);
+      drawBubble(pos.x, pos.y, cell.color, cell.panda, 1, null, now);
     }
   }
 
@@ -932,7 +1038,7 @@ function loop() {
       ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-         }
+    }
   }
 
   for (let i = rescuedPandas.length - 1; i >= 0; i--) {
@@ -950,6 +1056,24 @@ function loop() {
       ctx.font = '24px sans-serif';
       ctx.fillText('💖', rp.x + swayX + 26, rp.y - 24);
       ctx.fillText('✨', rp.x + swayX - 26, rp.y - 18);
+      ctx.restore();
+    }
+  }
+
+  for (let i = comboTexts.length - 1; i >= 0; i--) {
+    const ct = comboTexts[i];
+    ct.y += ct.vy; ct.alpha -= 0.018;
+    if (ct.alpha <= 0) comboTexts.splice(i, 1);
+    else {
+      ctx.save();
+      ctx.globalAlpha = ct.alpha;
+      ctx.font = '900 30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.strokeText(ct.text, ct.x, ct.y);
+      ctx.fillText(ct.text, ct.x, ct.y);
       ctx.restore();
     }
   }
@@ -977,7 +1101,7 @@ function loop() {
         dropDisconnectedBubbles();
         finalizeTurn(colorsBefore);
       } else {
-        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, 'fire');
+        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, 'fire', now);
       }
     } else {
       let collided = projectile.y <= BOARD_TOP + R;
@@ -998,20 +1122,21 @@ function loop() {
         projectile = null;
         snapBubbleToGrid(landed.x, landed.y, landed.color, landed.powerType);
       } else {
-        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, projectile.powerType);
+        drawBubble(projectile.x, projectile.y, projectile.color, false, 1, projectile.powerType, now);
       }
     }
   }
 
   drawAimGuide();
+  drawLauncherHelper(now);
 
-  drawBubble(SHOOTER_X - 105, SHOOTER_Y + 6, nextColor, false, 0.92);
+  drawBubble(SHOOTER_X - 105, SHOOTER_Y + 6, nextColor, false, 0.92, null, now);
   ctx.fillStyle = '#cbd5e1';
   ctx.font = 'bold 15px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('🔄 CAMBIAR', SHOOTER_X - 105, SHOOTER_Y + 52);
 
-  if (!projectile) drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup);
+  if (!projectile) drawBubble(SHOOTER_X, SHOOTER_Y, currentColor, false, 1, armedPowerup, now);
   requestAnimationFrame(loop);
 }
 
