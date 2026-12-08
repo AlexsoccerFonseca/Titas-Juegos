@@ -338,7 +338,7 @@ let selectedSlot = null;
 let hintedCoords = new Array(0);
 let magnetCharges = 2;
 
-const CONVEYOR_SLOTS = 7;
+const CONVEYOR_SLOTS = 9;
 const SLOT_SPACING = 148;
 let conveyorOffset = 0;
 let conveyorSpeed = 1.15;
@@ -581,7 +581,7 @@ function registerMatchStreak() {
     layers: new Array(0)
   }));
 
-  for (let c = 0; c < 5 && pool.length > 0; c++) {
+  for (let c = 0; c < 7 && pool.length > 0; c++) {
     built[0].front[c] = pool.pop();
   }
 
@@ -1002,6 +1002,8 @@ function renderShelves() {
   }
 }
 
+
+
 function animateConveyor(now) {
   if (!lastConveyorTime) lastConveyorTime = now;
   const dt = Math.min(32, now - lastConveyorTime) / 16.67;
@@ -1013,30 +1015,44 @@ function animateConveyor(now) {
     const loopSpan = CONVEYOR_SLOTS * SLOT_SPACING;
     conveyorOffset += conveyorSpeed * dt;
 
-    const cycleStep = Math.floor(conveyorOffset / SLOT_SPACING);
-    if (cycleStep > lastCycleStep) {
-      lastCycleStep = cycleStep;
-      const wrappedSlotIdx = (CONVEYOR_SLOTS - (cycleStep % CONVEYOR_SLOTS)) % CONVEYOR_SLOTS;
-      const isSelected = selectedSlot && selectedSlot.shelfIdx === 0 && selectedSlot.slotIdx === wrappedSlotIdx;
-
-      if (!isSelected && conveyorQueue.length > 0) {
-        const oldVal = belt.front[wrappedSlotIdx];
-        const nextVal = conveyorQueue.shift();
-        belt.front[wrappedSlotIdx] = nextVal;
-        if (oldVal !== null) conveyorQueue.push(oldVal);
-        renderShelves();
-      }
-    }
-
     const slots = track.querySelectorAll('.conveyor-slot');
     slots.forEach((slotEl) => {
       const idx = parseInt(slotEl.dataset.slotIdx, 10);
-      const x = ((idx * SLOT_SPACING + conveyorOffset) % loopSpan) - 96;
+      const prevX = parseFloat(slotEl.dataset.lastX || '0');
+      const x = ((idx * SLOT_SPACING + conveyorOffset) % loopSpan) - 110;
+      slotEl.dataset.lastX = String(x);
+
+      // Trigger swap at the exact moment this slot wraps from the right exit back to the left entrance (-110px)
+      if (prevX > 800 && x < 0) {
+        const isSelected = selectedSlot && selectedSlot.shelfIdx === 0 && selectedSlot.slotIdx === idx;
+        if (!isSelected && conveyorQueue.length > 0) {
+          const oldVal = belt.front[idx];
+          const nextVal = conveyorQueue.shift();
+          belt.front[idx] = nextVal;
+          if (oldVal !== null) conveyorQueue.push(oldVal);
+
+          // Update ONLY this single conveyor slot's appearance (no full-board re-render!)
+          slotEl.innerHTML = '';
+          if (nextVal !== null) {
+            slotEl.classList.add('has-front');
+            const fr = document.createElement('div');
+            fr.className = 'front-item';
+            fr.textContent = GROCERY_ITEMS[unwrapVal(nextVal)];
+            slotEl.appendChild(fr);
+          } else {
+            slotEl.classList.remove('has-front');
+          }
+        }
+      }
+
       slotEl.style.transform = `translate3d(${x}px, 0, 0)`;
     });
   }
   requestAnimationFrame(animateConveyor);
 }
+
+
+ 
 
 syncSoundButton();
 if (!loadMarketState()) {
