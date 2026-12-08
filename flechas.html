@@ -860,9 +860,9 @@ function render(now = 0) {
     ctx.fillStyle = '#334155';
     ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(sx, sy, sw, sw, 10);
-    ctx.fill();
+        ctx.fillRect(sx, sy, sw, sw);
+    ctx.strokeRect(sx, sy, sw, sw);
+
     ctx.stroke();
     ctx.font = `${Math.max(18, Math.floor(cellSize * 0.52))}px sans-serif`;
     ctx.textAlign = 'center';
