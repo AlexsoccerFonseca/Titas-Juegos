@@ -236,6 +236,8 @@
 
 
    <script>
+
+    
 const PLAYER_META = [
   { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 0,  entry: 63 },
   { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 17, entry: 12 },
@@ -254,7 +256,7 @@ let seatTypes = ['human', 'bot', 'bot', 'bot'];
 
 let players = new Array(0);
 let currentTurn = 0;
-let diceValues =;
+let diceValues =new Array(2).fill(0);;
 let remainingDice = new Array(0);
 let selectedDieIdx = null;
 let validMoves = new Array(0);
