@@ -260,6 +260,8 @@
 
  
 <script>
+ window.onerror = function(msg, url, line) { alert("Error en línea " + line + ": " + msg); };
+
 const TOTAL_TRACK = 68;
 const STEPS_TO_ENTRY = 63;
 
@@ -541,7 +543,7 @@ function renderSeatRows() {
 }
 
 function backToSetup() {
- function backToSetup() {
+ 
   document.getElementById('win-overlay').style.display = 'none';
   document.getElementById('game-arena').style.display = 'none';
   document.getElementById('btn-setup').style.display = 'none';
@@ -899,6 +901,10 @@ function rollDice() {
   }, tumbleTime);
 }
 
+
+
+
+ 
 function buildHopWaypoints(player, pc, move) {
   const meta = PLAYER_META[player.colorIdx];
   const pts = new Array(0);
