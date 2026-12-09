@@ -255,6 +255,9 @@
     </button>
   </div>
 </div>
+
+
+ 
 <script>
 const TOTAL_TRACK = 68;
 const STEPS_TO_ENTRY = 63;
@@ -290,7 +293,7 @@ const SEAT_ANCHORS = [
 ];
 
 // Dynamic colors per seat (0..3), initialized with 4 distinct colors
-let seatColorCatalogIdx =;
+let seatColorCatalogIdx = Array.of(0, 1, 2, 3);
 let PLAYER_META = buildPlayerMeta();
 
 function buildPlayerMeta() {
