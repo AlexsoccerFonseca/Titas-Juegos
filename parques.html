@@ -25,7 +25,7 @@
     background-size: 200% 200%;
     animation: headerShimmer 8s ease infinite;
     padding: 12px 22px; border-bottom: 3px solid #fde047;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
     position: relative; z-index: 10; box-shadow: 0 6px 18px rgba(69, 26, 3, 0.25);
   }
   @keyframes headerShimmer {
@@ -37,10 +37,10 @@
     margin: 0; font-size: 24px; font-weight: 900; color: #fef3c7;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   }
-  .header-btns { display: flex; gap: 10px; align-items: center; }
+  .header-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button {
     background: #fffbeb; color: #78350f; border: 2px solid #f59e0b;
-    padding: 10px 15px; border-radius: 15px; font-size: 16px; font-weight: 800;
+    padding: 9px 14px; border-radius: 14px; font-size: 15px; font-weight: 800;
     cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 #b45309;
     transition: transform 0.1s;
   }
@@ -54,64 +54,68 @@
     padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 14px;
   }
 
-  /* SETUP SCREEN */
+  /* SETUP SCREEN WITH 20-COLOR PALETTE */
   .setup-card {
     background: rgba(255, 251, 235, 0.96); border: 4px solid #f59e0b; border-radius: 28px;
-    padding: 28px 24px; max-width: 680px; width: 100%; margin: 16px auto;
+    padding: 24px 22px; max-width: 740px; width: 100%; margin: 12px auto;
     box-shadow: 0 18px 44px rgba(120, 53, 15, 0.22); text-align: center;
   }
-  .setup-card h2 { margin: 0 0 8px 0; font-size: 30px; color: #b45309; font-weight: 900; }
-  .setup-card p { margin: 0 0 20px 0; font-size: 17px; color: #78350f; font-weight: 700; }
-  .setup-section { margin-bottom: 22px; text-align: left; }
+  .setup-card h2 { margin: 0 0 6px 0; font-size: 28px; color: #b45309; font-weight: 900; }
+  .setup-card p { margin: 0 0 18px 0; font-size: 16px; color: #78350f; font-weight: 700; }
+  .setup-section { margin-bottom: 20px; text-align: left; }
   .setup-label { font-size: 17px; font-weight: 900; color: #451a03; margin-bottom: 10px; display: block; }
-  .color-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .color-btn {
-    padding: 14px 10px; border-radius: 18px; font-size: 17px; font-weight: 900;
-    border: 3px solid transparent; color: #fff; text-align: center; cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.18); transition: transform 0.15s;
+  .color-choices {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px;
   }
-  .color-btn.selected { transform: scale(1.06); border-color: #0f172a; box-shadow: 0 0 0 4px #fde047; }
-  .seat-rows { display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 600px) { .color-choices { grid-template-columns: repeat(4, 1fr); } }
+  .color-btn {
+    padding: 10px 6px; border-radius: 15px; font-size: 13px; font-weight: 900;
+    border: 3px solid rgba(255,255,255,0.7); text-align: center; cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.16); transition: transform 0.14s, box-shadow 0.14s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .color-btn.selected {
+    transform: scale(1.07); border-color: #0f172a;
+    box-shadow: 0 0 0 4px #fde047, 0 8px 16px rgba(0,0,0,0.25);
+  }
+  .seat-rows { display: flex; flex-direction: column; gap: 9px; }
   .seat-row {
     display: flex; align-items: center; justify-content: space-between;
-    background: #fff; border: 2px solid #fde68a; padding: 10px 16px; border-radius: 16px;
-    font-size: 17px; font-weight: 800;
+    background: #fff; border: 2px solid #fde68a; padding: 9px 14px; border-radius: 16px;
+    font-size: 16px; font-weight: 800;
   }
-  .seat-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle; border: 2px solid #1e293b; }
+  .seat-dot { width: 20px; height: 20px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle; border: 2px solid #1e293b; }
 
   /* FULL-WIDTH BOARD + POLISHED BOTTOM DOCK */
   .game-arena {
     display: none; flex-direction: column; align-items: center; gap: 14px; width: 100%;
   }
   .board-panel {
-    width: 100%; max-width: 820px;
+    width: 100%; max-width: 840px;
     background: linear-gradient(145deg, #78350f, #451a03);
     border: 5px solid #d97706; border-radius: 28px; padding: 12px;
     box-shadow: 0 18px 44px rgba(69, 26, 3, 0.38), inset 0 2px 6px rgba(254, 243, 199, 0.25);
     display: flex; justify-content: center; align-items: center;
   }
   canvas#parques-canvas {
-    width: 100%; max-width: 790px; height: auto; border-radius: 18px;
+    width: 100%; max-width: 810px; height: auto; border-radius: 18px;
     touch-action: manipulation; background: #fffbeb;
   }
 
-  /* HORIZONTAL BOTTOM CONTROL DOCK */
   .bottom-dock {
-    width: 100%; max-width: 820px;
+    width: 100%; max-width: 840px;
     background: linear-gradient(160deg, rgba(255, 251, 235, 0.98) 0%, rgba(254, 243, 199, 0.96) 100%);
     border: 3px solid #f59e0b; border-radius: 26px; padding: 16px 20px;
     box-shadow: 0 14px 32px rgba(120, 53, 15, 0.22);
     display: grid; grid-template-columns: 1.15fr 1.1fr 0.95fr; gap: 16px; align-items: center;
   }
-  @media (max-width: 760px) {
-    .bottom-dock { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 760px) { .bottom-dock { grid-template-columns: 1fr; } }
 
   .dock-left { display: flex; flex-direction: column; gap: 10px; }
   .turn-banner {
     padding: 11px 14px; border-radius: 16px; text-align: center;
-    font-size: 19px; font-weight: 900; color: #fff;
-    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    font-size: 19px; font-weight: 900;
+    border: 2.5px solid rgba(255, 255, 255, 0.75);
     box-shadow: 0 5px 12px rgba(0,0,0,0.18), inset 0 2px 4px rgba(255,255,255,0.35);
     transition: background-color 0.3s ease;
   }
@@ -187,6 +191,7 @@
   </div>
   <div class="header-btns">
     <button type="button" onclick="window.location.href='index.html'">🏠 Inicio</button>
+    <button type="button" id="btn-speed" onclick="toggleBotSpeed()">🐢 Bots: Relajado</button>
     <button type="button" id="btn-setup" style="display:none;" onclick="backToSetup()">⚙️ Nueva Mesa</button>
     <button type="button" id="btn-sound" onclick="toggleSound()">🔊 Sonido: Sí</button>
   </div>
@@ -195,20 +200,16 @@
 <div class="container">
   <div class="setup-card" id="setup-screen">
     <h2>🎲 Elige tu Color y Jugadores</h2>
-    <p>Escoge el color con el que quieres empezar y decide quiénes juegan en los otros puestos.</p>
+    <p>Escoge cualquiera de los 20 colores. ¡Los bots elegirán colores bien diferentes al tuyo!</p>
 
     <div class="setup-section">
-      <span class="setup-label">1. ¿Con qué color quieres jugar tú?</span>
-      <div class="color-choices" id="color-choices">
-        <div class="color-btn selected" data-color="0" style="background:#dc2626;" onclick="selectHumanColor(0)">❤️ Rojo</div>
-        <div class="color-btn" data-color="1" style="background:#2563eb;" onclick="selectHumanColor(1)">💙 Azul</div>
-               <div class="color-btn" data-color="2" style="background:#eab308; color:#422006;" onclick="selectHumanColor(2)">💛 Amarillo</div>
-        <div class="color-btn" data-color="3" style="background:#16a34a;" onclick="selectHumanColor(3)">💚 Verde</div>
-      </div>
+      <span class="setup-label">1. Elige tu color favorito (20 opciones):</span>
+      <div class="color-choices" id="color-choices"></div>
     </div>
 
     <div class="setup-section">
-      <span class="setup-label">2. Configura cada puesto de la mesa:</span>
+    <div class="setup-section">
+      <span class="setup-label">2. Configura los 4 puestos de la mesa:</span>
       <div class="seat-rows" id="seat-rows"></div>
     </div>
 
@@ -254,25 +255,66 @@
     </button>
   </div>
 </div>
-
- <script>
+<script>
 const TOTAL_TRACK = 68;
 const STEPS_TO_ENTRY = 63;
 
-const PLAYER_META = [
-  { name: 'Rojo',     hex: '#dc2626', light: '#fecaca', salida: 4,  entry: 67 },
-  { name: 'Azul',     hex: '#2563eb', light: '#bfdbfe', salida: 21, entry: 16 },
-  { name: 'Amarillo', hex: '#eab308', light: '#fef08a', salida: 38, entry: 33 },
-  { name: 'Verde',    hex: '#16a34a', light: '#bbf7d0', salida: 55, entry: 50 }
+const COLOR_CATALOG = [
+  { name: 'Rojo Rubí',      hex: '#dc2626', light: '#fecaca', darkText: false, hue: 0 },
+  { name: 'Azul Zafiro',    hex: '#2563eb', light: '#bfdbfe', darkText: false, hue: 220 },
+  { name: 'Amarillo Sol',   hex: '#eab308', light: '#fef08a', darkText: true,  hue: 48 },
+  { name: 'Verde Esmeralda',hex: '#16a34a', light: '#bbf7d0', darkText: false, hue: 142 },
+  { name: 'Morado Real',    hex: '#7c3aed', light: '#ddd6fe', darkText: false, hue: 262 },
+  { name: 'Rosa Fucsia',    hex: '#db2777', light: '#fbcfe8', darkText: false, hue: 330 },
+  { name: 'Naranja Coral',  hex: '#ea580c', light: '#fed7aa', darkText: false, hue: 22 },
+  { name: 'Turquesa',       hex: '#0d9488', light: '#99f6e4', darkText: false, hue: 173 },
+  { name: 'Magenta',        hex: '#c026d3', light: '#f5d0fe', darkText: false, hue: 292 },
+  { name: 'Verde Lima',     hex: '#65a30d', light: '#d9f99d', darkText: false, hue: 84 },
+  { name: 'Índigo',         hex: '#4338ca', light: '#c7d2fe', darkText: false, hue: 243 },
+  { name: 'Vino Tinto',     hex: '#881337', light: '#fecdd3', darkText: false, hue: 343 },
+  { name: 'Celeste Cielo',  hex: '#0284c7', light: '#bae6fd', darkText: false, hue: 200 },
+  { name: 'Dorado',         hex: '#d97706', light: '#fde68a', darkText: false, hue: 36 },
+  { name: 'Menta Fresca',   hex: '#059669', light: '#a7f3d0', darkText: false, hue: 160 },
+  { name: 'Lavanda',        hex: '#9333ea', light: '#e9d5ff', darkText: false, hue: 274 },
+  { name: 'Terracota',      hex: '#b91c1c', light: '#fca5a5', darkText: false, hue: 8 },
+  { name: 'Cian Eléctrico', hex: '#0891b2', light: '#a5f3fc', darkText: false, hue: 190 },
+  { name: 'Ciruela',        hex: '#6b21a8', light: '#f3e8ff', darkText: false, hue: 280 },
+  { name: 'Chocolate',      hex: '#78350f', light: '#fde68a', darkText: false, hue: 28 }
 ];
+
+const SEAT_ANCHORS = [
+  { salida: 4,  entry: 67 },
+  { salida: 21, entry: 16 },
+  { salida: 38, entry: 33 },
+  { salida: 55, entry: 50 }
+];
+
+// Dynamic colors per seat (0..3), initialized with 4 distinct colors
+let seatColorCatalogIdx =;
+let PLAYER_META = buildPlayerMeta();
+
+function buildPlayerMeta() {
+  return [0, 1, 2, 3].map(seatIdx => {
+    const c = COLOR_CATALOG[seatColorCatalogIdx[seatIdx]];
+    return {
+      name: c.name,
+      hex: c.hex,
+      light: c.light,
+      darkText: c.darkText,
+      salida: SEAT_ANCHORS[seatIdx].salida,
+      entry: SEAT_ANCHORS[seatIdx].entry
+    };
+  });
+}
 
 const SAFE_SQUARES = new Set([4, 11, 16, 21, 28, 33, 38, 45, 50, 55, 62, 67]);
 const SALIDA_MAP = { 4: 0, 21: 1, 38: 2, 55: 3 };
 
 let soundEnabled = localStorage.getItem('tita_sound') !== 'false';
+let slowBots = localStorage.getItem('tita_parques_slow') !== 'false';
 let audioCtx = null;
 
-let humanColorIdx = 0;
+let humanCatalogIdx = 0;
 let seatTypes = ['human', 'bot', 'bot', 'bot'];
 
 let players = new Array(0);
@@ -296,6 +338,18 @@ const ctx = canvas.getContext('2d');
 function syncSoundButton() {
   const btn = document.getElementById('btn-sound');
   if (btn) btn.textContent = soundEnabled ? '🔊 Sonido: Sí' : '🔇 Sonido: No';
+}
+
+function syncSpeedButton() {
+  const btn = document.getElementById('btn-speed');
+  if (btn) btn.textContent = slowBots ? '🐢 Bots: Relajado' : '🐇 Bots: Normal';
+}
+
+function toggleBotSpeed() {
+  slowBots = !slowBots;
+  localStorage.setItem('tita_parques_slow', String(slowBots));
+  syncSpeedButton();
+  playTone(460, 0.1);
 }
 
 function playTone(freq, duration = 0.14, type = 'sine', delay = 0) {
@@ -333,7 +387,7 @@ function launchConfetti() {
   confettiCanvas.width = window.innerWidth;
   confettiCanvas.height = window.innerHeight;
   confettiPieces = new Array(0);
-  const colors = ['#dc2626', '#2563eb', '#eab308', '#16a34a', '#a855f7', '#fb923c'];
+  const colors = PLAYER_META.map(m => m.hex);
   for (let i = 0; i < 110; i++) {
     confettiPieces.push({
       x: Math.random() * confettiCanvas.width,
@@ -386,21 +440,63 @@ function addFloatingBanner(x, y, text, color) {
   boardPopups.push({ x, y, text, color, vy: -0.9, alpha: 1 });
 }
 
-function selectHumanColor(colorIdx) {
-  humanColorIdx = colorIdx;
-  document.querySelectorAll('.color-btn').forEach(btn => {
-    btn.classList.toggle('selected', parseInt(btn.dataset.color, 10) === colorIdx);
+// Pick 3 bot colors with maximum hue separation from the player's chosen color
+function assignDistinctBotColors(chosenCatalogIdx) {
+  const chosenHue = COLOR_CATALOG[chosenCatalogIdx].hue;
+  const targetHues = [
+    (chosenHue + 90) % 360,
+    (chosenHue + 180) % 360,
+    (chosenHue + 270) % 360
+  ];
+  const used = new Set([chosenCatalogIdx]);
+  const picked = new Array(0);
+
+  targetHues.forEach(tHue => {
+    const candidates = COLOR_CATALOG
+      .map((c, idx) => {
+        const diff = Math.min(Math.abs(c.hue - tHue), 360 - Math.abs(c.hue - tHue));
+        return { idx, diff };
+      })
+      .filter(item => !used.has(item.idx) && item.diff < 55)
+      .sort((a, b) => a.diff - b.diff);
+
+    const choice = candidates.length > 0
+      ? candidates[Math.floor(Math.random() * Math.min(2, candidates.length))].idx
+      : COLOR_CATALOG.findIndex((_, i) => !used.has(i));
+
+    used.add(choice);
+    picked.push(choice);
   });
-  for (let i = 0; i < 4; i++) {
-    if (i === colorIdx) seatTypes[i] = 'human';
-    else if (seatTypes[i] === 'human') seatTypes[i] = 'bot';
-  }
+
+  seatColorCatalogIdx = [chosenCatalogIdx, picked[0], picked[1], picked[2]];
+  PLAYER_META = buildPlayerMeta();
+}
+
+function renderColorPalette() {
+  const grid = document.getElementById('color-choices');
+  grid.innerHTML = '';
+  COLOR_CATALOG.forEach((c, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'color-btn' + (idx === humanCatalogIdx ? ' selected' : '');
+    btn.style.background = c.hex;
+    btn.style.color = c.darkText ? '#422006' : '#ffffff';
+    btn.textContent = c.name;
+    btn.onclick = () => selectHumanColor(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function selectHumanColor(catalogIdx) {
+  humanCatalogIdx = catalogIdx;
+  assignDistinctBotColors(catalogIdx);
+  seatTypes = ['human', 'bot', 'bot', 'bot'];
   playTone(480, 0.09);
+  renderColorPalette();
   renderSeatRows();
 }
 
 function cycleSeatType(idx) {
-  if (idx === humanColorIdx) return;
+  if (idx === 0) return;
   const order = ['bot', 'human', 'off'];
   const next = order[(order.indexOf(seatTypes[idx]) + 1) % order.length];
   seatTypes[idx] = next;
@@ -422,7 +518,7 @@ function renderSeatRows() {
 
     const right = document.createElement('button');
     right.type = 'button';
-    if (i === humanColorIdx) {
+    if (i === 0) {
       right.textContent = '👑 Tú (Jugador Principal)';
       right.style.background = '#fef08a';
       right.disabled = true;
@@ -437,7 +533,7 @@ function renderSeatRows() {
     right.onclick = () => cycleSeatType(i);
 
     row.appendChild(left);
-    row.appendChild(right);
+       row.appendChild(right);
     container.appendChild(row);
   }
 }
@@ -451,8 +547,8 @@ function backToSetup() {
 
 function getCellRect(r, c) {
   const W = canvas.width;
-  const jailW = W * 0.37;
-  const armW = (W * 0.26) / 3;
+  const jailW = W * 0.30;
+  const armW = (W * 0.20) / 3;
   const stepH = jailW / 8;
 
   function spanStart(idx) {
@@ -494,25 +590,25 @@ const HOME_LANES = [
 ];
 
 const JAIL_COORDS = [
-  { x: 0.63, y: 0.63 },
-  { x: 0.63, y: 0.00 },
+  { x: 0.70, y: 0.70 },
+  { x: 0.70, y: 0.00 },
   { x: 0.00, y: 0.00 },
-  { x: 0.00, y: 0.63 }
+  { x: 0.00, y: 0.70 }
 ];
 
-  function startParquesMatch() {
+ function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
     players.push({
       colorIdx: i,
       type: seatTypes[i],
-      isMainHuman: i === humanColorIdx,
+      isMainHuman: i === 0,
       pieces: [0, 1, 2, 3].map(pid => ({ id: pid, state: 'jail', pos: -1, steps: 0 }))
     });
   }
 
-  currentTurn = Math.max(0, players.findIndex(p => p.isMainHuman));
+  currentTurn = 0;
   doublesCount = 0;
   jailTries = 0;
   awaitingRoll = true;
@@ -544,7 +640,7 @@ function updateParquesUI(customStatus = null) {
   const meta = PLAYER_META[p.colorIdx];
   const banner = document.getElementById('turn-banner');
   banner.style.background = meta.hex;
-  banner.style.color = p.colorIdx === 2 ? '#422006' : '#ffffff';
+  banner.style.color = meta.darkText ? '#422006' : '#ffffff';
   const roleTag = p.isMainHuman ? '(Tú)' : p.type === 'bot' ? '(Bot 🤖)' : '(Persona)';
   banner.textContent = `Turno: ${meta.name} ${roleTag}`;
 
@@ -694,6 +790,8 @@ function rollDice() {
   playTone(360, 0.1, 'triangle', 0);
   playTone(480, 0.12, 'triangle', 0.1);
 
+  const tumbleTime = p.type === 'bot' ? 520 : 360;
+
   setTimeout(() => {
     document.getElementById('die-0').classList.remove('rolling');
     document.getElementById('die-1').classList.remove('rolling');
@@ -788,10 +886,14 @@ function rollDice() {
       return;
     }
 
-       updateParquesUI(`Sacaste ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Toca una ficha iluminada.`);
+    updateParquesUI(
+      p.type === 'bot'
+        ? `🤖 ${meta.name} sacó ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Eligiendo ficha...`
+             : `Sacaste ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Toca una ficha iluminada.`
+    );
     drawBoard();
     scheduleBotIfNeeded();
-  }, 360);
+  }, tumbleTime);
 }
 
 function buildHopWaypoints(player, pc, move) {
@@ -824,7 +926,9 @@ function executeMove(move) {
   isAnimating = true;
   updateParquesUI();
 
+  const hopDelay = p.type === 'bot' ? (slowBots ? 175 : 105) : 95;
   let stepIdx = 0;
+
   function hopNext() {
     if (stepIdx < waypoints.length) {
       const wp = waypoints[stepIdx];
@@ -841,7 +945,7 @@ function executeMove(move) {
 
       drawBoard();
       stepIdx++;
-      setTimeout(hopNext, 95);
+      setTimeout(hopNext, hopDelay);
     } else {
       isAnimating = false;
       finishMoveAfterHop(p, meta, pc, move);
@@ -942,8 +1046,10 @@ function advanceTurn(prefixMsg = '') {
   remainingDice = new Array(0);
   validMoves = new Array(0);
   currentTurn = (currentTurn + 1) % players.length;
-  const nextMeta = PLAYER_META[players[currentTurn].colorIdx];
-  updateParquesUI(`${prefixMsg ? prefixMsg + ' • ' : ''}Turno de ${nextMeta.name}.`);
+  const nextPlayer = players[currentTurn];
+  const nextMeta = PLAYER_META[nextPlayer.colorIdx];
+  const thinkNote = nextPlayer.type === 'bot' ? `🤖 ${nextMeta.name} está pensando...` : `Turno de ${nextMeta.name}.`;
+  updateParquesUI(`${prefixMsg ? prefixMsg + ' • ' : ''}${thinkNote}`);
   drawBoard();
   scheduleBotIfNeeded();
 }
@@ -951,6 +1057,9 @@ function advanceTurn(prefixMsg = '') {
 function scheduleBotIfNeeded() {
   const p = players[currentTurn];
   if (!p || p.type !== 'bot' || isAnimating) return;
+
+  const thinkDelay = slowBots ? 1350 : 750;
+  const moveDelay = slowBots ? 1150 : 650;
 
   setTimeout(() => {
     if (players[currentTurn].type !== 'bot' || isAnimating) return;
@@ -971,28 +1080,29 @@ function scheduleBotIfNeeded() {
       }
       executeMove(bestMove);
     }
-  }, 680);
+  }, awaitingRoll ? thinkDelay : moveDelay);
 }
-function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
+
+ function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
   const W = canvas.width;
 
   if (pc.state === 'jail') {
     const jc = JAIL_COORDS[player.colorIdx];
-    const jailSize = W * 0.37;
+    const jailSize = W * 0.30;
     const subX = pc.id % 2 === 0 ? 0.34 : 0.66;
-    const subY = pc.id < 2 ? 0.36 : 0.68;
+    const subY = pc.id < 2 ? 0.38 : 0.68;
     return { x: jc.x * W + subX * jailSize, y: jc.y * W + subY * jailSize };
   }
 
   if (pc.state === 'goal') {
     const offsets = [
-      { dx: 0, dy: 0.06 },
-      { dx: 0.06, dy: 0 },
-      { dx: 0, dy: -0.06 },
-      { dx: -0.06, dy: 0 }
+      { dx: 0, dy: 0.055 },
+      { dx: 0.055, dy: 0 },
+      { dx: 0, dy: -0.055 },
+      { dx: -0.055, dy: 0 }
     ];
     const o = offsets[player.colorIdx];
-    const spread = (stackIndex - (stackTotal - 1) / 2) * 11;
+    const spread = (stackIndex - (stackTotal - 1) / 2) * 10;
     return {
       x: W * (0.5 + o.dx) + (o.dy !== 0 ? spread : 0),
       y: W * (0.5 + o.dy) + (o.dx !== 0 ? spread : 0)
@@ -1028,66 +1138,66 @@ function getTargetPixelCoords(player, move) {
 
 function drawBoard(now = 0) {
   const W = canvas.width;
-  const jailSize = W * 0.37;
+  const jailSize = W * 0.30;
   ctx.clearRect(0, 0, W, W);
 
-  // 1. Decorated Corner Jails with Recessed Pedestals & "CÁRCEL" Badge
-  const JAIL_ICONS = ['❤️', '💙', '💛', '💚'];
+  // 1. Compact 30% Sculpted Corner Jails with Recessed 3D Token Wells
   JAIL_COORDS.forEach((jc, idx) => {
     const meta = PLAYER_META[idx];
     const jx = jc.x * W;
     const jy = jc.y * W;
+
     ctx.fillStyle = meta.hex;
     ctx.fillRect(jx, jy, jailSize, jailSize);
     ctx.strokeStyle = '#451a03';
     ctx.lineWidth = 3;
     ctx.strokeRect(jx, jy, jailSize, jailSize);
 
-    const pad = jailSize * 0.12;
+    const pad = jailSize * 0.11;
     const innerSize = jailSize - pad * 2;
     ctx.fillStyle = meta.light;
     ctx.fillRect(jx + pad, jy + pad, innerSize, innerSize);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(jx + pad, jy + pad, innerSize, innerSize);
 
-    ctx.save();
-    ctx.fillStyle = meta.hex;
-    ctx.globalAlpha = 0.22;
-    ctx.font = `900 ${Math.floor(jailSize * 0.34)}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(JAIL_ICONS[idx], jx + jailSize * 0.5, jy + jailSize * 0.52);
-    ctx.restore();
+    // Decorative corner filigree brackets
+    ctx.strokeStyle = meta.hex;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(jx + pad + 5, jy + pad + 5, innerSize - 10, innerSize - 10);
 
-    ctx.fillStyle = idx === 2 ? '#78350f' : meta.hex;
-    ctx.font = '900 12px sans-serif';
+    ctx.fillStyle = meta.darkText ? '#78350f' : meta.hex;
+    ctx.font = '900 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🔒 CÁRCEL', jx + jailSize * 0.5, jy + pad + 13);
+    ctx.fillText('🔒 CÁRCEL', jx + jailSize * 0.5, jy + pad + 14);
 
     for (let pid = 0; pid < 4; pid++) {
       const subX = pid % 2 === 0 ? 0.34 : 0.66;
-      const subY = pid < 2 ? 0.36 : 0.68;
+      const subY = pid < 2 ? 0.38 : 0.68;
       const px = jx + subX * jailSize;
       const py = jy + subY * jailSize;
 
+      // Recessed 3D well shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+      ctx.beginPath();
+      ctx.arc(px + 1.5, py + 2, 17, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(px, py, 20, 0, Math.PI * 2);
+      ctx.arc(px, py, 16, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = meta.hex;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(px, py, 16, 0, Math.PI * 2);
+      ctx.arc(px, py, 13.5, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.setLineDash(new Array(0));
     }
   });
 
-  // 2. Wide Rectangular Outer Track Squares (Exact 7 Spaces SALIDA -> SEGURO)
+  // 2. Expanded Rectangular Outer Track Squares
   TRACK_COORDS.forEach((pt, idx) => {
     const rect = getCellRect(pt.r, pt.c);
     const isSalida = SALIDA_MAP[idx] !== undefined;
@@ -1106,7 +1216,7 @@ function drawBoard(now = 0) {
       ctx.save();
       ctx.translate(rect.x + rect.w / 2, rect.y + rect.h / 2);
       if (pt.orient === 'v') ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = isSalida ? (SALIDA_MAP[idx] === 2 ? '#422006' : '#ffffff') : '#92400e';
+      ctx.fillStyle = isSalida ? (PLAYER_META[SALIDA_MAP[idx]].darkText ? '#422006' : '#ffffff') : '#92400e';
       ctx.font = '900 10px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1115,7 +1225,7 @@ function drawBoard(now = 0) {
     }
   });
 
-  // 3. Wide Colored Home Lanes
+  // 3. Expanded Colored Home Lanes
   HOME_LANES.forEach((lane, pIdx) => {
     const meta = PLAYER_META[pIdx];
     lane.forEach((pt) => {
@@ -1128,9 +1238,18 @@ function drawBoard(now = 0) {
     });
   });
 
-  // 4. Compact Center 4-Color Box ("Cielo")
-  const c0 = W * 0.37;
-  const cSize = W * 0.26;
+  // 4. Standout Compact 20% Center Box ("Cielo") with Golden Frame & Crown Medallion
+  const c0 = W * 0.40;
+  const cSize = W * 0.20;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
+  ctx.shadowBlur = 18;
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(c0 - 2, c0 - 2, cSize + 4, cSize + 4);
+  ctx.restore();
+
   const tris = [
     { idx: 0, pts: [[c0, c0 + cSize], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
     { idx: 1, pts: [[c0 + cSize, c0], [c0 + cSize, c0 + cSize], [c0 + cSize / 2, c0 + cSize / 2]] },
@@ -1150,11 +1269,20 @@ function drawBoard(now = 0) {
     ctx.stroke();
   });
 
+  // Central Golden Crown Medallion
   ctx.save();
-  ctx.font = '32px sans-serif';
+  ctx.fillStyle = '#fffbeb';
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(W * 0.5, W * 0.5, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.font = '24px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('👑', W * 0.5, W * 0.5);
+  ctx.fillText('👑', W * 0.5, W * 0.5 + 1);
   ctx.restore();
 
   // 5. Destination Target Rings & Capture Alerts
@@ -1271,7 +1399,8 @@ function drawBoard(now = 0) {
   }
 
   // 8. Hop Trail & Jailbreak Sparkles
-  for (let i = boardSparks.length - 1; i >= 0; i--) {    const sp = boardSparks[i];
+  for (let i = boardSparks.length - 1; i >= 0; i--) {
+    const sp = boardSparks[i];
     sp.x += sp.vx;
     sp.y += sp.vy;
     sp.alpha -= 0.032;
@@ -1340,12 +1469,13 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 syncSoundButton();
+syncSpeedButton();
+assignDistinctBotColors(0);
+renderColorPalette();
 renderSeatRows();
 requestAnimationFrame(animateParquesLoop);
 </script>
 </body>
 </html>
-
-
 
 
