@@ -536,7 +536,7 @@ function renderSeatRows() {
     right.onclick = () => cycleSeatType(i);
 
     row.appendChild(left);
-       row.appendChild(right);
+    row.appendChild(right);
     container.appendChild(row);
   }
 }
@@ -599,7 +599,7 @@ const JAIL_COORDS = [
   { x: 0.00, y: 0.70 }
 ];
 
- function startParquesMatch() {
+function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
@@ -633,10 +633,6 @@ const JAIL_COORDS = [
   scheduleBotIfNeeded();
 }
 
-function setStatus(msg) {
-  const el = document.getElementById('status-box');
-  if (el) el.textContent = msg;
-}
 
 function updateParquesUI(customStatus = null) {
   const p = players[currentTurn];
