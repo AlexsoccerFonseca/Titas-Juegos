@@ -257,32 +257,33 @@
 </div>
 
 
+
  
 <script>
 const TOTAL_TRACK = 68;
 const STEPS_TO_ENTRY = 63;
 
 const COLOR_CATALOG = [
-  { name: 'Rojo Rubí',      hex: '#dc2626', light: '#fecaca', darkText: false, hue: 0 },
-  { name: 'Azul Zafiro',    hex: '#2563eb', light: '#bfdbfe', darkText: false, hue: 220 },
-  { name: 'Amarillo Sol',   hex: '#eab308', light: '#fef08a', darkText: true,  hue: 48 },
-  { name: 'Verde Esmeralda',hex: '#16a34a', light: '#bbf7d0', darkText: false, hue: 142 },
-  { name: 'Morado Real',    hex: '#7c3aed', light: '#ddd6fe', darkText: false, hue: 262 },
-  { name: 'Rosa Fucsia',    hex: '#db2777', light: '#fbcfe8', darkText: false, hue: 330 },
-  { name: 'Naranja Coral',  hex: '#ea580c', light: '#fed7aa', darkText: false, hue: 22 },
-  { name: 'Turquesa',       hex: '#0d9488', light: '#99f6e4', darkText: false, hue: 173 },
-  { name: 'Magenta',        hex: '#c026d3', light: '#f5d0fe', darkText: false, hue: 292 },
-  { name: 'Verde Lima',     hex: '#65a30d', light: '#d9f99d', darkText: false, hue: 84 },
-  { name: 'Índigo',         hex: '#4338ca', light: '#c7d2fe', darkText: false, hue: 243 },
-  { name: 'Vino Tinto',     hex: '#881337', light: '#fecdd3', darkText: false, hue: 343 },
-  { name: 'Celeste Cielo',  hex: '#0284c7', light: '#bae6fd', darkText: false, hue: 200 },
-  { name: 'Dorado',         hex: '#d97706', light: '#fde68a', darkText: false, hue: 36 },
-  { name: 'Menta Fresca',   hex: '#059669', light: '#a7f3d0', darkText: false, hue: 160 },
-  { name: 'Lavanda',        hex: '#9333ea', light: '#e9d5ff', darkText: false, hue: 274 },
-  { name: 'Terracota',      hex: '#b91c1c', light: '#fca5a5', darkText: false, hue: 8 },
-  { name: 'Cian Eléctrico', hex: '#0891b2', light: '#a5f3fc', darkText: false, hue: 190 },
-  { name: 'Ciruela',        hex: '#6b21a8', light: '#f3e8ff', darkText: false, hue: 280 },
-  { name: 'Chocolate',      hex: '#78350f', light: '#fde68a', darkText: false, hue: 28 }
+  { name: 'Rojo Rubí',       hex: '#dc2626', light: '#fecaca', darkText: false, hue: 0 },
+  { name: 'Azul Zafiro',     hex: '#2563eb', light: '#bfdbfe', darkText: false, hue: 220 },
+  { name: 'Amarillo Sol',    hex: '#eab308', light: '#fef08a', darkText: true,  hue: 48 },
+  { name: 'Verde Esmeralda', hex: '#16a34a', light: '#bbf7d0', darkText: false, hue: 142 },
+  { name: 'Morado Real',     hex: '#7c3aed', light: '#ddd6fe', darkText: false, hue: 262 },
+  { name: 'Rosa Fucsia',     hex: '#db2777', light: '#fbcfe8', darkText: false, hue: 330 },
+  { name: 'Naranja Coral',   hex: '#ea580c', light: '#fed7aa', darkText: false, hue: 22 },
+  { name: 'Turquesa',        hex: '#0d9488', light: '#99f6e4', darkText: false, hue: 173 },
+  { name: 'Magenta',         hex: '#c026d3', light: '#f5d0fe', darkText: false, hue: 292 },
+  { name: 'Verde Lima',      hex: '#65a30d', light: '#d9f99d', darkText: false, hue: 84 },
+  { name: 'Índigo',          hex: '#4338ca', light: '#c7d2fe', darkText: false, hue: 243 },
+  { name: 'Vino Tinto',      hex: '#881337', light: '#fecdd3', darkText: false, hue: 343 },
+  { name: 'Celeste Cielo',   hex: '#0284c7', light: '#bae6fd', darkText: false, hue: 200 },
+  { name: 'Dorado',          hex: '#d97706', light: '#fde68a', darkText: false, hue: 36 },
+  { name: 'Menta Fresca',    hex: '#059669', light: '#a7f3d0', darkText: false, hue: 160 },
+  { name: 'Lavanda',         hex: '#9333ea', light: '#e9d5ff', darkText: false, hue: 274 },
+  { name: 'Terracota',       hex: '#b91c1c', light: '#fca5a5', darkText: false, hue: 8 },
+  { name: 'Cian Eléctrico',  hex: '#0891b2', light: '#a5f3fc', darkText: false, hue: 190 },
+  { name: 'Ciruela',         hex: '#6b21a8', light: '#f3e8ff', darkText: false, hue: 280 },
+  { name: 'Chocolate',       hex: '#78350f', light: '#fde68a', darkText: false, hue: 28 }
 ];
 
 const SEAT_ANCHORS = [
@@ -292,7 +293,6 @@ const SEAT_ANCHORS = [
   { salida: 55, entry: 50 }
 ];
 
-// Dynamic colors per seat (0..3), initialized with 4 distinct colors
 let seatColorCatalogIdx = Array.of(0, 1, 2, 3);
 let PLAYER_META = buildPlayerMeta();
 
@@ -443,7 +443,6 @@ function addFloatingBanner(x, y, text, color) {
   boardPopups.push({ x, y, text, color, vy: -0.9, alpha: 1 });
 }
 
-// Pick 3 bot colors with maximum hue separation from the player's chosen color
 function assignDistinctBotColors(chosenCatalogIdx) {
   const chosenHue = COLOR_CATALOG[chosenCatalogIdx].hue;
   const targetHues = [
@@ -542,6 +541,7 @@ function renderSeatRows() {
 }
 
 function backToSetup() {
+ function backToSetup() {
   document.getElementById('win-overlay').style.display = 'none';
   document.getElementById('game-arena').style.display = 'none';
   document.getElementById('btn-setup').style.display = 'none';
@@ -599,7 +599,7 @@ const JAIL_COORDS = [
   { x: 0.00, y: 0.70 }
 ];
 
-function startParquesMatch() {
+ function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
@@ -633,6 +633,10 @@ function startParquesMatch() {
   scheduleBotIfNeeded();
 }
 
+function setStatus(msg) {
+  const el = document.getElementById('status-box');
+  if (el) el.textContent = msg;
+}
 
 function updateParquesUI(customStatus = null) {
   const p = players[currentTurn];
@@ -1081,8 +1085,7 @@ function scheduleBotIfNeeded() {
     }
   }, awaitingRoll ? thinkDelay : moveDelay);
 }
-
- function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
+function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
   const W = canvas.width;
 
   if (pc.state === 'jail') {
@@ -1160,7 +1163,6 @@ function drawBoard(now = 0) {
     ctx.lineWidth = 2.5;
     ctx.strokeRect(jx + pad, jy + pad, innerSize, innerSize);
 
-    // Decorative corner filigree brackets
     ctx.strokeStyle = meta.hex;
     ctx.lineWidth = 2;
     ctx.strokeRect(jx + pad + 5, jy + pad + 5, innerSize - 10, innerSize - 10);
@@ -1177,7 +1179,6 @@ function drawBoard(now = 0) {
       const px = jx + subX * jailSize;
       const py = jy + subY * jailSize;
 
-      // Recessed 3D well shadow
       ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
       ctx.beginPath();
       ctx.arc(px + 1.5, py + 2, 17, 0, Math.PI * 2);
@@ -1268,7 +1269,6 @@ function drawBoard(now = 0) {
     ctx.stroke();
   });
 
-  // Central Golden Crown Medallion
   ctx.save();
   ctx.fillStyle = '#fffbeb';
   ctx.strokeStyle = '#f59e0b';
@@ -1283,7 +1283,6 @@ function drawBoard(now = 0) {
   ctx.textBaseline = 'middle';
   ctx.fillText('👑', W * 0.5, W * 0.5 + 1);
   ctx.restore();
-
   // 5. Destination Target Rings & Capture Alerts
   const activePlayer = players[currentTurn];
   if (!awaitingRoll && !isAnimating && activePlayer && activePlayer.type === 'human') {
@@ -1476,5 +1475,6 @@ requestAnimationFrame(animateParquesLoop);
 </script>
 </body>
 </html>
+
 
 
