@@ -22,30 +22,36 @@
   }
   header {
     background: linear-gradient(90deg, #b45309 0%, #be123c 50%, #1d4ed8 100%);
-    padding: 13px 22px; border-bottom: 3px solid #fde047;
+    background-size: 200% 200%;
+    animation: headerShimmer 8s ease infinite;
+    padding: 12px 22px; border-bottom: 3px solid #fde047;
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
     position: relative; z-index: 10; box-shadow: 0 6px 18px rgba(69, 26, 3, 0.25);
   }
+  @keyframes headerShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
   .brand h1 {
-    margin: 0; font-size: 25px; font-weight: 900; color: #fef3c7;
+    margin: 0; font-size: 24px; font-weight: 900; color: #fef3c7;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   }
   .header-btns { display: flex; gap: 10px; align-items: center; }
   button {
     background: #fffbeb; color: #78350f; border: 2px solid #f59e0b;
-    padding: 11px 16px; border-radius: 15px; font-size: 16px; font-weight: 800;
+    padding: 10px 15px; border-radius: 15px; font-size: 16px; font-weight: 800;
     cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 0 #b45309;
     transition: transform 0.1s;
   }
   button:active { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 #b45309; }
   button:disabled { opacity: 0.45; pointer-events: none; }
-  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; box-shadow: 0 3px 0 #1e40af; }
-  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; box-shadow: 0 3px 0 #065f46; }
-  button.accent { background: linear-gradient(135deg, #7c3aed, #9333ea); border-color: #d8b4fe; color: #fff; box-shadow: 0 3px 0 #5b21b6; }
+  button.primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; color: #fff; box-shadow: 0 4px 0 #1e40af; }
+  button.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #6ee7b7; color: #fff; box-shadow: 0 4px 0 #065f46; }
 
   .container {
-    flex: 1; max-width: 1180px; width: 100%; margin: 0 auto;
-    padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 14px;
+    flex: 1; max-width: 980px; width: 100%; margin: 0 auto;
+    padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 14px;
   }
 
   /* SETUP SCREEN */
@@ -71,84 +77,69 @@
     background: #fff; border: 2px solid #fde68a; padding: 10px 16px; border-radius: 16px;
     font-size: 17px; font-weight: 800;
   }
-  .seat-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-block; margin-right: 10px; vertical-align: middle; border: 2px solid #1e293b; }
+  .seat-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; margin-right: 8px; vertical-align: middle; border: 2px solid #1e293b; }
 
-  /* GAMEPLAY ARENA */
+  /* FULL-WIDTH BOARD + POLISHED BOTTOM DOCK */
   .game-arena {
-    display: none; grid-template-columns: 1fr 330px; gap: 16px; align-items: start;
+    display: none; flex-direction: column; align-items: center; gap: 14px; width: 100%;
   }
-  @media (max-width: 920px) { .game-arena { grid-template-columns: 1fr; } }
-
-    .board-panel {
+  .board-panel {
+    width: 100%; max-width: 820px;
     background: linear-gradient(145deg, #78350f, #451a03);
-    border: 5px solid #d97706;
-    border-radius: 28px;
-    padding: 14px;
+    border: 5px solid #d97706; border-radius: 28px; padding: 12px;
     box-shadow: 0 18px 44px rgba(69, 26, 3, 0.38), inset 0 2px 6px rgba(254, 243, 199, 0.25);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    display: flex; justify-content: center; align-items: center;
   }
   canvas#parques-canvas {
-    width: 100%;
-    max-width: 760px;
-    height: auto;
-    border-radius: 18px;
-    touch-action: manipulation;
-    background: #fffbeb;
+    width: 100%; max-width: 790px; height: auto; border-radius: 18px;
+    touch-action: manipulation; background: #fffbeb;
   }
 
-  .side-panel {
-    background: rgba(255, 251, 235, 0.95); border: 3px solid #f59e0b; border-radius: 24px;
-    padding: 18px; display: flex; flex-direction: column; gap: 14px;
-    box-shadow: 0 12px 28px rgba(120, 53, 15, 0.18);
+  /* HORIZONTAL BOTTOM CONTROL DOCK */
+  .bottom-dock {
+    width: 100%; max-width: 820px;
+    background: linear-gradient(160deg, rgba(255, 251, 235, 0.98) 0%, rgba(254, 243, 199, 0.96) 100%);
+    border: 3px solid #f59e0b; border-radius: 26px; padding: 16px 20px;
+    box-shadow: 0 14px 32px rgba(120, 53, 15, 0.22);
+    display: grid; grid-template-columns: 1.15fr 1.1fr 0.95fr; gap: 16px; align-items: center;
+  }
+  @media (max-width: 760px) {
+    .bottom-dock { grid-template-columns: 1fr; }
   }
 
- 
-    header {
-    background: linear-gradient(90deg, #b45309 0%, #be123c 50%, #1d4ed8 100%);
-    background-size: 200% 200%;
-    animation: headerShimmer 8s ease infinite;
-  }
-  @keyframes headerShimmer {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
+  .dock-left { display: flex; flex-direction: column; gap: 10px; }
   .turn-banner {
-    padding: 14px; border-radius: 18px; text-align: center;
-    font-size: 20px; font-weight: 900; color: #fff;
-    border: 2.5px solid rgba(255, 255, 255, 0.65);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.22), inset 0 2px 4px rgba(255,255,255,0.35);
-    transition: transform 0.25s ease, background-color 0.3s ease;
+    padding: 11px 14px; border-radius: 16px; text-align: center;
+    font-size: 19px; font-weight: 900; color: #fff;
+    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.18), inset 0 2px 4px rgba(255,255,255,0.35);
+    transition: background-color 0.3s ease;
   }
-
-
-
- 
   .status-box {
-    background: #fff; border-left: 5px solid #f59e0b; padding: 10px 14px;
-    border-radius: 12px; font-size: 15px; font-weight: 700; color: #451a03; min-height: 54px;
+    background: #ffffff; border-left: 5px solid #f59e0b; padding: 10px 13px;
+    border-radius: 13px; font-size: 15px; font-weight: 800; color: #451a03;
+    line-height: 1.35; min-height: 54px; display: flex; align-items: center;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
   }
+
+  .dock-center { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .dice-row { display: flex; justify-content: center; gap: 14px; align-items: center; }
-
-
   .die-box {
-    width: 78px; height: 78px; background: linear-gradient(145deg, #ffffff, #f1f5f9);
-    border: 3px solid #cbd5e1; border-radius: 18px;
+    width: 72px; height: 72px; background: linear-gradient(145deg, #ffffff, #f1f5f9);
+    border: 3px solid #cbd5e1; border-radius: 17px;
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    padding: 10px; place-items: center;
-    font-size: 38px; font-weight: 900; color: #0f172a; cursor: pointer;
-    box-shadow: 0 6px 0 #94a3b8, inset 0 2px 4px #ffffff;
+    padding: 9px; place-items: center;
+    font-size: 36px; font-weight: 900; color: #0f172a; cursor: pointer;
+    box-shadow: 0 5px 0 #94a3b8, inset 0 2px 4px #ffffff;
     transition: transform 0.15s, border-color 0.15s;
   }
   .die-box.idle-die { display: flex; align-items: center; justify-content: center; padding: 0; }
   .pip {
-    width: 13px; height: 13px; border-radius: 50%; background: #0f172a;
+    width: 12px; height: 12px; border-radius: 50%; background: #0f172a;
     box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
   }
-  .pip.red-pip { background: #dc2626; width: 15px; height: 15px; }
-  .die-box.active-die { border-color: #2563eb; background: #eff6ff; transform: translateY(-4px); box-shadow: 0 8px 0 #2563eb; }
+  .pip.red-pip { background: #dc2626; width: 14px; height: 14px; }
+  .die-box.active-die { border-color: #2563eb; background: #eff6ff; transform: translateY(-4px); box-shadow: 0 7px 0 #2563eb; }
   .die-box.used-die { opacity: 0.35; transform: scale(0.92); pointer-events: none; }
   .die-box.rolling { animation: tumbleDie 0.35s ease-in-out infinite; }
   @keyframes tumbleDie {
@@ -157,18 +148,18 @@
     100% { transform: rotate(-16deg) scale(1); }
   }
 
-  .move-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .move-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 34px; }
   .move-chip {
-    background: #fef3c7; border: 2px solid #f59e0b; padding: 8px 14px;
-    border-radius: 999px; font-size: 16px; font-weight: 900; color: #78350f; cursor: pointer;
+    background: #fef3c7; border: 2px solid #f59e0b; padding: 6px 12px;
+    border-radius: 999px; font-size: 15px; font-weight: 900; color: #78350f; cursor: pointer;
   }
   .move-chip.selected { background: #2563eb; border-color: #93c5fd; color: #fff; }
 
-  .score-list { display: flex; flex-direction: column; gap: 8px; }
+  .score-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
   .score-item {
     display: flex; justify-content: space-between; align-items: center;
-    background: #fff; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #fde68a;
-    font-size: 15px; font-weight: 800;
+    background: #ffffff; padding: 7px 11px; border-radius: 12px; border: 1.5px solid #fde68a;
+    font-size: 14px; font-weight: 800;
   }
 
   #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
@@ -187,11 +178,7 @@
   .modal-card p { margin: 0 0 24px 0; font-size: 19px; color: #78350f; line-height: 1.45; font-weight: 700; }
 </style>
 </head>
-
-
-
-
-  <body>
+<body>
 <canvas id="confetti-canvas"></canvas>
 
 <header>
@@ -206,7 +193,6 @@
 </header>
 
 <div class="container">
-  <!-- 1. SETUP SCREEN (CHOOSE COLOR & OPPONENTS) -->
   <div class="setup-card" id="setup-screen">
     <h2>🎲 Elige tu Color y Jugadores</h2>
     <p>Escoge el color con el que quieres empezar y decide quiénes juegan en los otros puestos.</p>
@@ -216,7 +202,7 @@
       <div class="color-choices" id="color-choices">
         <div class="color-btn selected" data-color="0" style="background:#dc2626;" onclick="selectHumanColor(0)">❤️ Rojo</div>
         <div class="color-btn" data-color="1" style="background:#2563eb;" onclick="selectHumanColor(1)">💙 Azul</div>
-        <div class="color-btn" data-color="2" style="background:#eab308; color:#422006;" onclick="selectHumanColor(2)">💛 Amarillo</div>
+               <div class="color-btn" data-color="2" style="background:#eab308; color:#422006;" onclick="selectHumanColor(2)">💛 Amarillo</div>
         <div class="color-btn" data-color="3" style="background:#16a34a;" onclick="selectHumanColor(3)">💚 Verde</div>
       </div>
     </div>
@@ -231,28 +217,29 @@
     </button>
   </div>
 
-  <!-- 2. GAMEPLAY SCREEN -->
   <div class="game-arena" id="game-arena">
     <div class="board-panel">
       <canvas id="parques-canvas" width="760" height="760"></canvas>
     </div>
 
-    <div class="side-panel">
-      <div class="turn-banner" id="turn-banner" style="background:#dc2626;">Turno: Rojo</div>
-      <div class="status-box" id="status-box">Toca "Lanzar Dados" para empezar tu turno.</div>
-
-      <div class="dice-row">
-        <div class="die-box" id="die-0" onclick="selectDieOption(0)">🎲</div>
-        <div class="die-box" id="die-1" onclick="selectDieOption(1)">🎲</div>
+    <div class="bottom-dock">
+      <div class="dock-left">
+        <div class="turn-banner" id="turn-banner" style="background:#dc2626;">Turno: Rojo</div>
+        <div class="status-box" id="status-box">Toca "Lanzar Dados" para empezar tu turno.</div>
       </div>
 
-      <div class="move-pills" id="move-pills"></div>
+      <div class="dock-center">
+        <div class="dice-row">
+          <div class="die-box idle-die" id="die-0" onclick="selectDieOption(0)">🎲</div>
+          <div class="die-box idle-die" id="die-1" onclick="selectDieOption(1)">🎲</div>
+        </div>
+        <div class="move-pills" id="move-pills"></div>
+        <button type="button" class="primary" id="btn-roll" style="font-size:18px; padding:12px 20px; width:100%;" onclick="rollDice()">
+          🎲 Lanzar Dados
+        </button>
+      </div>
 
-      <button type="button" class="primary" id="btn-roll" style="font-size:20px; padding:15px;" onclick="rollDice()">
-        🎲 Lanzar Dados
-      </button>
-
-      <div class="score-list" id="score-list"></div>
+      <div class="score-grid" id="score-list"></div>
     </div>
   </div>
 </div>
@@ -268,16 +255,7 @@
   </div>
 </div>
 
-
-
-
-
-
-   
-<script>
-// Authentic Colombian Parqués 68-space Board (17 spaces per quadrant)
-// Each arm has 8 rows x 3 wide columns.
-// +4 = SALIDA, +11 (exact 7 spaces forward!) = SEGURO, +16 = SEGURO & Home Entrance
+ <script>
 const TOTAL_TRACK = 68;
 const STEPS_TO_ENTRY = 63;
 
@@ -306,32 +284,11 @@ let validMoves = new Array(0);
 let doublesCount = 0;
 let jailTries = 0;
 let awaitingRoll = true;
+let isAnimating = false;
+
 let boardPopups = new Array(0);
-
- let boardSparks = new Array(0);
+let boardSparks = new Array(0);
 let boardRipples = new Array(0);
-
-function spawnBoardSparks(x, y, color, count = 12) {
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 1.4 + Math.random() * 2.6;
-    boardSparks.push({
-      x, y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      color: i % 2 === 0 ? color : '#fde047',
-      r: 3 + Math.random() * 2.5,
-      alpha: 1
-    });
-  }
-}
-
-function addFloatingBanner(x, y, text, color) {
-  boardPopups.push({ x, y, text, color, vy: -0.9, alpha: 1 });
-}
-
- 
-
 
 const canvas = document.getElementById('parques-canvas');
 const ctx = canvas.getContext('2d');
@@ -410,6 +367,25 @@ function animateConfetti() {
   if (confettiPieces.length > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
 }
 
+function spawnBoardSparks(x, y, color, count = 12) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const speed = 1.4 + Math.random() * 2.6;
+    boardSparks.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color: i % 2 === 0 ? color : '#fde047',
+      r: 3 + Math.random() * 2.5,
+      alpha: 1
+    });
+  }
+}
+
+function addFloatingBanner(x, y, text, color) {
+  boardPopups.push({ x, y, text, color, vy: -0.9, alpha: 1 });
+}
+
 function selectHumanColor(colorIdx) {
   humanColorIdx = colorIdx;
   document.querySelectorAll('.color-btn').forEach(btn => {
@@ -473,11 +449,10 @@ function backToSetup() {
   document.getElementById('setup-screen').style.display = 'block';
 }
 
-// --- 19x19 GRID WITH COMPACT CENTER BOX (26%) & WIDE RECTANGULAR ARMS (8 STEPS PER ARM) ---
 function getCellRect(r, c) {
   const W = canvas.width;
-  const jailW = W * 0.37;       // 8 steps along each arm
-  const armW = (W * 0.26) / 3;  // Compact 26% center box, wide ~66px columns!
+  const jailW = W * 0.37;
+  const armW = (W * 0.26) / 3;
   const stepH = jailW / 8;
 
   function spanStart(idx) {
@@ -492,59 +467,40 @@ function getCellRect(r, c) {
     return stepH;
   }
 
-  return {
-    x: spanStart(c),
-    y: spanStart(r),
-    w: spanSize(c),
-    h: spanSize(r)
-  };
+  return { x: spanStart(c), y: spanStart(r), w: spanSize(c), h: spanSize(r) };
 }
 
 const TRACK_COORDS = new Array(0);
 (function buildTrackCoords() {
-  // Bottom arm right column going up (0..7) -> index 4 is Rojo SALIDA
   for (let r = 18; r >= 11; r--) TRACK_COORDS.push({ r, c: 10, orient: 'h' });
-  // Right arm bottom row going right (8..15) -> index 11 (exact 7 spaces!) is SEGURO
   for (let c = 11; c <= 18; c++) TRACK_COORDS.push({ r: 10, c, orient: 'v' });
-  // Right arm outer middle (16) -> SEGURO & Azul Home Entrance
   TRACK_COORDS.push({ r: 9, c: 18, orient: 'v' });
-  // Right arm top row going left (17..24) -> index 21 is Azul SALIDA
   for (let c = 18; c >= 11; c--) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
-  // Top arm right column going up (25..32) -> index 28 (exact 7 spaces!) is SEGURO
   for (let r = 7; r >= 0; r--) TRACK_COORDS.push({ r, c: 10, orient: 'h' });
-  // Top arm outer middle (33) -> SEGURO & Amarillo Home Entrance
   TRACK_COORDS.push({ r: 0, c: 9, orient: 'h' });
-  // Top arm left column going down (34..41) -> index 38 is Amarillo SALIDA
   for (let r = 0; r <= 7; r++) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
-  // Left arm top row going left (42..49) -> index 45 (exact 7 spaces!) is SEGURO
   for (let c = 7; c >= 0; c--) TRACK_COORDS.push({ r: 8, c, orient: 'v' });
-  // Left arm outer middle (50) -> SEGURO & Verde Home Entrance
   TRACK_COORDS.push({ r: 9, c: 0, orient: 'v' });
-  // Left arm bottom row going right (51..58) -> index 55 is Verde SALIDA
   for (let c = 0; c <= 7; c++) TRACK_COORDS.push({ r: 10, c, orient: 'v' });
-  // Bottom arm left column going down (59..66) -> index 62 (exact 7 spaces!) is SEGURO
   for (let r = 11; r <= 18; r++) TRACK_COORDS.push({ r, c: 8, orient: 'h' });
-  // Bottom arm outer middle (67) -> SEGURO & Rojo Home Entrance
   TRACK_COORDS.push({ r: 18, c: 9, orient: 'h' });
 })();
 
 const HOME_LANES = [
-  [17, 16, 15, 14, 13, 12, 11].map(r => ({ r, c: 9, orient: 'h' })), // 7 home steps + step 8 = Cielo!
+  [17, 16, 15, 14, 13, 12, 11].map(r => ({ r, c: 9, orient: 'h' })),
   [17, 16, 15, 14, 13, 12, 11].map(c => ({ r: 9, c, orient: 'v' })),
   [1, 2, 3, 4, 5, 6, 7].map(r => ({ r, c: 9, orient: 'h' })),
   [1, 2, 3, 4, 5, 6, 7].map(c => ({ r: 9, c, orient: 'v' }))
 ];
 
 const JAIL_COORDS = [
-  { x: 0.63, y: 0.63 }, // Rojo
-  { x: 0.63, y: 0.00 }, // Azul
-  { x: 0.00, y: 0.00 }, // Amarillo
-  { x: 0.00, y: 0.63 }  // Verde
+  { x: 0.63, y: 0.63 },
+  { x: 0.63, y: 0.00 },
+  { x: 0.00, y: 0.00 },
+  { x: 0.00, y: 0.63 }
 ];
 
-
- 
- function startParquesMatch() {
+  function startParquesMatch() {
   players = new Array(0);
   for (let i = 0; i < 4; i++) {
     if (seatTypes[i] === 'off') continue;
@@ -565,9 +521,12 @@ const JAIL_COORDS = [
   selectedDieIdx = null;
   validMoves = new Array(0);
   isAnimating = false;
+  boardPopups = new Array(0);
+  boardSparks = new Array(0);
+  boardRipples = new Array(0);
 
   document.getElementById('setup-screen').style.display = 'none';
-  document.getElementById('game-arena').style.display = 'grid';
+  document.getElementById('game-arena').style.display = 'flex';
   document.getElementById('btn-setup').style.display = 'inline-block';
 
   updateParquesUI('¡Listos! Tienes 3 intentos para sacar pares y salir de la cárcel.');
@@ -580,9 +539,7 @@ function setStatus(msg) {
   if (el) el.textContent = msg;
 }
 
-
- 
- function updateParquesUI(customStatus = null) {
+function updateParquesUI(customStatus = null) {
   const p = players[currentTurn];
   const meta = PLAYER_META[p.colorIdx];
   const banner = document.getElementById('turn-banner');
@@ -603,7 +560,7 @@ function setStatus(msg) {
     rollBtn.textContent = '🎲 Lanzar Dados';
   }
 
-    const PIP_MAP = {
+  const PIP_MAP = {
     1: Array.of(4),
     2: Array.of(2, 6),
     3: Array.of(2, 4, 6),
@@ -611,7 +568,6 @@ function setStatus(msg) {
     5: Array.of(0, 2, 4, 6, 8),
     6: Array.of(0, 2, 3, 5, 6, 8)
   };
-
 
   for (let d = 0; d < 2; d++) {
     const dieEl = document.getElementById(`die-${d}`);
@@ -635,7 +591,6 @@ function setStatus(msg) {
       dieEl.innerHTML = html;
     }
   }
-
 
   const pillsEl = document.getElementById('move-pills');
   pillsEl.innerHTML = '';
@@ -662,11 +617,6 @@ function setStatus(msg) {
   });
 }
 
-
-
-
-
- 
 function getMovesForStep(player, stepVal) {
   const moves = new Array(0);
   const meta = PLAYER_META[player.colorIdx];
@@ -680,7 +630,7 @@ function getMovesForStep(player, stepVal) {
         const nextPos = (meta.salida + nextSteps) % TOTAL_TRACK;
         moves.push({ pieceId: pc.id, stepVal, targetState: 'track', targetPos: nextPos, targetSteps: nextSteps });
       } else {
-        const homeIdx = nextSteps - (STEPS_TO_ENTRY + 1); // 0..6 = home lane, 7 = Cielo!
+        const homeIdx = nextSteps - (STEPS_TO_ENTRY + 1);
         if (homeIdx === 7) {
           moves.push({ pieceId: pc.id, stepVal, targetState: 'goal', targetPos: 7, targetSteps: nextSteps });
         } else if (homeIdx < 7) {
@@ -698,7 +648,6 @@ function getMovesForStep(player, stepVal) {
   });
   return moves;
 }
-
 
 function refreshValidMoves() {
   const p = players[currentTurn];
@@ -734,8 +683,6 @@ function selectDieOption(dieIdx) {
   drawBoard();
 }
 
-
- 
 function rollDice() {
   if (!awaitingRoll || isAnimating) return;
   const p = players[currentTurn];
@@ -778,7 +725,7 @@ function rollDice() {
 
     const jailed = p.pieces.filter(pc => pc.state === 'jail');
     const allInJail = jailed.length === 4;
-   
+
     if (isDoubles && jailed.length > 0) {
       const releasedCount = jailed.length;
       for (let r = 0; r < releasedCount; r++) {
@@ -786,9 +733,7 @@ function rollDice() {
         jailed[r].pos = meta.salida;
         jailed[r].steps = 0;
       }
-
-     
-       playTone(660, 0.16, 'triangle');
+      playTone(660, 0.16, 'triangle');
       jailTries = 0;
       awaitingRoll = true;
       remainingDice = new Array(0);
@@ -802,11 +747,10 @@ function rollDice() {
       addFloatingBanner(sx, sy - 14, '¡AFUERA! 🎉', meta.hex);
 
       updateParquesUI(`¡Pares de ${d1}! Salen todas las fichas (${releasedCount}) de ${meta.name}. ¡Lanza de nuevo!`);
-
-    }
-
-     
- else if (allInJail && !isDoubles) {
+      drawBoard();
+      scheduleBotIfNeeded();
+      return;
+    } else if (allInJail && !isDoubles) {
       jailTries++;
       if (jailTries < 3) {
         awaitingRoll = true;
@@ -844,15 +788,11 @@ function rollDice() {
       return;
     }
 
-    updateParquesUI(`Sacaste ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Toca una ficha iluminada.`);
+       updateParquesUI(`Sacaste ${d1} y ${d2}${isDoubles ? ' (¡Pares!)' : ''}. Toca una ficha iluminada.`);
     drawBoard();
     scheduleBotIfNeeded();
   }, 360);
 }
-
-
-
- 
 
 function buildHopWaypoints(player, pc, move) {
   const meta = PLAYER_META[player.colorIdx];
@@ -872,9 +812,6 @@ function buildHopWaypoints(player, pc, move) {
   }
   return pts;
 }
-
-
- 
 
 function executeMove(move) {
   if (isAnimating) return;
@@ -913,11 +850,7 @@ function executeMove(move) {
   hopNext();
 }
 
-
- 
- 
- 
- function finishMoveAfterHop(p, meta, pc, move) {
+function finishMoveAfterHop(p, meta, pc, move) {
   pc.state = move.targetState;
   pc.pos = move.targetPos;
   pc.steps = move.targetSteps;
@@ -943,7 +876,7 @@ function executeMove(move) {
         }
       });
     });
-            if (capturedSomeone) {
+    if (capturedSomeone) {
       playTone(780, 0.18, 'triangle');
       remainingDice.push({ dieIdx: 99, val: 20, label: '¡Bono +20!' });
       statusNote = `¡${meta.name} comió ficha! Ganaste +20 pasos extra.`;
@@ -957,8 +890,7 @@ function executeMove(move) {
     }
   }
 
-
-   if (pc.state === 'goal') {
+  if (pc.state === 'goal') {
     playTone(659.25, 0.15, 'triangle', 0);
     playTone(880, 0.22, 'triangle', 0.1);
     remainingDice.push({ dieIdx: 98, val: 10, label: '¡Bono Cielo +10!' });
@@ -1002,10 +934,6 @@ function executeMove(move) {
   }
 }
 
-
-
-
- 
 function advanceTurn(prefixMsg = '') {
   doublesCount = 0;
   jailTries = 0;
@@ -1045,18 +973,14 @@ function scheduleBotIfNeeded() {
     }
   }, 680);
 }
-
-
- 
- 
- function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
+function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
   const W = canvas.width;
 
   if (pc.state === 'jail') {
     const jc = JAIL_COORDS[player.colorIdx];
     const jailSize = W * 0.37;
     const subX = pc.id % 2 === 0 ? 0.34 : 0.66;
-    const subY = pc.id < 2 ? 0.34 : 0.66;
+    const subY = pc.id < 2 ? 0.36 : 0.68;
     return { x: jc.x * W + subX * jailSize, y: jc.y * W + subY * jailSize };
   }
 
@@ -1102,15 +1026,12 @@ function getTargetPixelCoords(player, move) {
   return { x: rect.x + rect.w * 0.5, y: rect.y + rect.h * 0.5 };
 }
 
-
-
- 
-function drawBoard() {
+function drawBoard(now = 0) {
   const W = canvas.width;
   const jailSize = W * 0.37;
   ctx.clearRect(0, 0, W, W);
 
-    // 1. Draw Decorated Corner Jails with Recessed Token Pedestals & "CÁRCEL" Badge
+  // 1. Decorated Corner Jails with Recessed Pedestals & "CÁRCEL" Badge
   const JAIL_ICONS = ['❤️', '💙', '💛', '💚'];
   JAIL_COORDS.forEach((jc, idx) => {
     const meta = PLAYER_META[idx];
@@ -1122,7 +1043,6 @@ function drawBoard() {
     ctx.lineWidth = 3;
     ctx.strokeRect(jx, jy, jailSize, jailSize);
 
-    // Warm tinted inner courtyard
     const pad = jailSize * 0.12;
     const innerSize = jailSize - pad * 2;
     ctx.fillStyle = meta.light;
@@ -1131,7 +1051,6 @@ function drawBoard() {
     ctx.lineWidth = 3;
     ctx.strokeRect(jx + pad, jy + pad, innerSize, innerSize);
 
-    // Decorative corner watermark & "CÁRCEL" banner
     ctx.save();
     ctx.fillStyle = meta.hex;
     ctx.globalAlpha = 0.22;
@@ -1147,7 +1066,6 @@ function drawBoard() {
     ctx.textBaseline = 'middle';
     ctx.fillText('🔒 CÁRCEL', jx + jailSize * 0.5, jy + pad + 13);
 
-    // 4 Recessed circular pedestals where the 4 tokens rest
     for (let pid = 0; pid < 4; pid++) {
       const subX = pid % 2 === 0 ? 0.34 : 0.66;
       const subY = pid < 2 ? 0.36 : 0.68;
@@ -1169,8 +1087,7 @@ function drawBoard() {
     }
   });
 
-
-  // 2. Draw Wide Rectangular Outer Track Squares (Exact 7 Spaces SALIDA -> SEGURO)
+  // 2. Wide Rectangular Outer Track Squares (Exact 7 Spaces SALIDA -> SEGURO)
   TRACK_COORDS.forEach((pt, idx) => {
     const rect = getCellRect(pt.r, pt.c);
     const isSalida = SALIDA_MAP[idx] !== undefined;
@@ -1198,7 +1115,7 @@ function drawBoard() {
     }
   });
 
-  // 3. Draw 4 Wide Colored Home Lanes
+  // 3. Wide Colored Home Lanes
   HOME_LANES.forEach((lane, pIdx) => {
     const meta = PLAYER_META[pIdx];
     lane.forEach((pt) => {
@@ -1211,7 +1128,7 @@ function drawBoard() {
     });
   });
 
-  // 4. Compact Center 4-Color Box ("Cielo" — 26% x 26%)
+  // 4. Compact Center 4-Color Box ("Cielo")
   const c0 = W * 0.37;
   const cSize = W * 0.26;
   const tris = [
@@ -1232,6 +1149,13 @@ function drawBoard() {
     ctx.lineWidth = 2.5;
     ctx.stroke();
   });
+
+  ctx.save();
+  ctx.font = '32px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('👑', W * 0.5, W * 0.5);
+  ctx.restore();
 
   // 5. Destination Target Rings & Capture Alerts
   const activePlayer = players[currentTurn];
@@ -1258,8 +1182,7 @@ function drawBoard() {
     });
   }
 
-  
-  // 6. Group Pieces by Cell so Multiple Colors Stand Side-by-Side Clearly!
+  // 6. Group Pieces by Cell & Draw 3D Shaded Pawn Tokens
   const cellGroups = new Map();
   players.forEach((pl) => {
     pl.pieces.forEach((pc) => {
@@ -1286,8 +1209,6 @@ function drawBoard() {
       const isMovable = activePlayer && pl.colorIdx === activePlayer.colorIdx && movableIds.has(pc.id);
 
       ctx.save();
-
-      // Breathing golden halo around movable tokens
       if (isMovable) {
         ctx.strokeStyle = `rgba(253, 224, 71, ${0.55 + 0.45 * pulse})`;
         ctx.lineWidth = 4.5 + 2.5 * pulse;
@@ -1296,13 +1217,11 @@ function drawBoard() {
         ctx.stroke();
       }
 
-      // Soft 3D ground shadow
       ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
       ctx.beginPath();
       ctx.arc(pos.x + 2, pos.y + 3.5, radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3D Shaded Pawn Body
       const grad = ctx.createRadialGradient(
         pos.x - radius * 0.35, pos.y - radius * 0.35, radius * 0.15,
         pos.x, pos.y, radius
@@ -1319,7 +1238,6 @@ function drawBoard() {
       ctx.fill();
       ctx.stroke();
 
-      // Inner white collar & star emblem
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -1353,8 +1271,7 @@ function drawBoard() {
   }
 
   // 8. Hop Trail & Jailbreak Sparkles
-  for (let i = boardSparks.length - 1; i >= 0; i--) {
-    const sp = boardSparks[i];
+  for (let i = boardSparks.length - 1; i >= 0; i--) {    const sp = boardSparks[i];
     sp.x += sp.vx;
     sp.y += sp.vy;
     sp.alpha -= 0.032;
@@ -1368,7 +1285,7 @@ function drawBoard() {
     ctx.restore();
   }
 
-  // 9. Smooth Floating "¡AFUERA!", "¡COMIDO! ⚔️ +20" & "¡AL CIELO! 👑" Banners
+  // 9. Smooth Floating Banners
   for (let i = boardPopups.length - 1; i >= 0; i--) {
     const bp = boardPopups[i];
     bp.y += bp.vy;
@@ -1388,7 +1305,7 @@ function drawBoard() {
 }
 
 function animateParquesLoop(now = 0) {
-  if (document.getElementById('game-arena').style.display === 'grid') {
+  if (document.getElementById('game-arena').style.display === 'flex') {
     drawBoard(now);
   }
   requestAnimationFrame(animateParquesLoop);
@@ -1428,4 +1345,7 @@ requestAnimationFrame(animateParquesLoop);
 </script>
 </body>
 </html>
+
+
+
 
