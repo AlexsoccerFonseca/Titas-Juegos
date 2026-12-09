@@ -547,9 +547,9 @@ function backToSetup() {
 
 function getCellRect(r, c) {
   const W = canvas.width;
-  const jailW = W * 0.30;
-  const armW = (W * 0.20) / 3;
-  const stepH = jailW / 8;
+  const jailW = W * 0.34;       // Left & top jails: 0.00 -> 0.34
+  const armW = (W * 0.32) / 3;  // Wide 3-column cross arms: 0.34 -> 0.66 (exact center!)
+  const stepH = jailW / 8;      // Right & bottom jails: 0.66 -> 1.00 (fills 100% of board!)
 
   function spanStart(idx) {
     if (idx < 8) return idx * stepH;
@@ -565,6 +565,7 @@ function getCellRect(r, c) {
 
   return { x: spanStart(c), y: spanStart(r), w: spanSize(c), h: spanSize(r) };
 }
+
 
 const TRACK_COORDS = new Array(0);
 (function buildTrackCoords() {
@@ -589,12 +590,13 @@ const HOME_LANES = [
   [1, 2, 3, 4, 5, 6, 7].map(c => ({ r: 9, c, orient: 'v' }))
 ];
 
-const JAIL_COORDS = [
-  { x: 0.70, y: 0.70 },
-  { x: 0.70, y: 0.00 },
+ const JAIL_COORDS = [
+  { x: 0.66, y: 0.66 },
+  { x: 0.66, y: 0.00 },
   { x: 0.00, y: 0.00 },
-  { x: 0.00, y: 0.70 }
+  { x: 0.00, y: 0.66 }
 ];
+
 
 function startParquesMatch() {
   players = new Array(0);
@@ -1084,7 +1086,7 @@ function getPiecePixelCoords(player, pc, stackIndex = 0, stackTotal = 1) {
 
   if (pc.state === 'jail') {
     const jc = JAIL_COORDS[player.colorIdx];
-    const jailSize = W * 0.30;
+    const jailSize = W * 0.34;
     const subX = pc.id % 2 === 0 ? 0.34 : 0.66;
     const subY = pc.id < 2 ? 0.38 : 0.68;
     return { x: jc.x * W + subX * jailSize, y: jc.y * W + subY * jailSize };
@@ -1133,7 +1135,7 @@ function getTargetPixelCoords(player, move) {
 }
 function drawBoard(now = 0) {
   const W = canvas.width;
-  const jailSize = W * 0.30;
+  const jailSize = W * 0.34;
   ctx.clearRect(0, 0, W, W);
 
   // 1. Compact 30% Sculpted Corner Jails with Recessed 3D Token Wells
@@ -1232,8 +1234,8 @@ function drawBoard(now = 0) {
   });
 
   // 4. Standout Compact 20% Center Box ("Cielo") with Golden Frame & Crown Medallion
-  const c0 = W * 0.40;
-  const cSize = W * 0.20;
+  const c0 = W * 0.34;
+  const cSize = W * 0.32;
 
   ctx.save();
   ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
